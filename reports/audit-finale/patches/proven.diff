@@ -1,0 +1,77 @@
+--- a/public/css/style.css
++++ b/public/css/style.css
+@@ -43,5 +43,5 @@
+ 
+ .details {
+-  color: #a8a8a8;
++  color: #767676;
+   font-size: 0.8rem;
+ }
+@@ -66,13 +66,20 @@
+   display: inline-block;
+   padding: 0.6rem 1.2rem;
+-  background: #8bc34a;
++  background: #33691e;
+   color: #fff;
+   text-decoration: none;
+ }
+ 
+-button:focus,
+-.bouton:focus,
+-a:focus {
++button:focus:not(:focus-visible),
++.bouton:focus:not(:focus-visible),
++a:focus:not(:focus-visible) {
+   outline: 0;
++}
++
++button:focus-visible,
++.bouton:focus-visible,
++a:focus-visible {
++  outline: 3px solid #1a1a1a;
++  outline-offset: 2px;
+ }
+ 
+--- a/routes/trajets.js
++++ b/routes/trajets.js
+@@ -16,10 +16,14 @@
+   const ville = req.query.ville || "";
+   const sql = "SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id " +
+-    "WHERE t.depart LIKE '%" + ville + "%' ORDER BY t.date";
+-  db.all(sql, async function (err, lignes) {
++    "WHERE t.depart LIKE ? ORDER BY t.date";
++  db.all(sql, ["%" + ville + "%"], async function (err, lignes) {
+     if (err) return next(err);
+     let liste = lignes;
+-    if (req.query.filtre) {
+-      liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });
++    const filtres = {
++      "trajet.prix <= 3": function (trajet) { return trajet.prix <= 3; },
++      "trajet.places >= 2": function (trajet) { return trajet.places >= 2; },
++    };
++    if (req.query.filtre && Object.prototype.hasOwnProperty.call(filtres, req.query.filtre)) {
++      liste = lignes.filter(filtres[req.query.filtre]);
+     }
+     for (const trajet of liste) {
+--- a/server.js
++++ b/server.js
+@@ -10,5 +10,5 @@
+ app.set("view engine", "ejs");
+ app.use(express.urlencoded({ extended: true }));
+-app.use(express.static(__dirname));
++app.use("/public", express.static(require("path").join(__dirname, "public")));
+ app.use(session({
+   secret: process.env.SESSION_SECRET || "covoit-beaulieu-2024",
+--- a/views/index.ejs
++++ b/views/index.ejs
+@@ -7,6 +7,8 @@
+ 
+   <form action="/" method="get" class="recherche">
+-    <input type="text" name="ville" value="<%= ville %>" placeholder="Ville de départ">
+-    <select name="filtre">
++    <label for="recherche-ville">Ville de départ</label>
++    <input type="text" id="recherche-ville" name="ville" value="<%= ville %>" placeholder="Ville de départ">
++    <label for="recherche-filtre">Filtrer les trajets</label>
++    <select id="recherche-filtre" name="filtre">
+       <option value="">Tous les trajets</option>
+       <option value="trajet.prix <= 3">3 € ou moins</option>

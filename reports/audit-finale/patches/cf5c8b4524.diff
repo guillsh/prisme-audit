@@ -1,0 +1,29 @@
+--- a/routes/compte.js
++++ b/routes/compte.js
+@@ -6,12 +6,23 @@
+ 
+ function hacher(mdp) {
+-  return crypto.createHash("sha1").update(mdp).digest("hex");
++  const sel = crypto.randomBytes(16).toString("hex");
++  const hash = crypto.scryptSync(String(mdp), sel, 64).toString("hex");
++  return sel + ":" + hash;
++}
++
++function verifier(mdp, stocke) {
++  const parts = String(stocke || "").split(":");
++  if (parts.length !== 2 || !parts[0] || !parts[1]) return false;
++  const attendu = Buffer.from(parts[1], "hex");
++  if (attendu.length === 0) return false;
++  const calcule = crypto.scryptSync(String(mdp), parts[0], attendu.length);
++  return crypto.timingSafeEqual(attendu, calcule);
+ }
+ 
+ router.post("/connexion", function (req, res, next) {
+-  db.get("SELECT * FROM membres WHERE email = ? AND mot_de_passe = ?", [req.body.email, hacher(req.body.mdp)],
++  db.get("SELECT * FROM membres WHERE email = ?", [req.body.email],
+     function (err, membre) {
+       if (err) return next(err);
+-      if (!membre) return res.status(401).render("index", { trajets: [], ville: "", erreur: true });
++      if (!membre || !verifier(req.body.mdp, membre.mot_de_passe)) return res.status(401).render("index", { trajets: [], ville: "", erreur: true });
+       req.session.membre = membre;
+       res.redirect("/");

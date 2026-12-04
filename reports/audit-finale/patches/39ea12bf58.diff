@@ -1,0 +1,9 @@
+--- a/views/index.ejs
++++ b/views/index.ejs
+@@ -17,5 +17,5 @@
+ 
+   <% if (typeof erreur !== "undefined" && erreur) { %>
+-    <p class="message-erreur"></p>
++    <p class="message-erreur" role="alert"><%= typeof erreur === "string" ? erreur : "Accès refusé : vous devez être connecté pour accéder à votre compte. Veuillez vous connecter puis réessayer." %></p>
+   <% } %>
+ 

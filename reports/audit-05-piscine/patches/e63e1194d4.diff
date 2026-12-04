@@ -1,0 +1,26 @@
+--- a/src/routes/creneaux.js
++++ b/src/routes/creneaux.js
+@@ -25,15 +25,19 @@
+ 
+ const reserver = db.transaction(function (creneauId, nageurId) {
++  const existante = db.prepare("SELECT 1 FROM reservations WHERE creneau_id = ? AND nageur_id = ?").get(creneauId, nageurId);
++  if (existante) return "deja";
+   const maj = db.prepare("UPDATE creneaux SET places_restantes = places_restantes - 1 WHERE id = ? AND places_restantes > 0")
+     .run(creneauId);
+-  if (maj.changes === 0) return false;
++  if (maj.changes === 0) return "complet";
+   db.prepare("INSERT INTO reservations (creneau_id, nageur_id) VALUES (?, ?)").run(creneauId, nageurId);
+-  return true;
++  return "ok";
+ });
+ 
+-router.post("/:id/reservation", authentifier, function (req, res) {
++router.post("/:id************", authentifier, function (req, res) {
+   const id = Number(req.params.id);
+   if (!Number.isInteger(id)) return res.status(400).json({ erreur: "Créneau invalide" });
+-  if (!reserver(id, req.utilisateur.id)) return res.status(409).json({ erreur: "Créneau complet" });
++  const resultat = reserver(id, req.utilisateur.id);
++  if (resultat === "deja") return res.status(409).json({ erreur: "Vous avez déjà réservé ce créneau" });
++  if (resultat !== "ok") return res.status(409).json({ erreur: "Créneau complet" });
+   res.status(201).json({ ok: true });
+ });

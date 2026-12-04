@@ -1,0 +1,12 @@
+--- a/package.json
++++ b/package.json
+@@ -7,4 +7,9 @@
+   "engines": {
+     "node": ">=20"
++  },
++  "overrides": {
++    "express": {
++      "path-to-regexp": "^0.1.13"
++    }
+   },
+   "scripts": {

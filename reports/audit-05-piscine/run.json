@@ -1,0 +1,396 @@
+{
+  "repo": "audit-05-piscine",
+  "date": "2026-12-04 15:41",
+  "commit": "27b258a",
+  "base_link": "https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6",
+  "log": "runs/audit-05-piscine/20261204-154100/prompts.jsonl",
+  "axes": [
+    "accessibility",
+    "security",
+    "green"
+  ],
+  "engine": "claude:opus",
+  "ecoindex": [
+    {
+      "page": "public/index.html",
+      "dom": 70,
+      "requests": 6,
+      "size_kb": 7.7,
+      "external": 0,
+      "dynamic": 0,
+      "parts": [],
+      "score": 92,
+      "grade": "A",
+      "ghg_g": 1.16,
+      "water_cl": 1.74
+    },
+    {
+      "page": "public/mentions.html",
+      "dom": 13,
+      "requests": 2,
+      "size_kb": 2.2,
+      "external": 0,
+      "dynamic": 0,
+      "parts": [],
+      "score": 97,
+      "grade": "A",
+      "ghg_g": 1.06,
+      "water_cl": 1.59
+    }
+  ],
+  "threat_model": {
+    "kind": "web application with server code",
+    "routes": 4,
+    "authentication": true,
+    "personal_fields": [],
+    "personal_data": true,
+    "adjusted": {
+      "raised": 1,
+      "lowered": 0
+    },
+    "text": "web application with server code; 4 server routes; authentication in the code. Severity adjusted for 1 raised finding(s), one level at most, reason on each finding; secrets are never adjusted."
+  },
+  "tools": {
+    "built-in rules": "4 finding(s)",
+    "gitleaks": "0 finding(s)",
+    "osv-scanner": "7 finding(s)",
+    "semgrep": "0 finding(s)",
+    "html-validate": "2 finding(s)",
+    "eslint": "0 finding(s)"
+  },
+  "coverage": {
+    "files_total": 19,
+    "code_files": 13,
+    "read_by_rules": 13,
+    "skipped_minified": [],
+    "skipped_too_big": [],
+    "languages_without_rules": [],
+    "skipped_dirs": [],
+    "tools": {
+      "built-in rules": "4 finding(s)",
+      "gitleaks": "0 finding(s)",
+      "osv-scanner": "7 finding(s)",
+      "semgrep": "0 finding(s)",
+      "html-validate": "2 finding(s)",
+      "eslint": "0 finding(s)"
+    },
+    "llm": {
+      "tasks_possible": 22,
+      "tasks_done": 22,
+      "files_eligible": 11,
+      "files_read": 11,
+      "files_partly_read": {},
+      "truncated_files": [],
+      "files_unread": [],
+      "stopped": "",
+      "chunk_size": 150,
+      "chunks_with_context": 4,
+      "context_requested": 0,
+      "routed_out": {},
+      "questions": {
+        "security": [
+          40,
+          66
+        ],
+        "green": [
+          23,
+          63
+        ],
+        "accessibility": [
+          8,
+          14
+        ]
+      },
+      "axes_read": [
+        "accessibility",
+        "green",
+        "security"
+      ],
+      "wide_angle": {
+        "accessibility": "done",
+        "security": "done",
+        "green": "done"
+      }
+    },
+    "elements": {
+      "HTML pages": 2,
+      "images": 3,
+      "form fields": 1,
+      "links": 8,
+      "server routes": 4,
+      "CSS files": 1,
+      "image files": 3,
+      "dependency manifests": 1
+    },
+    "axes": [
+      "accessibility",
+      "security",
+      "green"
+    ],
+    "test_files": 1,
+    "tests": {
+      "test_findings_dropped": 0,
+      "test_findings_grouped": 0,
+      "test_files": 0
+    },
+    "facts": {
+      "images": true,
+      "css": true,
+      "tables": true,
+      "pages": true,
+      "iframes": false,
+      "fields": true,
+      "scripts_or_pages": true,
+      "code": true,
+      "server": true,
+      "deps": true,
+      "external_scripts": false,
+      "server_or_conf": true,
+      "docker_or_ci": false,
+      "image_files": true,
+      "deps_or_pages": true
+    }
+  },
+  "good_practices": [
+    {
+      "axis": "security",
+      "practice": "Security headers set with helmet",
+      "where": "src/server.js:17",
+      "contradicted_by": [
+        "sec.headers"
+      ]
+    },
+    {
+      "axis": "security",
+      "practice": "Login attempts limited (rate limiting)",
+      "where": "src/routes/auth.js:4",
+      "contradicted_by": [
+        "sec.rate-limit"
+      ]
+    },
+    {
+      "axis": "security",
+      "practice": "Passwords hashed with a slow, salted algorithm (bcrypt, Argon2, scrypt)",
+      "where": "src/routes/auth.js:18",
+      "contradicted_by": [
+        "sec.weak-hash"
+      ]
+    },
+    {
+      "axis": "security",
+      "practice": "Tokens verified with a fixed algorithm (JWT)",
+      "where": "src/middleware/authentification.js:8",
+      "contradicted_by": []
+    },
+    {
+      "axis": "security",
+      "practice": "CORS limited to a list of origins",
+      "where": "src/server.js:22",
+      "contradicted_by": [
+        "sec.cors"
+      ]
+    },
+    {
+      "axis": "security",
+      "practice": "Request body size limited",
+      "where": "src/server.js:19",
+      "contradicted_by": []
+    },
+    {
+      "axis": "accessibility",
+      "practice": "Skip link to the main content",
+      "where": "public/index.html:11",
+      "contradicted_by": [
+        "a11y.skip"
+      ]
+    },
+    {
+      "axis": "accessibility",
+      "practice": "Visible focus style (:focus-visible)",
+      "where": "public/css/style.css:19",
+      "contradicted_by": [
+        "a11y.focus-visible"
+      ]
+    },
+    {
+      "axis": "accessibility",
+      "practice": "Live region announces updates (aria-live)",
+      "where": "public/index.html:47",
+      "contradicted_by": []
+    },
+    {
+      "axis": "accessibility",
+      "practice": "Data tables with header cells or a caption",
+      "where": "public/index.html:31",
+      "contradicted_by": [
+        "a11y.table-headers"
+      ]
+    },
+    {
+      "axis": "accessibility",
+      "practice": "Form fields with associated labels",
+      "where": "public/index.html:55",
+      "contradicted_by": [
+        "a11y.input-label"
+      ]
+    },
+    {
+      "axis": "green",
+      "practice": "Responses compressed (compression middleware or gzip)",
+      "where": "src/server.js:18",
+      "contradicted_by": [
+        "green.compression"
+      ]
+    },
+    {
+      "axis": "green",
+      "practice": "Static files cached by the browser",
+      "where": "src/server.js:29",
+      "contradicted_by": [
+        "green.cache"
+      ]
+    },
+    {
+      "axis": "green",
+      "practice": "Scripts loaded without blocking the page (defer, async, module)",
+      "where": "public/index.html:8",
+      "contradicted_by": []
+    },
+    {
+      "axis": "green",
+      "practice": "Queries limited to the rows needed (LIMIT, pagination)",
+      "where": "src/routes/creneaux.js:14",
+      "contradicted_by": []
+    },
+    {
+      "axis": "security",
+      "practice": "Secrets kept out of the repository (only an example .env file)",
+      "where": ".env.example",
+      "contradicted_by": [
+        "sec.secret",
+        "sec.secret-file",
+        "sec.env-not-ignored"
+      ]
+    },
+    {
+      "axis": "accessibility",
+      "practice": "Every page declares its language (2 page(s))",
+      "where": "public/index.html",
+      "contradicted_by": [
+        "a11y.lang"
+      ]
+    }
+  ],
+  "summary": "Piscine des Tilleuls is a small Node.js (>=20, CommonJS) web app for a public swimming pool. It shows opening hours and how busy the pool is right now, and lets signed-in swimmers book time slots. The Express server (src/server.js) adds helmet, compression, a 100kb JSON body limit and a hand-written CORS allowlist read from ORIGINES_AUTORISEES. It serves the static French front end in public/ (index.html, mentions.html, js/app.js, css/style.css, SVG images) with a 7-day cache, and mounts the API routers under /api (auth router at a partly hidden path, plus /api/creneaux). Data lives in SQLite through better-sqlite3 (src/db.js, seeded by scripts/initialiser.js). Authentication uses bcrypt password hashes, a JWT (jsonwebtoken is the likely package, though its name is masked in package.json) checked by src/middleware/authentification.js, and express-rate-limit. Bookings use a database transaction that lowers places_restantes and inserts a row into reservations.",
+  "exploration": {
+    "summary": "Piscine des Tilleuls is a small Node.js (>=20, CommonJS) web app for a public swimming pool. It shows opening hours and how busy the pool is right now, and lets signed-in swimmers book time slots. The Express server (src/server.js) adds helmet, compression, a 100kb JSON body limit and a hand-written CORS allowlist read from ORIGINES_AUTORISEES. It serves the static French front end in public/ (index.html, mentions.html, js/app.js, css/style.css, SVG images) with a 7-day cache, and mounts the API routers under /api (auth router at a partly hidden path, plus /api/creneaux). Data lives in SQLite through better-sqlite3 (src/db.js, seeded by scripts/initialiser.js). Authentication uses bcrypt password hashes, a JWT (jsonwebtoken is the likely package, though its name is masked in package.json) checked by src/middleware/authentification.js, and express-rate-limit. Bookings use a database transaction that lowers places_restantes and inserts a row into reservations.",
+    "technologies": [
+      "Node.js 20+",
+      "Express 4.21",
+      "better-sqlite3 (SQLite)",
+      "bcrypt",
+      "jsonwebtoken (JWT)",
+      "helmet",
+      "compression",
+      "express-rate-limit",
+      "Vanilla HTML/CSS/JavaScript",
+      "node:test / ESLint 9"
+    ],
+    "priority_files": [
+      "src/server.js",
+      "src/routes/auth.js",
+      "src/middleware/authentification.js",
+      "src/routes/creneaux.js",
+      "src/db.js",
+      "scripts/initialiser.js",
+      "public/js/app.js",
+      "public/index.html",
+      "public/mentions.html",
+      "public/css/style.css",
+      "tests/creneaux.test.js",
+      "package.json",
+      "public/img/plan.svg",
+      ".env.example"
+    ],
+    "risk_areas": [
+      "Authentication: bcrypt cost factor, JWT signing algorithm, expiry and storage (localStorage vs cookie), user enumeration in login/signup messages, and whether express-rate-limit is actually applied to the auth routes",
+      "Booking endpoint POST /api/creneaux/:id: checking the authenticated swimmer ID, duplicate bookings for the same slot, and how errors are handled inside the transaction",
+      "SQL built with template literals: ORDER BY uses a whitelisted column (TRI), but every query in db.js, auth.js and initialiser.js should be checked for string concatenation",
+      "HTTP config: CORS allowlist without credentials/preflight handling, helmet's default CSP vs inline scripts and styles, public Cache-Control on API responses, and leaks through console.error logging",
+      "Secrets: JWT_SECRET strength, what .env.example contains, and default credentials in the seed script",
+      "Front-end security: DOM injection in public/js/app.js (innerHTML with API data), and how the token is sent and stored",
+      "Accessibility: alt text on decorative SVGs (vague.svg, plan.svg), live announcement of the occupancy level (aria-live), labels and error messages on the booking/login forms, colour contrast, focus visibility and the skip link",
+      "Eco-design: SVG weight, 7-day static cache with no file versioning, how often app.js polls occupancy, pagination and the size of API responses"
+    ],
+    "steps": [
+      {
+        "action": "read_file",
+        "argument": "package.json",
+        "goal": "Identify the technology stack, dependencies, and entry scripts from the manifest"
+      },
+      {
+        "action": "read_file",
+        "argument": "src/server.js",
+        "goal": "Read the Express server entry point to see the middleware setup (helmet, compression, rate limiting), static file serving, route mounting and how configuration is loaded"
+      },
+      {
+        "action": "read_file",
+        "argument": "src/routes/creneaux.js",
+        "goal": "Read the slot reservation routes to see how data is accessed, how inputs are checked and how authentication is applied"
+      },
+      {
+        "action": "read_file",
+        "argument": "public/index.html",
+        "goal": "Inspect the main front-end page (public/index.html) to check its structure, forms (login/booking), accessibility markup and resource loading, which complements the server, routes and data access already reviewed."
+      }
+    ],
+    "source": "agent (claude:opus)"
+  },
+  "patches": {
+    "proven": 1,
+    "proposed": 7
+  },
+  "step": "final",
+  "duration_s": 236.9,
+  "llm": {
+    "engine": "claude:opus",
+    "calls": 17,
+    "cache": 35,
+    "failures": 0,
+    "seconds": 207.3,
+    "tokens_in": 56409,
+    "tokens_out": 17895,
+    "tokens_cached": 114233,
+    "api_cost_usd": 0.7376,
+    "remote_calls": 17
+  },
+  "footprint": {
+    "duration_s": 236.9,
+    "llm_calls": 17,
+    "calls_cached": 35,
+    "tokens_in": 56409,
+    "tokens_out": 17895,
+    "tokens_cached": 114233,
+    "api_cost_usd": 0.7376,
+    "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "gpu_samples": 143,
+    "gpu_avg_watts": 21.8,
+    "gpu_wh": 1.427,
+    "machine_wh": 2.303,
+    "remote_wh": 4.08,
+    "total_wh": 7.81,
+    "gco2e": 0.682,
+    "led_10w_minutes": 46.9,
+    "wh_per_finding": 0.4339,
+    "findings_without_llm": 11,
+    "findings_total": 18,
+    "assumptions": {
+      "machine_watts": 35.0,
+      "grid_gco2_kwh": 46.1,
+      "grid_source": "ADEME Base Empreinte, France electricity 2025, average consumption mix",
+      "remote_wh_per_call": 0.24,
+      "remote_gco2_per_call": 0.03,
+      "remote_source": "median Gemini Apps prompt, Google, Aug 2025 (no figure published for Claude)"
+    }
+  }
+}

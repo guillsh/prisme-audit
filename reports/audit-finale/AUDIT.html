@@ -1,0 +1,407 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Audit report: audit-finale</title><style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#4a4a4a;--line:#c8c8c8;--accent:#0b4f9c;--crit:#9b1c1c;--maj:#7a4b00;--min:#2f4f2f;--code:#f3f3f3}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--fg:#ececec;--muted:#c4c4c4;--line:#444;--accent:#8cc4ff;--crit:#ff9b9b;--maj:#ffd27a;--min:#a8e0a8;--code:#1f1f1f}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+*{box-sizing:border-box}html{font-size:100%}
+body{margin:0 auto;max-width:72rem;padding:1rem;background:var(--bg);color:var(--fg);font:1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:var(--bg);padding:.5rem;z-index:1}
+h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.4rem;margin-top:2.2rem;border-bottom:1px solid var(--line)}h3{font-size:1.1rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0 1rem}caption{text-align:left;font-weight:600;padding:.3rem 0}
+th,td{border:1px solid var(--line);padding:.35rem .5rem;text-align:left;vertical-align:top}th{background:var(--code)}
+td.n{text-align:right}code{background:var(--code);padding:0 .2rem;border-radius:3px;overflow-wrap:anywhere;font-size:.92em}
+pre{background:var(--code);padding:.6rem;overflow-x:auto;font-size:.88rem}
+details{border:1px solid var(--line);border-radius:4px;padding:.3rem .6rem;margin:.4rem 0}summary{cursor:pointer;font-weight:600}
+.critical{color:var(--crit)}.major{color:var(--maj)}.minor{color:var(--min)}.muted{color:var(--muted)}
+.sev{font-weight:700;text-transform:uppercase;font-size:.85em}
+</style></head><body>
+<a class="skip" href="#main">Skip to the findings</a>
+<header><h1>Audit report: audit-finale</h1><p class="muted">Generated on 2026-12-04 15:41 by Prisme (backend: claude:opus), commit <code>b2d17d7</code>. Full details: REPORT.md, findings.json, findings.sarif.</p>
+</header>
+<nav aria-label="Sections"><ul><li><a href="#accessibility">Accessibility (15)</a></li><li><a href="#security">Security (42)</a></li><li><a href="#green">Green IT (20)</a></li><li><a href="#top">Top 10</a></li><li><a href="#approve">To approve</a></li><li><a href="#confirm">To be confirmed</a></li><li><a href="#coverage">Coverage</a></li></ul></nav>
+<main id="main"><h2 id="summary">Summary</h2>
+<table><caption>Findings per axis and severity</caption><thead><tr><th scope="col">Axis</th><th scope="col">Critical</th><th scope="col">Major</th><th scope="col">Minor</th><th scope="col">Total</th><th scope="col">Grade</th></tr></thead><tbody>
+<tr><th scope="row">Accessibility</th><td class="n">0</td><td class="n">13</td><td class="n">2</td><td class="n">15</td><td>D (poor)</td></tr>
+<tr><th scope="row">Security</th><td class="n">10</td><td class="n">26</td><td class="n">6</td><td class="n">42</td><td>E (critical)</td></tr>
+<tr><th scope="row">Green IT</th><td class="n">1</td><td class="n">9</td><td class="n">10</td><td class="n">20</td><td>C (needs work)</td></tr>
+</tbody></table>
+<p><strong>Threat model</strong>: web application with server code; 7 server routes; authentication in the code; personal data collected (email, password). Severity adjusted for 4 raised finding(s), one level at most, reason on each finding; secrets are never adjusted.</p>
+<h2 id="top">Top 10</h2><ol>
+<li><span class="sev critical">critical</span> Sensitive file committed (.env, private key...) (Security): <a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/.env#L1"><code>.env:1</code></a></li>
+<li><span class="sev critical">critical</span> Secret or API key committed (Security): <a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/.env#L2"><code>.env:2</code></a></li>
+<li><span class="sev critical">critical</span> SQL injection (query built by concatenation) (Security): <a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/routes/trajets.js#L17"><code>routes/trajets.js:17</code></a></li>
+<li><span class="sev critical">critical</span> Dynamic code execution (eval / Function) (Security): <a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/routes/trajets.js#L23"><code>routes/trajets.js:23</code></a></li>
+<li><span class="sev critical">critical</span> Project folder served as static files (Security): <a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/server.js#L12"><code>server.js:12</code></a></li>
+<li><span class="sev critical">critical</span> Weak hash algorithm for passwords (Security): <a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/routes/compte.js#L8"><code>routes/compte.js:8</code></a></li>
+<li><span class="sev critical">critical</span> Geocoding API call inside result loop (Green IT): <a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/routes/trajets.js#L26"><code>routes/trajets.js:26</code></a></li>
+<li><span class="sev major">major</span> Insufficient text contrast (Accessibility): <a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/public/css/style.css#L45"><code>public/css/style.css:45</code></a></li>
+<li><span class="sev major">major</span> Insufficient text contrast (Accessibility): <a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/public/css/style.css#L69"><code>public/css/style.css:69</code></a></li>
+<li><span class="sev major">major</span> Heavy image (Green IT): <a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/public/img/avatars/membre-1.png"><code>public/img/avatars/membre-1.png</code></a> <span class="muted">(+3 more like this)</span></li>
+</ol>
+<h2 id="accessibility">Accessibility (15 findings)</h2>
+<details><summary><span class="sev major">major</span> Insufficient text contrast <span class="muted">(2)</span></summary>
+<p><strong>Fix</strong>: Reach a ratio of at least 4.5:1 (3:1 for large text).</p>
+<p class="muted">References: <a href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/#3.2">RGAA 3.2</a>, WCAG <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum">1.4.3</a> (AA)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/public/css/style.css#L45"><code>public/css/style.css:45</code></a>: &quot;.details&quot;: text rgb(168, 168, 168) on rgb(255, 255, 255) (browser default white background: no background is declared on the element, its ancestors, html or body), ratio 2.38:1 (minimum 4.5:1). <a href="patches/e28f5cdff5.diff">proven patch</a></li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/public/css/style.css#L69"><code>public/css/style.css:69</code></a>: &quot;.bouton&quot;: text rgb(255, 255, 255) on rgb(139, 195, 74), ratio 2.10:1 (minimum 4.5:1). <a href="patches/4d4f4d6963.diff">proven patch</a></li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Focus indicator removed <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Do not remove the outline without providing a visible :focus-visible style.</p>
+<p class="muted">References: <a href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/#10.7">RGAA 10.7</a>, WCAG <a href="https://www.w3.org/WAI/WCAG22/Understanding/focus-visible">2.4.7</a> (AA)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/public/css/style.css#L76"><code>public/css/style.css:76</code></a>: outline: 0; <a href="patches/557298d001.diff">proven patch</a></li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Form field without a label <span class="muted">(2)</span></summary>
+<p><strong>Fix</strong>: Associate a &lt;label for=&quot;id&quot;&gt; with the field (or use aria-label / aria-labelledby). A placeholder is not a label.</p>
+<p class="muted">References: <a href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/#11.1">RGAA 11.1</a>, WCAG <a href="https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships">1.3.1</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions">3.3.2</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/name-role-value">4.1.2</a> (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/index.ejs#L9"><code>views/index.ejs:9</code></a>: A placeholder is not a label. <a href="patches/064d963f65.diff">proven patch</a> (before applying it: it changes the same lines as patch affd502dee (Form field without a label): apply one of the two; the combined diffs keep affd502dee)</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/index.ejs#L10"><code>views/index.ejs:10</code></a>: &lt;select name=&quot;filtre&quot;&gt; <a href="patches/affd502dee.diff">proven patch</a></li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Error message is empty and not announced <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Put the error text in the element and announce it, for example: &lt;p class=&quot;message-erreur&quot; role=&quot;alert&quot;&gt;&lt;%= erreur %&gt;&lt;/p&gt;. You can also keep an empty aria-live=&quot;assertive&quot; container on the page all the time and fill it when an error happens.</p>
+<p class="muted">References: <a href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/#7.5">RGAA 7.5</a>, WCAG <a href="https://www.w3.org/WAI/WCAG22/Understanding/status-messages">4.1.3</a> (AA)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/index.ejs#L19"><code>views/index.ejs:19</code></a>: When an error occurs, the page shows an empty paragraph. It has no text, and it has no role=&quot;alert&quot; or aria-live. Screen reader users get no information about the error, and other users may only see a styled box with nothing in it. <a href="patches/39ea12bf58.diff">suggested patch</a></li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Image without a text alternative <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add an alt attribute that conveys what the image means, or alt=&quot;&quot; if it is decorative.</p>
+<p class="muted">References: <a href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/#1.1">RGAA 1.1</a>, WCAG <a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-content">1.1.1</a> (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/index.ejs#L25"><code>views/index.ejs:25</code></a>: Image &quot;/public/img/avatars/&lt;%= t.avatar %&gt;&quot; has no alt attribute.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Vague repeated &quot;Voir&quot; link text <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Make each link name unique, for example: &lt;a href=&quot;/trajet/&lt;%= t.id %&gt;&quot;&gt;Voir le trajet &lt;%= t.depart %&gt; → &lt;%= t.arrivee %&gt;&lt;/a&gt;. Another option is to keep &quot;Voir&quot; on screen and add visually hidden text with the trip details.</p>
+<p class="muted">References: <a href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/#6.1">RGAA 6.1</a>, WCAG <a href="https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context">2.4.4</a> (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/index.ejs#L29"><code>views/index.ejs:29</code></a>: Every trip in the list has a link that just says &quot;Voir&quot;. In a screen reader&#x27;s links list, the user hears &quot;Voir&quot; many times and cannot tell which trip each link opens.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Page language not declared <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add a lang attribute on &lt;html&gt;, for example &lt;html lang=&quot;en&quot;&gt;.</p>
+<p class="muted">References: <a href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/#8.3">RGAA 8.3</a>, WCAG <a href="https://www.w3.org/WAI/WCAG22/Understanding/language-of-page">3.1.1</a> (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/partials/entete.ejs#L2"><code>views/partials/entete.ejs:2</code></a>: &lt;html&gt;</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Identical page title on every page <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Pass a title variable to the partial from each route, e.g. &lt;title&gt;&lt;%= titre ? titre + &#x27; – &#x27; : &#x27;&#x27; %&gt;Covoit&#x27;Campus&lt;/title&gt;, with titles like &#x27;Rennes → Campus de Beaulieu&#x27; for trips.</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/partials/entete.ejs#L6"><code>views/partials/entete.ejs:6</code></a>: The shared header sets the same fixed &lt;title&gt; for both index.ejs and trajet.ejs, so every trip page has the same title as the home page. Screen reader users and people with many tabs open can&#x27;t tell pages apart (WCAG 2.4.2). (found by the whole-repo pass)</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Link without an accessible name <span class="muted">(2)</span></summary>
+<p><strong>Fix</strong>: Give the link some text (or an alt on the image inside it, or an aria-label).</p>
+<p class="muted">References: <a href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/#6.2">RGAA 6.2</a>, WCAG <a href="https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context">2.4.4</a> (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/partials/entete.ejs#L16"><code>views/partials/entete.ejs:16</code></a>: &lt;a href=&quot;/&quot;&gt;&lt;i class=&quot;fa-solid fa-car&quot;&gt;&lt;/i&gt;&lt;/a&gt;</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/partials/entete.ejs#L17"><code>views/partials/entete.ejs:17</code></a>: &lt;a href=&quot;/compte&quot;&gt;&lt;i class=&quot;fa-solid fa-user&quot;&gt;&lt;/i&gt;&lt;/a&gt;</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Seat availability shown by colour only <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add a text alternative, e.g. a visible or visually-hidden text such as &quot;2 places libres sur 4&quot; in the &lt;p&gt;, and mark the decorative spans aria-hidden=&quot;true&quot;; or give each span a text/icon difference in addition to colour.</p>
+<p class="muted">References: <a href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/#3.1">RGAA 3.1</a>, WCAG <a href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color">1.4.1</a> (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/trajet.ejs#L10"><code>views/trajet.ejs:10</code></a>: Each seat is an empty span; free and taken seats differ only by CSS class (likely colour). Screen reader users and people who cannot tell the colours apart get no information about how many seats are left.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Skipped heading level <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Keep heading levels in order (h1, then h2, h3...) without skipping one.</p>
+<p class="muted">References: <a href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/#9.1">RGAA 9.1</a>, WCAG <a href="https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships">1.3.1</a> (A), <a href="https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels">2.4.6</a> (AA)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/index.ejs#L27"><code>views/index.ejs:27</code></a>: Jumps from h1 to h3: level h2 is skipped.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Iframe without a title <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add a title attribute describing the frame content.</p>
+<p class="muted">References: <a href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/#2.1">RGAA 2.1</a>, WCAG <a href="https://www.w3.org/WAI/WCAG22/Understanding/name-role-value">4.1.2</a> (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/trajet.ejs#L16"><code>views/trajet.ejs:16</code></a>: &lt;iframe src=&quot;https://www.openstreetmap.org/export/embed.html?bbox=-1.66,48.10,-1.62,48.13&quot; width=&quot;100%&quot; height=&quot;300&quot;&gt;&lt;/iframe&gt;</li>
+</ul></details>
+<h2 id="security">Security (42 findings)</h2>
+<details><summary><span class="sev critical">critical</span> Sensitive file committed (.env, private key...) <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Remove the file from the repository and its history, add it to .gitignore and rotate the secrets it contained.</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/538.html">CWE-538</a>, <a href="https://owasp.org/Top10/">OWASP A02:2025 Security Misconfiguration</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/.env#L1"><code>.env:1</code></a>: This file usually holds secrets and should not be committed. <a href="patches/8d919a4cd1.diff">suggested patch</a> (<a href="#approve">needs a person&rsquo;s approval</a>)</li>
+</ul></details>
+<details><summary><span class="sev critical">critical</span> Secret or API key committed <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Revoke the secret now, remove it from the code and the git history, and load it from an environment variable or a vault.</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/798.html">CWE-798</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/.env#L2"><code>.env:2</code></a>: gitleaks rule generic-api-key: Detected a Generic API Key, potentially exposing access to various services and sensitive operations..</li>
+</ul></details>
+<details><summary><span class="sev critical">critical</span> Vulnerable dependency <span class="muted">(18)</span></summary>
+<p><strong>Fix</strong>: Upgrade the dependency to a fixed version (see the advisory).</p>
+<p class="muted">References: <a href="https://owasp.org/Top10/">OWASP A03:2025 Software Supply Chain Failures</a>; form-data: <a href="https://github.com/advisories/GHSA-fjxv-7rqg-78g4">GHSA-fjxv-7rqg-78g4</a> <a href="https://github.com/advisories/GHSA-hmw2-7cc7-3qxx">GHSA-hmw2-7cc7-3qxx</a>; tar: <a href="https://github.com/advisories/GHSA-23hp-3jrh-7fpw">GHSA-23hp-3jrh-7fpw</a> <a href="https://github.com/advisories/GHSA-34x7-hfp2-rc4v">GHSA-34x7-hfp2-rc4v</a>; ejs: <a href="https://github.com/advisories/GHSA-ghr5-ch3p-vcr6">GHSA-ghr5-ch3p-vcr6</a> <a href="https://github.com/advisories/GHSA-phwq-j96m-2c2q">GHSA-phwq-j96m-2c2q</a>; body-parser: <a href="https://github.com/advisories/GHSA-27r3-jxmh-p828">GHSA-27r3-jxmh-p828</a> <a href="https://github.com/advisories/GHSA-qwcr-r2fm-qrc7">GHSA-qwcr-r2fm-qrc7</a>; path-to-regexp: <a href="https://github.com/advisories/GHSA-37ch-88jc-xwx2">GHSA-37ch-88jc-xwx2</a> <a href="https://github.com/advisories/GHSA-9wv6-86v2-598j">GHSA-9wv6-86v2-598j</a>; qs: <a href="https://github.com/advisories/GHSA-4mjr-xmp4-gh2g">GHSA-4mjr-xmp4-gh2g</a> <a href="https://github.com/advisories/GHSA-6rw7-vpxm-498p">GHSA-6rw7-vpxm-498p</a>; request: <a href="https://github.com/advisories/GHSA-p8p7-x288-28g6">GHSA-p8p7-x288-28g6</a>; semver: <a href="https://github.com/advisories/GHSA-c2qf-rxjj-qqgw">GHSA-c2qf-rxjj-qqgw</a>; send: <a href="https://github.com/advisories/GHSA-m6fv-jmcg-4jfg">GHSA-m6fv-jmcg-4jfg</a>; serve-static: <a href="https://github.com/advisories/GHSA-cm22-4g7w-348p">GHSA-cm22-4g7w-348p</a>; tough-cookie: <a href="https://github.com/advisories/GHSA-72xf-g2v4-qvf3">GHSA-72xf-g2v4-qvf3</a>; uuid: <a href="https://github.com/advisories/GHSA-w5hq-g745-h8pq">GHSA-w5hq-g745-h8pq</a>; axios: <a href="https://github.com/advisories/GHSA-3g43-6gmg-66jw">GHSA-3g43-6gmg-66jw</a> <a href="https://github.com/advisories/GHSA-3p68-rc4w-qgx5">GHSA-3p68-rc4w-qgx5</a>; express: <a href="https://github.com/advisories/GHSA-qw6h-vgh9-j6wx">GHSA-qw6h-vgh9-j6wx</a> <a href="https://github.com/advisories/GHSA-rv95-896h-c2vc">GHSA-rv95-896h-c2vc</a>; moment: <a href="https://github.com/advisories/GHSA-4p3w-j4w9-5jqw">GHSA-4p3w-j4w9-5jqw</a> <a href="https://github.com/advisories/GHSA-wc69-rhjr-hc9g">GHSA-wc69-rhjr-hc9g</a>; sqlite3: <a href="https://github.com/advisories/GHSA-9qrh-qjmc-5w2p">GHSA-9qrh-qjmc-5w2p</a> <a href="https://github.com/advisories/GHSA-jqv5-7xpx-qj74">GHSA-jqv5-7xpx-qj74</a>; cookie: <a href="https://github.com/advisories/GHSA-pxg6-pf52-xh8x">GHSA-pxg6-pf52-xh8x</a>; on-headers: <a href="https://github.com/advisories/GHSA-76c9-3jph-rj3q">GHSA-76c9-3jph-rj3q</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L1"><code>package.json:1</code></a>: form-data 2.3.3: 2 known vulnerabilities, max CVSS 9.4 (GHSA-fjxv-7rqg-78g4, GHSA-hmw2-7cc7-3qxx). Version 2.5.6 fixes all of them. Transitive dependency, brought in by axios. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to a <a href="patches/f259a33c0e.diff">suggested patch</a> (<a href="#approve">needs a person&rsquo;s approval</a>)</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L1"><code>package.json:1</code></a>: tar 2.2.2: 25 known vulnerabilities, max CVSS 9.2 (GHSA-23hp-3jrh-7fpw, GHSA-34x7-hfp2-rc4v, GHSA-3jfq-g458-7qm9, GHSA-5955-9wpr-37jh, GHSA-7c32-79xj-j3jp...). Version 8.0.2 fixes all of them. Transitive dependency, brought in by sqlite3. Versions resolved by npm from package.json on the audit date, <a href="patches/b57875603f.diff">suggested patch</a> (<a href="#approve">needs a person&rsquo;s approval</a>)</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L12"><code>package.json:12</code></a>: ejs 3.1.6: 2 known vulnerabilities, max CVSS 9.8 (GHSA-ghr5-ch3p-vcr6, GHSA-phwq-j96m-2c2q). Version 3.1.10 fixes all of them. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server. <a href="patches/c420a24428.diff">proven patch</a> (<a href="#approve">needs a person&rsquo;s approval</a>)</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L1"><code>package.json:1</code></a>: body-parser 1.19.0: 3 known vulnerabilities, max CVSS 8.7 (GHSA-27r3-jxmh-p828, GHSA-qwcr-r2fm-qrc7, GHSA-v422-hmwv-36x6). Version 1.20.9 fixes all of them. Transitive dependency, brought in by express. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a ver</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L1"><code>package.json:1</code></a>: path-to-regexp 0.1.7: 3 known vulnerabilities, max CVSS 7.7 (GHSA-37ch-88jc-xwx2, GHSA-9wv6-86v2-598j, GHSA-rhx6-c78j-4q9w). Version 0.1.13 fixes all of them. Transitive dependency, brought in by express. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a v</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L1"><code>package.json:1</code></a>: qs 6.5.5: 2 known vulnerabilities, max CVSS 6.3 (GHSA-4mjr-xmp4-gh2g, GHSA-6rw7-vpxm-498p). Version 6.16.0 fixes all of them. Transitive dependency, brought in by express. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to anoth</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L1"><code>package.json:1</code></a>: request 2.88.2: 1 known vulnerability, max CVSS 6.1 (GHSA-p8p7-x288-28g6). Version 3.0.0 fixes all of them. Transitive dependency, brought in by sqlite3. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the </li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L1"><code>package.json:1</code></a>: semver 5.3.0: 1 known vulnerability, max CVSS 7.5 (GHSA-c2qf-rxjj-qqgw). Version 5.7.2 fixes all of them. Transitive dependency, brought in by sqlite3. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the de</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L1"><code>package.json:1</code></a>: send 0.17.1: 1 known vulnerability, max CVSS 5.0 (GHSA-m6fv-jmcg-4jfg). Version 0.19.0 fixes all of them. Transitive dependency, brought in by express. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the de</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L1"><code>package.json:1</code></a>: serve-static 1.14.1: 1 known vulnerability, max CVSS 5.0 (GHSA-cm22-4g7w-348p). Version 1.16.0 fixes all of them. Transitive dependency, brought in by express. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version o</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L1"><code>package.json:1</code></a>: tough-cookie 2.5.0: 1 known vulnerability, max CVSS 6.5 (GHSA-72xf-g2v4-qvf3). Version 4.1.3 fixes all of them. Transitive dependency, brought in by sqlite3. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on </li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L1"><code>package.json:1</code></a>: uuid 3.4.0: 1 known vulnerability, max CVSS 7.5 (GHSA-w5hq-g745-h8pq). Version 11.1.1 fixes all of them. Transitive dependency, brought in by sqlite3. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the dep</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L10"><code>package.json:10</code></a>: axios 0.27.2: 24 known vulnerabilities, max CVSS 8.6 (GHSA-3g43-6gmg-66jw, GHSA-3p68-rc4w-qgx5, GHSA-43fc-jf86-j433, GHSA-5c9x-8gcm-mpgx, GHSA-62hf-57xw-28j9...). Version 0.34.0 fixes all of them. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version r</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L13"><code>package.json:13</code></a>: express 4.17.1: 2 known vulnerabilities, max CVSS 6.1 (GHSA-qw6h-vgh9-j6wx, GHSA-rv95-896h-c2vc). Version 4.20.0 fixes all of them. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server.</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L15"><code>package.json:15</code></a>: moment 2.29.3: 2 known vulnerabilities, max CVSS 7.5 (GHSA-4p3w-j4w9-5jqw, GHSA-wc69-rhjr-hc9g). Version 2.31.0 fixes all of them. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server.</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L16"><code>package.json:16</code></a>: sqlite3 5.0.2: 2 known vulnerabilities, max CVSS 8.1 (GHSA-9qrh-qjmc-5w2p, GHSA-jqv5-7xpx-qj74). Version 5.1.5 fixes all of them. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server.</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L1"><code>package.json:1</code></a>: cookie 0.4.0: 1 known vulnerability, max CVSS 0.0 (GHSA-pxg6-pf52-xh8x). Version 0.7.0 fixes all of them. Transitive dependency, brought in by express. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the de</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L1"><code>package.json:1</code></a>: on-headers 1.0.2: 1 known vulnerability, max CVSS 3.4 (GHSA-76c9-3jph-rj3q). Version 1.1.0 fixes all of them. Transitive dependency, brought in by express-session. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another versi</li>
+</ul></details>
+<details><summary><span class="sev critical">critical</span> Weak hash algorithm for passwords <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Hash passwords with bcrypt, scrypt or Argon2 (salted), never MD5 or SHA-1.</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/916.html">CWE-916</a>, <a href="https://owasp.org/Top10/">OWASP A04:2025 Cryptographic Failures</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/routes/compte.js#L8"><code>routes/compte.js:8</code></a>: MD5 and SHA-1 are too fast and broken for passwords. Check where the data comes from. <a href="patches/cf5c8b4524.diff">proven patch</a> (<a href="#approve">needs a person&rsquo;s approval</a>) <em>Raised from major by the threat model: the app handles personal data (email, password).</em></li>
+</ul></details>
+<details><summary><span class="sev critical">critical</span> SQL injection (query built by concatenation) <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Use parameterised queries (?, $1, %s placeholders) instead of concatenating input.</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/89.html">CWE-89</a>, <a href="https://owasp.org/Top10/">OWASP A05:2025 Injection</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/routes/trajets.js#L17"><code>routes/trajets.js:17</code></a>: SQL query built by inserting a variable into the string. User input reaches this call. <a href="patches/b93c48382c.diff">proven patch</a></li>
+</ul></details>
+<details><summary><span class="sev critical">critical</span> Dynamic code execution (eval / Function) <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Remove eval / new Function; parse data with JSON.parse or a lookup table.</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/95.html">CWE-95</a>, <a href="https://owasp.org/Top10/">OWASP A05:2025 Injection</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/routes/trajets.js#L23"><code>routes/trajets.js:23</code></a>: semgrep js-eval-user-input: Code run from HTTP input (eval / new Function / vm), server-side code injection. <a href="patches/8188eaca84.diff">proven patch</a></li>
+</ul></details>
+<details><summary><span class="sev critical">critical</span> Project folder served as static files <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Serve only a dedicated folder (express.static(path.join(__dirname, &quot;public&quot;))) and move the public files into it; .env, the database and the server code must stay outside.</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/552.html">CWE-552</a>, <a href="https://owasp.org/Top10/">OWASP A01:2025 Broken Access Control</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/server.js#L12"><code>server.js:12</code></a>: express.static serves the project folder: every file in it can be downloaded, including the server code and .env. <a href="patches/65bbaaba88.diff">proven patch</a></li>
+</ul></details>
+<details><summary><span class="sev critical">critical</span> Driver phone numbers shown to anonymous visitors <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Remove telephone and email from the listing query. Show contact details only to logged-in members who have booked the ride.</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/200.html">CWE-200</a>, <a href="https://cwe.mitre.org/data/definitions/532.html">CWE-532</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/index.ejs#L28"><code>views/index.ejs:28</code></a>: The route in routes/trajets.js (line 17) selects m.telephone and m.email for every ride, and the public home page shows every driver&#x27;s phone number without any login check. Anyone, including scrapers, can collect the personal phone numbers of students and staff. (found by the whole-repo pass) <em>Raised from major by the threat model: the app handles personal data (email, password).</em></li>
+</ul></details>
+<details><summary><span class="sev major">major</span> .env not excluded by .gitignore <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add .env to .gitignore, run git rm --cached .env, then rotate the secrets it held (they stay in the git history).</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/538.html">CWE-538</a>, <a href="https://owasp.org/Top10/">OWASP A02:2025 Security Misconfiguration</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/.gitignore#L1"><code>.gitignore:1</code></a>: .env is committed and .gitignore does not exclude it: the next secret written there will be committed too.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Login or password route without attempt limit <span class="muted">(2)</span></summary>
+<p><strong>Fix</strong>: Limit attempts per account and per IP on login and password routes (express-rate-limit, rate-limiter-flexible), with a growing delay.</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/307.html">CWE-307</a>, <a href="https://owasp.org/Top10/">OWASP A07:2025 Authentication Failures</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/routes/compte.js#L11"><code>routes/compte.js:11</code></a>: POST /connexion accepts unlimited attempts: passwords or codes can be guessed by trying them all.</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/routes/compte.js#L21"><code>routes/compte.js:21</code></a>: POST /mot-de-passe-oublie accepts unlimited attempts: passwords or codes can be guessed by trying them all.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Session not regenerated at login <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Call req.session.regenerate() after checking the password, then store the user in the new session.</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/384.html">CWE-384</a>, <a href="https://owasp.org/Top10/">OWASP A07:2025 Authentication Failures</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/routes/compte.js#L16"><code>routes/compte.js:16</code></a>: The user is logged in by writing to the existing session: a session id planted before the login stays valid after it.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Full member row, including secrets, stored in session <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Store only the fields the app needs (id, prenom) in the session, and select only those columns at login.</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/200.html">CWE-200</a>, <a href="https://cwe.mitre.org/data/definitions/532.html">CWE-532</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/routes/compte.js#L16"><code>routes/compte.js:16</code></a>: The login stores the whole membres row (SELECT *), including the password hash and the reset token jeton_reinit, in the session. server.js (line 21) then passes it to every template as res.locals.membre. Secrets that should never leave the database now travel with every request and page render, so a <em>Raised from minor by the threat model: the app handles personal data (email, password).</em></li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Predictable random value used for a secret <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Draw tokens and codes with crypto.randomBytes / crypto.randomUUID (Node) or secrets (Python), never Math.random().</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/338.html">CWE-338</a>, <a href="https://owasp.org/Top10/">OWASP A04:2025 Cryptographic Failures</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/routes/compte.js#L22"><code>routes/compte.js:22</code></a>: Math.random() is predictable: a token, a reset code or a password drawn with it can be guessed.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Profile update allows editing other members (IDOR) <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Take the id from the session (req.session.membre.id) instead of the URL. If the URL id is kept, return 403 unless it matches req.session.membre.id.</p>
+<p class="muted">References: <a href="https://owasp.org/Top10/">OWASP A01:2025 Broken Access Control</a>, <a href="https://cwe.mitre.org/data/definitions/862.html">CWE-862</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/routes/compte.js#L27"><code>routes/compte.js:27</code></a>: The route only checks that someone is logged in. It never checks that req.params.id is the logged-in member&#x27;s own id. Any logged-in user can change the first name and phone number of any account by changing the id in the URL.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Comment creation unauthenticated with spoofable author <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Require an authenticated session (for example, middleware that checks req.session.utilisateur). Take the author from the session, not from req.body. Check that the trip exists, validate the length of texte, and add rate limiting and CSRF protection.</p>
+<p class="muted">References: <a href="https://owasp.org/Top10/">OWASP A01:2025 Broken Access Control</a>, <a href="https://cwe.mitre.org/data/definitions/862.html">CWE-862</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/routes/trajets.js#L44"><code>routes/trajets.js:44</code></a>: This POST route writes to the database without checking for a logged-in session. The author name (req.body.auteur) comes straight from the client, so anyone can post comments on any trip as any person, including the driver, and can spam the comments.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Secret with a default value written in the code <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Remove the default value: read the secret from the environment and stop the application at start-up when it is missing.</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/798.html">CWE-798</a>, <a href="https://cwe.mitre.org/data/definitions/1188.html">CWE-1188</a>, <a href="https://owasp.org/Top10/">OWASP A07:2025 Authentication Failures</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/server.js#L14"><code>server.js:14</code></a>: When SESSION_SECRET is not set, the secret written in the code is used: anyone who reads the repository can sign or forge the values it protects (value masked).</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Session cookie without security flags <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Set httpOnly, secure and sameSite on session cookies.</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/1004.html">CWE-1004</a>, <a href="https://cwe.mitre.org/data/definitions/614.html">CWE-614</a>, <a href="https://owasp.org/Top10/">OWASP A02:2025 Security Misconfiguration</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/server.js#L17"><code>server.js:17</code></a>: Cookie without httpOnly or secure. Check where the data comes from. <em>Raised from minor by the threat model: the app handles personal data (email, password).</em></li>
+</ul></details>
+<details><summary><span class="sev major">major</span> POST forms without CSRF protection <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add a CSRF token to every state-changing form (csrf-csrf, csrf-sync) and set sameSite: &quot;lax&quot; or &quot;strict&quot; on the session cookie.</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/352.html">CWE-352</a>, <a href="https://owasp.org/Top10/">OWASP A01:2025 Broken Access Control</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/index.ejs#L36"><code>views/index.ejs:36</code></a>: POST form to /compte/connexion with a cookie session, no CSRF token and no sameSite cookie: another site can submit it in the name of a logged-in user. Other POST forms without a token: views/trajet.ejs:26.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> CDN file loaded without integrity check (SRI) <span class="muted">(3)</span></summary>
+<p><strong>Fix</strong>: Add integrity=&quot;sha384-...&quot; and crossorigin=&quot;anonymous&quot; (the CDN gives the hash), or host the file yourself.</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/353.html">CWE-353</a>, <a href="https://owasp.org/Top10/">OWASP A08:2025 Software</a> or Data Integrity Failures</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/partials/entete.ejs#L10"><code>views/partials/entete.ejs:10</code></a>: Script loaded from unpkg.com without integrity: if the CDN or the file is compromised, the page runs whatever it serves.</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/partials/entete.ejs#L7"><code>views/partials/entete.ejs:7</code></a>: Stylesheet loaded from unpkg.com without integrity: if the CDN or the file is compromised, the page applies whatever it serves.</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/partials/entete.ejs#L8"><code>views/partials/entete.ejs:8</code></a>: Stylesheet loaded from cdnjs.cloudflare.com without integrity: if the CDN or the file is compromised, the page applies whatever it serves.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> HTML injection / XSS <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Use textContent (or the framework&#x27;s escaping) instead of innerHTML / dangerouslySetInnerHTML / v-html; sanitise with DOMPurify if HTML is really needed.</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/79.html">CWE-79</a>, <a href="https://owasp.org/Top10/">OWASP A05:2025 Injection</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/trajet.ejs#L22"><code>views/trajet.ejs:22</code></a>: Template auto-escaping turned off. Check where the data comes from.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> No dependency lock file <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Commit package-lock.json, poetry.lock or pinned requirements for reproducible builds.</p>
+<p class="muted">References: <a href="https://owasp.org/Top10/">OWASP A03:2025 Software Supply Chain Failures</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L1"><code>package.json:1</code></a>: package.json without a lock file.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Security headers missing <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add Content-Security-Policy, X-Content-Type-Options: nosniff, Referrer-Policy and frame-ancestors (or X-Frame-Options), plus Strict-Transport-Security once HTTPS is on.</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/693.html">CWE-693</a>, <a href="https://owasp.org/Top10/">OWASP A02:2025 Security Misconfiguration</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/server.js#L8"><code>server.js:8</code></a>: Express application without helmet nor any security header (Content-Security-Policy, X-Content-Type-Options, frame-ancestors).</li>
+</ul></details>
+<h2 id="green">Green IT (20 findings)</h2>
+<details><summary><span class="sev critical">critical</span> Geocoding API call inside result loop <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Store coordinates in the trajets table when a trip is created, or keep them in a cache keyed by address. Look up only the distinct addresses that are missing. Send those requests together (Promise.all) or use the service&#x27;s batch endpoint.</p>
+<p class="muted">References: RWEB 0021, <a href="https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/">RGESN 6.2</a>, <a href="https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/">RGESN 7.1</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/routes/trajets.js#L26"><code>routes/trajets.js:26</code></a>: Every time the trip list loads, the route sends one HTTP request to the geocoding service for each trip. It waits for each request to finish before sending the next. Trips that leave from the same city are geocoded again each time. Because the list has no limit, this can mean hundreds of requests pe <a href="patches/6152a01f3d.diff">suggested patch</a></li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Heavy image <span class="muted">(4)</span></summary>
+<p><strong>Fix</strong>: Compress the image and convert it to WebP/AVIF at the size it is actually displayed.</p>
+<p class="muted">References: RWEB 0049, <a href="https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/">RGESN 5.1</a>, <a href="https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/">RGESN 5.2</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/public/img/avatars/membre-1.png"><code>public/img/avatars/membre-1.png</code></a>: 1079 KB (700x700 px). Measured: WebP at quality 80 weighs 160 KB, 86% less (919 KB saved).</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/public/img/avatars/membre-2.png"><code>public/img/avatars/membre-2.png</code></a>: 1249 KB (700x700 px). Measured: WebP at quality 80 weighs 177 KB, 86% less (1071 KB saved).</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/public/img/avatars/membre-3.png"><code>public/img/avatars/membre-3.png</code></a>: 840 KB (700x700 px). Measured: WebP at quality 80 weighs 95 KB, 89% less (745 KB saved).</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/public/img/campus.png"><code>public/img/campus.png</code></a>: 3329 KB (1700x900 px). Measured: WebP at quality 80 weighs 394 KB, 89% less (2935 KB saved).</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Frequent polling <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Poll less often, cache, or switch to server push (SSE/WebSocket).</p>
+<p class="muted">References: RWEB 0021, <a href="https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/">RGESN 6.2</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/public/js/carte.js#L7"><code>public/js/carte.js:7</code></a>: Network request every 2000 ms.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Unpaginated list query with unneeded columns <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Select only the columns the index view displays. Add LIMIT/OFFSET or cursor-based pagination.</p>
+<p class="muted">References: RWEB 0017</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/routes/trajets.js#L17"><code>routes/trajets.js:17</code></a>: The list page loads every matching trip with no LIMIT or pagination. It takes every column of trajets (t.*) plus the member&#x27;s phone number and email, which the list view probably doesn&#x27;t need. The result set gets bigger as the data grows.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Session rewritten on every 2s polling request <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Set resave:false and saveUninitialized:false. Store only the member id and first name in the session. Mount the /api/places route before the session middleware, or skip the session for it.</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/server.js#L15"><code>server.js:15</code></a>: carte.js polls /api/places every 2 seconds. Because of resave:true and saveUninitialized:true, each of these calls makes express-session save the session again, and a new session is created for every anonymous visitor. On top of that, routes/compte.js (line 16) stores the whole member row in the ses</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Full Font Awesome loaded for two icons <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Replace the two icons with inline SVGs or a small local SVG sprite. If you keep Font Awesome, load only a subset (for example a custom kit with just these icons), and at least use the minified file (all.min.css) instead of the full set.</p>
+<p class="muted">References: RWEB 0015, <a href="https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/">RGESN 6.5</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/partials/entete.ejs#L8"><code>views/partials/entete.ejs:8</code></a>: The page loads the entire Font Awesome stylesheet (all.css, about 100 KB unminified, with every icon style) plus its webfont, but the header only uses two icons (fa-car and fa-user). Thousands of unused icon rules are downloaded and parsed on every page, and this render-blocking stylesheet comes fro</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Decorative Leaflet map loaded on every page <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Remove Leaflet and #carte-fond from the shared header. Use a static, optimised image for the background, or no background at all. Load Leaflet only on the page that really needs an interactive map, and keep only one map there: either the iframe or Leaflet.</p>
+<p class="muted">References: RWEB 0046, <a href="https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/">RGESN 6.5</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/partials/entete.ejs#L10"><code>views/partials/entete.ejs:10</code></a>: Every page uses the shared header, and every page uses the footer (pied.ejs line 4), which loads carte.js. As a result, every page loads Leaflet&#x27;s JS and CSS, puts in the #carte-fond div, and builds a full map that pulls OpenStreetMap tiles (carte.js lines 2-3). The map is only a background ima</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Heavy dependency for little use <span class="muted">(2)</span></summary>
+<p><strong>Fix</strong>: Use a lighter alternative or native APIs, or import only the functions you use.</p>
+<p class="muted">References: RWEB 0015, <a href="https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/">RGESN 6.5</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L10"><code>package.json:10</code></a>: axios: lighter option: native fetch if only simple requests are made.</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/package.json#L15"><code>package.json:15</code></a>: moment: lighter option: dayjs (2 KB) or native Intl.DateTimeFormat.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Full page reload after booking <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Have the API return the new seat status and update only the affected .place elements in the DOM, without reloading the page.</p>
+<p class="muted">References: RWEB 0046, <a href="https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/">RGESN 6.5</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/public/js/carte.js#L18"><code>public/js/carte.js:18</code></a>: After every booking, location.reload() downloads and runs the whole page again, including scripts, styles and all the map tiles, when only the seat status has changed.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> SELECT * query (unneeded data transferred) <span class="muted">(2)</span></summary>
+<p><strong>Fix</strong>: Select only the columns you need and limit the number of rows.</p>
+<p class="muted">References: RWEB 0017, <a href="https://github.com/green-code-initiative/creedengo-rules-specifications">creedengo GCI74</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/routes/compte.js#L12"><code>routes/compte.js:12</code></a>: db.get(&quot;SELECT * FROM membres WHERE email = ? AND mot_de_passe = ?&quot;, [req.body.email, hacher(req.body.mdp)],</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/routes/trajets.js#L38"><code>routes/trajets.js:38</code></a>: db.all(&quot;SELECT * FROM commentaires WHERE trajet_id = ?&quot;, [trajet.id], function (err2, commentaires) {</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Static assets served without HTTP caching <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Set Cache-Control / maxAge on static assets.</p>
+<p class="muted">References: RWEB 0074, <a href="https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/">RGESN 6.2</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/server.js#L12"><code>server.js:12</code></a>: express.static without maxAge: no browser caching.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Photo hero image served as PNG <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Convert the photo to WebP or AVIF, with JPEG as a fallback, using &lt;picture&gt;. Add width/height and a srcset with a few sizes. Leave this image loading eagerly because it is above the fold.</p>
+<p class="muted">References: RWEB 0049, <a href="https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/">RGESN 5.1</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/index.ejs#L4"><code>views/index.ejs:4</code></a>: The large banner image is a photo, but it is saved as a lossless PNG. A PNG photo is usually several times heavier than a WebP or AVIF version. The tag also has no width/height or srcset, so every device downloads the same full-size file, including small mobile screens.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Image loaded without lazy loading <span class="muted">(2)</span></summary>
+<p><strong>Fix</strong>: Add loading=&quot;lazy&quot; to images and iframes below the fold.</p>
+<p class="muted">References: RWEB 0051, <a href="https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/">RGESN 6.5</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/index.ejs#L25"><code>views/index.ejs:25</code></a>: Below-the-fold image loaded eagerly.</li>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/trajet.ejs#L16"><code>views/trajet.ejs:16</code></a>: Iframe loaded eagerly.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Map script loaded on every page via footer <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Include carte.js only in the views that show a map, for example through a template variable or a block for page-specific scripts. Add the defer attribute to it there.</p>
+<p class="muted">References: RWEB 0046, <a href="https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/">RGESN 6.5</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/partials/pied.ejs#L4"><code>views/partials/pied.ejs:4</code></a>: The shared footer partial includes the map script (carte.js) on every page that uses it, including pages without a map. Each of those pages downloads, parses and runs JavaScript it doesn&#x27;t need.</li>
+</ul></details>
+<h2 id="approve">Changes that need a person&rsquo;s approval</h2>
+<p>Prisme does not apply these alone: they install packages, touch secrets or configuration, or need other files to change too. Their patches are not in proven.diff nor all.diff.</p>
+<details><summary>Upgrade 18 vulnerable package(s) in package.json</summary><dl><dt>Files</dt><dd>package.json, package-lock.json</dd><dt>Why</dt><dd>ejs 3.1.6, axios 0.27.2, express 4.17.1, moment 2.29.3, sqlite3 5.0.2, form-data 2.3.3 (via axios), tar 2.2.2 (via sqlite3), body-parser 1.19.0 (via express), path-to-regexp 0.1.7 (via express), qs 6.5.5 (via express), request 2.88.2 (via sqlite3), semver 5.3.0 (via sqlite3), send 0.17.1 (via express), serve-static 1.14.1 (via express), tough-cookie 2.5.0 (via sqlite3), uuid 3.4.0 (via sqlite3), cookie 0.4.0 (via express), on-headers 1.0.2 (via express-session)</dd><dt>Commands</dt><dd><pre><code>npm install ejs@^3.1.10 axios@^0.34.0 express@^4.20.0 moment@^2.31.0 sqlite3@^5.1.5
+# then add to package.json: &quot;overrides&quot;: {&quot;on-headers&quot;: &quot;^1.1.0&quot;} and run npm install again
+npm ls form-data tar body-parser path-to-regexp qs request semver send serve-static tough-cookie uuid cookie   # still old? upgrade the package that brings it
+npm audit
+npm test</code></pre></dd><dt>Risk</dt><dd>a new lock file pulls other versions too: run the app, not only the tests</dd><dt>How to check</dt><dd>the dependency scan (osv-scanner or npm audit) no longer lists these packages; the tests pass</dd><dt>To undo</dt><dd><code>git checkout -- package.json package-lock.json &amp;&amp; npm ci</code></dd></dl></details>
+<details><summary>Take .env out of the repository and replace its secrets</summary><dl><dt>Files</dt><dd>.env, .gitignore</dd><dt>Why</dt><dd>the file is in the history: anyone with a clone has the keys</dd><dt>Commands</dt><dd><pre><code># first revoke and regenerate each key of .env at its provider
+git rm --cached .env
+echo .env &gt;&gt; .gitignore
+# optional, with every clone owner: git filter-repo --path .env --invert-paths</code></pre></dd><dt>Risk</dt><dd>the app stops working until the new keys are set where it runs</dd><dt>Risk</dt><dd>rewriting the history forces everyone to clone again</dd><dt>How to check</dt><dd>git ls-files .env prints nothing; the old keys are refused by the provider</dd><dt>To undo</dt><dd><code>git checkout HEAD~1 -- .env (a revoked key cannot come back)</code></dd></dl></details>
+<details><summary>Weak hash algorithm for passwords</summary><dl><dt>Files</dt><dd>routes/compte.js</dd><dt>Why</dt><dd>stored password hashes stop matching: existing accounts need a migration (rehash at next login)</dd><dt>Commands</dt><dd><pre><code>git apply patches/cf5c8b4524.diff</code></pre></dd><dt>How to check</dt><dd>read the diff, run the tests, try the screen or route it changes</dd><dt>To undo</dt><dd><code>git apply -R patches/cf5c8b4524.diff</code></dd></dl></details>
+<h2 id="confirm">To be confirmed by a person</h2><ul>
+<li><span class="sev critical">critical</span> Security, <a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/db.js#L3"><code>db.js:3</code></a>: SQLite database stored inside publicly served folder. db.js creates covoit.db in the project root, and server.js serves that same folder with express.static(__dirname). Anyone can download /covoit.db and get every member&#x27;s email, phone, unsalted SHA-1 password hash and reset token (jeton_reinit). W</li>
+<li><span class="sev critical">critical</span> Security, <a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/index.ejs#L12"><code>views/index.ejs:12</code></a>: Client sends raw SQL fragments as filter. The `filtre` options hold raw SQL conditions (`trajet.prix &lt;= 3`, `trajet.places &gt;= 2`). This strongly suggests the server pastes the `filtre` query parameter straight into the WHERE clause. Anyone can change the GET parameter (for example `/?f</li>
+<li><span class="sev major">major</span> Accessibility, <a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/partials/entete.ejs#L20"><code>views/partials/entete.ejs:20</code></a>: Decorative background map on every page. The header, included on every page, adds a Leaflet map container before &lt;main&gt;, and carte.js (loaded in pied.ejs) brings it to life. Leaflet makes the map container and its zoom controls and markers focusable, and there is no skip link. Keyboar</li>
+<li><span class="sev major">major</span> Security, <a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/public/js/carte.js#L18"><code>public/js/carte.js:18</code></a>: Call to a route or page that does not exist. POST /api/reserver/{…} is called here, and the server declares no such route. The feature is broken for every user; check whether the route is built in a way Prisme does not follow.</li>
+<li><span class="sev minor">minor</span> Green IT, <a href="https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0/views/index.ejs#L23"><code>views/index.ejs:23</code></a>: All rides rendered without pagination. The template renders the whole trajets array on one page, and the page has no pagination or &#x27;load more&#x27; control. As rides pile up, the server queries, sends and renders every ride, plus one avatar image per ride, on each visit to the home p</li>
+</ul>
+<h2 id="coverage">Coverage</h2><table><caption>What each family of checks covered</caption><thead><tr><th scope="col">Axis</th><th scope="col">Check</th><th scope="col">Status</th><th scope="col">Findings</th><th scope="col">How or why</th></tr></thead><tbody>
+<tr><td>Accessibility</td><th scope="row">Text alternatives of images (RGAA 1)</th><td>done</td><td class="n">1</td><td>rules, html-validate, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Colours and contrast (RGAA 3)</th><td>done</td><td class="n">2</td><td>rules, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Tables (RGAA 5)</th><td>not applicable</td><td class="n"></td><td>no table in the pages</td></tr>
+<tr><td>Accessibility</td><th scope="row">Links, buttons and keyboard (RGAA 6, 7, 12)</th><td>done</td><td class="n">4</td><td>rules, html-validate, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Language, title, headings (RGAA 8, 9)</th><td>done</td><td class="n">2</td><td>rules, html-validate, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Frames (RGAA 2)</th><td>done</td><td class="n">1</td><td>rules, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Forms (RGAA 11)</th><td>done</td><td class="n">2</td><td>rules, html-validate, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Dynamic content, ARIA, status messages (RGAA 7)</th><td>done</td><td class="n">3</td><td>model</td></tr>
+<tr><td>Security</td><th scope="row">Secrets in the code and the git history</th><td>done</td><td class="n">3</td><td>rules, gitleaks, model</td></tr>
+<tr><td>Security</td><th scope="row">Injection (SQL, NoSQL, command, eval, path, SSRF, XXE)</th><td>done</td><td class="n">2</td><td>rules, semgrep, model</td></tr>
+<tr><td>Security</td><th scope="row">Cross-site scripting (XSS)</th><td>done</td><td class="n">1</td><td>rules, semgrep, model</td></tr>
+<tr><td>Security</td><th scope="row">Access control and authentication</th><td>done</td><td class="n">4</td><td>model</td></tr>
+<tr><td>Security</td><th scope="row">Vulnerable or unpinned dependencies</th><td>done</td><td class="n">19</td><td>rules, osv-scanner, model</td></tr>
+<tr><td>Security</td><th scope="row">Third-party scripts without integrity (SRI)</th><td>done</td><td class="n">3</td><td>rules, model</td></tr>
+<tr><td>Security</td><th scope="row">Server and HTTP settings (TLS, headers, listing, CORS, cookies)</th><td>done</td><td class="n">2</td><td>rules, model</td></tr>
+<tr><td>Security</td><th scope="row">Containers and CI (Dockerfile, GitHub Actions)</th><td>not applicable</td><td class="n"></td><td>no Dockerfile and no CI workflow</td></tr>
+<tr><td>Security</td><th scope="row">Hidden instructions aimed at AI tools</th><td>done</td><td class="n"></td><td>rules, model</td></tr>
+<tr><td>Security</td><th scope="row">Express application (static root, CSRF, session, login attempts, random tokens)</th><td>done</td><td class="n">7</td><td>rules, model</td></tr>
+<tr><td>Security</td><th scope="row">.env excluded from git (.gitignore)</th><td>done</td><td class="n">1</td><td>rules, model</td></tr>
+<tr><td>Security</td><th scope="row">Client calls and server routes (missing route or page)</th><td>done</td><td class="n"></td><td>rules, model</td></tr>
+<tr><td>Green IT</td><th scope="row">Images: weight, format, size</th><td>done</td><td class="n">4</td><td>rules, model</td></tr>
+<tr><td>Green IT</td><th scope="row">Lazy loading and autoplay</th><td>done</td><td class="n">2</td><td>rules, model</td></tr>
+<tr><td>Green IT</td><th scope="row">Network: polling, requests in loops, SELECT *</th><td>done</td><td class="n">4</td><td>rules, eslint, model</td></tr>
+<tr><td>Green IT</td><th scope="row">Compression and browser caching</th><td>done</td><td class="n">1</td><td>rules, model</td></tr>
+<tr><td>Green IT</td><th scope="row">Dependency and font weight</th><td>done</td><td class="n">3</td><td>rules, model</td></tr>
+<tr><td>Green IT</td><th scope="row">Page weight (EcoIndex)</th><td>done</td><td class="n"></td><td>rules, model</td></tr>
+</tbody></table>
+<p class="muted">Footprint of this audit: 4.40 Wh, 0.39 g CO2e, 10 model call(s).</p>
+</main></body></html>
