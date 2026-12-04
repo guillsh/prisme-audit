@@ -1,0 +1,421 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Audit report: vitrine-qwen</title><style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#4a4a4a;--line:#c8c8c8;--accent:#0b4f9c;--crit:#9b1c1c;--maj:#7a4b00;--min:#2f4f2f;--code:#f3f3f3}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--fg:#ececec;--muted:#c4c4c4;--line:#444;--accent:#8cc4ff;--crit:#ff9b9b;--maj:#ffd27a;--min:#a8e0a8;--code:#1f1f1f}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+*{box-sizing:border-box}html{font-size:100%}
+body{margin:0 auto;max-width:72rem;padding:1rem;background:var(--bg);color:var(--fg);font:1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:var(--bg);padding:.5rem;z-index:1}
+h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.4rem;margin-top:2.2rem;border-bottom:1px solid var(--line)}h3{font-size:1.1rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0 1rem}caption{text-align:left;font-weight:600;padding:.3rem 0}
+th,td{border:1px solid var(--line);padding:.35rem .5rem;text-align:left;vertical-align:top}th{background:var(--code)}
+td.n{text-align:right}code{background:var(--code);padding:0 .2rem;border-radius:3px;overflow-wrap:anywhere;font-size:.92em}
+pre{background:var(--code);padding:.6rem;overflow-x:auto;font-size:.88rem}
+details{border:1px solid var(--line);border-radius:4px;padding:.3rem .6rem;margin:.4rem 0}summary{cursor:pointer;font-weight:600}
+.critical{color:var(--crit)}.major{color:var(--maj)}.minor{color:var(--min)}.muted{color:var(--muted)}
+.sev{font-weight:700;text-transform:uppercase;font-size:.85em}
+</style></head><body>
+<a class="skip" href="#main">Skip to the findings</a>
+<header><h1>Audit report: vitrine-qwen</h1><p class="muted">Generated on 2026-12-04 12:56 by Prisme (backend: ollama:qwen3.5:4b), commit <code>a56095f</code>. Full details: REPORT.md, findings.json, findings.sarif.</p>
+</header>
+<nav aria-label="Sections"><ul><li><a href="#accessibility">Accessibility (46)</a></li><li><a href="#security">Security (35)</a></li><li><a href="#green">Green IT (23)</a></li><li><a href="#confirm">To be confirmed</a></li><li><a href="#coverage">Coverage</a></li></ul></nav>
+<main id="main"><h2 id="summary">Summary</h2>
+<table><caption>Findings per axis and severity</caption><thead><tr><th scope="col">Axis</th><th scope="col">Critical</th><th scope="col">Major</th><th scope="col">Minor</th><th scope="col">Total</th><th scope="col">Grade</th></tr></thead><tbody>
+<tr><th scope="row">Accessibility</th><td class="n">3</td><td class="n">31</td><td class="n">12</td><td class="n">46</td><td>D (poor)</td></tr>
+<tr><th scope="row">Security</th><td class="n">5</td><td class="n">20</td><td class="n">10</td><td class="n">35</td><td>E (critical)</td></tr>
+<tr><th scope="row">Green IT</th><td class="n">0</td><td class="n">8</td><td class="n">15</td><td class="n">23</td><td>C (needs work)</td></tr>
+</tbody></table>
+<p><strong>Threat model</strong>: static site (no server code in the repo); personal data collected (adresse, email, naissance, nom, password, prenom, tel). Severity adjusted for 2 raised finding(s), one level at most, reason on each finding; secrets are never adjusted.</p>
+<h2 id="accessibility">Accessibility (46 findings)</h2>
+<details><summary><span class="sev critical">critical</span> Clickable element not usable with a keyboard <span class="muted">(3)</span></summary>
+<p><strong>Fix</strong>: Replace it with a native &lt;button type=&quot;button&quot;&gt;, or &lt;a href&gt; if it navigates: focus, Enter and Space and the role then come for free, with no ARIA or tabindex to add.</p>
+<p class="muted">References: RGAA 7.3, WCAG 2.1.1 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L19"><code>index.html:19</code></a>: &lt;div&gt; handles clicks but is not a native button or link (missing: tabindex, role, key handler). <a href="patches/fa6c3c875f.diff">proven patch</a></li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L50"><code>index.html:50</code></a>: &lt;div&gt; handles clicks but is not a native button or link (missing: tabindex, role, key handler). <a href="patches/ba7c1d6cfe.diff">proven patch</a></li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L52"><code>index.html:52</code></a>: &lt;div&gt; handles clicks but is not a native button or link (missing: tabindex, role, key handler). <a href="patches/c574637098.diff">proven patch</a></li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Missing language declaration <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add &lt;html lang=&quot;fr&quot;&gt; after the DOCTYPE declaration.</p>
+<p class="muted">References: RGAA 8.4, WCAG 3.1.1 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/admin.html#L1"><code>admin.html:1</code></a>: The admin.html file does not declare the page language. (found by the whole-repo pass)</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Missing language declaration <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add &lt;html lang=&quot;fr&quot;&gt; after the DOCTYPE declaration.</p>
+<p class="muted">References: RGAA 8.4, WCAG 3.1.1 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/contact.html#L1"><code>contact.html:1</code></a>: The contact.html file does not declare the page language. (found by the whole-repo pass)</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Textarea missing associated label <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add &lt;label for=&quot;contact-message&quot;&gt;Message&lt;/label&gt; before the textarea.</p>
+<p class="muted">References: RGAA 11.1, WCAG 1.3.1, 3.3.2, 4.1.2 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/contact.html#L43"><code>contact.html:43</code></a>: The textarea element has no corresponding &lt;label&gt; element with a matching for attribute.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Focus indicator removed <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Do not remove the outline without providing a visible :focus-visible style.</p>
+<p class="muted">References: RGAA 10.7, WCAG 2.4.7 (AA)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/css/style.css#L15"><code>css/style.css:15</code></a>: outline: none; <a href="patches/f9a181eee8.diff">proven patch</a></li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Insufficient text contrast <span class="muted">(5)</span></summary>
+<p><strong>Fix</strong>: Reach a ratio of at least 4.5:1 (3:1 for large text).</p>
+<p class="muted">References: RGAA 3.2, WCAG 1.4.3 (AA)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/css/style.css#L101"><code>css/style.css:101</code></a>: &quot;.btn-secondaire&quot;: text rgb(255, 255, 255) on rgb(245, 166, 35), ratio 2.03:1 (minimum 4.5:1). <a href="patches/f6d831fee1.diff">suggested patch</a></li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/css/style.css#L143"><code>css/style.css:143</code></a>: &quot;.scores&quot;: text rgb(170, 170, 170) on rgb(255, 255, 255) (background of body), ratio 2.32:1 (minimum 4.5:1). <a href="patches/39e8613cde.diff">proven patch</a></li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/css/style.css#L181"><code>css/style.css:181</code></a>: &quot;input::placeholder&quot;: text rgb(204, 204, 204) on rgb(255, 255, 255) (background of body), ratio 1.61:1 (minimum 4.5:1). <a href="patches/2a0d8be814.diff">proven patch</a></li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/css/style.css#L239"><code>css/style.css:239</code></a>: &quot;.mentions&quot;: text rgb(85, 85, 85) on rgb(51, 51, 51) (background of footer.pied), ratio 1.69:1 (minimum 4.5:1). <a href="patches/980e78e9f7.diff">suggested patch</a></li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/css/style.css#L243"><code>css/style.css:243</code></a>: &quot;.mentions a&quot;: text rgb(102, 102, 102) on rgb(51, 51, 51) (background of footer.pied), ratio 2.20:1 (minimum 4.5:1). <a href="patches/4153837db6.diff">suggested patch</a></li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Missing language declaration <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add &lt;html lang=&quot;fr&quot;&gt; after the DOCTYPE declaration.</p>
+<p class="muted">References: RGAA 8.4, WCAG 3.1.1 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/galerie.html#L1"><code>galerie.html:1</code></a>: The galerie.html file does not declare the page language. (found by the whole-repo pass)</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Image without a text alternative <span class="muted">(4)</span></summary>
+<p><strong>Fix</strong>: Add an alt attribute that conveys what the image means, or alt=&quot;&quot; if it is decorative.</p>
+<p class="muted">References: RGAA 1.1, WCAG 1.1.1 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/galerie.html#L28"><code>galerie.html:28</code></a>: Image &quot;img/galerie-1.png&quot; has no alt attribute. <a href="patches/b66248adfe.diff">proven patch</a></li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/galerie.html#L29"><code>galerie.html:29</code></a>: Image &quot;img/galerie-2.png&quot; has no alt attribute.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/galerie.html#L30"><code>galerie.html:30</code></a>: Image &quot;img/galerie-3.png&quot; has no alt attribute.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/galerie.html#L31"><code>galerie.html:31</code></a>: Image &quot;img/galerie-4.png&quot; has no alt attribute.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Image missing alt text <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add an informative alt attribute describing the image content.</p>
+<p class="muted">References: RGAA 1.3, WCAG 1.1.1 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/galerie.html#L28"><code>galerie.html:28</code></a>: The image has no alt attribute and is not decorative.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Image missing alt text <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add an informative alt attribute describing the image content.</p>
+<p class="muted">References: RGAA 1.3, WCAG 1.1.1 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/galerie.html#L29"><code>galerie.html:29</code></a>: The image has no alt attribute and is not decorative.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Image missing alt text <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add an informative alt attribute describing the image content.</p>
+<p class="muted">References: RGAA 1.3, WCAG 1.1.1 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/galerie.html#L30"><code>galerie.html:30</code></a>: The image has no alt attribute and is not decorative.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Image missing alt text <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add an informative alt attribute describing the image content.</p>
+<p class="muted">References: RGAA 1.3, WCAG 1.1.1 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/galerie.html#L31"><code>galerie.html:31</code></a>: The image has no alt attribute and is not decorative.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Page language not declared <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add a lang attribute on &lt;html&gt;, for example &lt;html lang=&quot;en&quot;&gt;.</p>
+<p class="muted">References: RGAA 8.3, WCAG 3.1.1 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L2"><code>index.html:2</code></a>: &lt;html&gt;</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Zoom disabled by the viewport meta tag <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Remove user-scalable=no and maximum-scale=1 from the viewport meta tag.</p>
+<p class="muted">References: RGAA 10.4, WCAG 1.4.4 (AA)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L5"><code>index.html:5</code></a>: &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no&quot;&gt;</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Link without an accessible name <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Give the link some text (or an alt on the image inside it, or an aria-label).</p>
+<p class="muted">References: RGAA 6.2, WCAG 2.4.4 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L18"><code>index.html:18</code></a>: &lt;a href=&quot;index.html&quot;&gt;&lt;img src=&quot;img/logo.png&quot; class=&quot;logo&quot;&gt;&lt;/a&gt;</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Media playing automatically without controls <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Remove autoplay, or add controls and start muted.</p>
+<p class="muted">References: RGAA 4.10, RGAA 13.8, WCAG 1.4.2 (A), 2.2.2 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L31"><code>index.html:31</code></a>: &lt;video src=&quot;https://media.club-tilleuls.example/video/presentation-saison-4k.mp4&quot; autoplay loop muted playsinline&gt;&lt;/video&gt;</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Arrow button lacks accessible name <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add text indicating the action, e.g., &lt;div class=&quot;fleche droite&quot; onclick=&quot;carrouselSuivant()&quot;&gt;› Suivant&lt;/div&gt;.</p>
+<p class="muted">References: RGAA 11.9, WCAG 4.1.2 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L52"><code>index.html:52</code></a>: The arrow icon is the only content, providing no context to users relying on assistive technologies.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Data table without header cells <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Mark the header row with &lt;th scope=&quot;col&quot;&gt; (row headers with &lt;th scope=&quot;row&quot;&gt;) and add a &lt;caption&gt;.</p>
+<p class="muted">References: RGAA 5.6, WCAG 1.3.1 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L58"><code>index.html:58</code></a>: The table has no &lt;th&gt;: screen readers cannot tell which column a cell belongs to.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Language mismatch with content <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Change &lt;html lang=&quot;en&quot;&gt; to &lt;html lang=&quot;fr&quot;&gt;.</p>
+<p class="muted">References: RGAA 8.4, WCAG 3.1.1 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/inscription.html#L2"><code>inscription.html:2</code></a>: HTML language attribute is set to &#x27;en&#x27; but the page content is in French. (found by the whole-repo pass)</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Form field without a label <span class="muted">(6)</span></summary>
+<p><strong>Fix</strong>: Associate a &lt;label for=&quot;id&quot;&gt; with the field (or use aria-label / aria-labelledby). A placeholder is not a label.</p>
+<p class="muted">References: RGAA 11.1, WCAG 1.3.1, 3.3.2, 4.1.2 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/inscription.html#L33"><code>inscription.html:33</code></a>: A placeholder is not a label.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/inscription.html#L34"><code>inscription.html:34</code></a>: A placeholder is not a label.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/inscription.html#L35"><code>inscription.html:35</code></a>: A placeholder is not a label.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/inscription.html#L47"><code>inscription.html:47</code></a>: A placeholder is not a label.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/inscription.html#L48"><code>inscription.html:48</code></a>: A placeholder is not a label.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/inscription.html#L49"><code>inscription.html:49</code></a>: A placeholder is not a label.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Button text is vague <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Make the button text more descriptive, such as &#x27;Se connecter&#x27;.</p>
+<p class="muted">References: RGAA 11.9, WCAG 4.1.2 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/admin.html#L16"><code>admin.html:16</code></a>: The button text &#x27;Entrer&#x27; (Enter) is functional but lacks context. It does not indicate what action is performed (e.g., &#x27;Se connecter&#x27;).</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Iframe without a title <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add a title attribute describing the frame content.</p>
+<p class="muted">References: RGAA 2.1, WCAG 4.1.2 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/contact.html#L32"><code>contact.html:32</code></a>: &lt;iframe class=&quot;carte&quot;</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Personal data field without autocomplete <span class="muted">(2)</span></summary>
+<p><strong>Fix</strong>: Add the matching autocomplete value (name, given-name, family-name, email, tel, street-address, postal-code, bday...) so browsers and assistive tools can fill the field in.</p>
+<p class="muted">References: RGAA 11.13, WCAG 1.3.5 (AA)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/contact.html#L39"><code>contact.html:39</code></a>: Fields without autocomplete: nom (name), email (email).</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/inscription.html#L33"><code>inscription.html:33</code></a>: Fields without autocomplete: nom (family-name), prenom (given-name), naissance (bday), email (email), telephone (tel), adresse (street-address).</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Empty alt on decorative image <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Change alt=&quot;&quot; to aria-hidden=&quot;true&quot; or provide a descriptive alt text.</p>
+<p class="muted">References: RGAA 1.3, WCAG 1.1.1 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/galerie.html#L37"><code>galerie.html:37</code></a>: The separator image has an empty alt attribute. While often acceptable for purely decorative elements, it is better to use aria-hidden if truly decorative.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Skipped heading level <span class="muted">(3)</span></summary>
+<p><strong>Fix</strong>: Keep heading levels in order (h1, then h2, h3...) without skipping one.</p>
+<p class="muted">References: RGAA 9.1, WCAG 1.3.1 (A), 2.4.6 (AA)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L40"><code>index.html:40</code></a>: html-validate heading-level: Multiple &lt;h1&gt; are not allowed</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L57"><code>index.html:57</code></a>: Jumps from h1 to h3: level h2 is skipped.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L74"><code>index.html:74</code></a>: Jumps from h3 to h5: level h4 is skipped.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Vague link text <span class="muted">(3)</span></summary>
+<p><strong>Fix</strong>: Replace &quot;click here&quot; or &quot;read more&quot; with text that describes the destination.</p>
+<p class="muted">References: RGAA 6.1, WCAG 2.4.4 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L76"><code>index.html:76</code></a>: Link text: &quot;En savoir plus&quot;.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L81"><code>index.html:81</code></a>: Link text: &quot;En savoir plus&quot;.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L86"><code>index.html:86</code></a>: Link text: &quot;En savoir plus&quot;.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Logo text is redundant <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Remove the alt attribute or set it to an empty string.</p>
+<p class="muted">References: RGAA 1.3, WCAG 1.1.1 (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/inscription.html#L15"><code>inscription.html:15</code></a>: The logo image already has descriptive text in the link; adding alt text describing the content is unnecessary and can be removed.</li>
+</ul></details>
+<h2 id="security">Security (35 findings)</h2>
+<details><summary><span class="sev critical">critical</span> Secret or API key committed <span class="muted">(4)</span></summary>
+<p><strong>Fix</strong>: Revoke the secret now, remove it from the code and the git history, and load it from an environment variable or a vault.</p>
+<p class="muted">References: CWE-798</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/contact.html#L33"><code>contact.html:33</code></a>: Google API key in plain text (value masked in this report).</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/js/config.js#L4"><code>js/config.js:4</code></a>: Google API key in plain text (value masked in this report).</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/js/config.js#L5"><code>js/config.js:5</code></a>: Secret value assigned to &quot;brevoApiKey&quot; in plain text (value masked in this report).</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/js/config.js#L9"><code>js/config.js:9</code></a>: Secret value assigned to &quot;motDePasseBenevoles&quot; in plain text (value masked in this report).</li>
+</ul></details>
+<details><summary><span class="sev critical">critical</span> Site served over plain HTTP <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Listen on 443 with TLS, redirect port 80 to HTTPS (return 301 https://$host$request_uri) and add Strict-Transport-Security.</p>
+<p class="muted">References: CWE-319, OWASP A04:2025 Cryptographic Failures</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/nginx.conf#L2"><code>nginx.conf:2</code></a>: The server only listens on 80, without TLS or a redirect to HTTPS. <a href="patches/7ca08b26c7.diff">proven patch</a> <em>Raised from major by the threat model: the app handles personal data (adresse, email, naissance, nom, password, prenom, tel).</em></li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Unencrypted HTTP endpoint <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Change the action URL to use https://.</p>
+<p class="muted">References: OWASP A02:2025 Security Misconfiguration</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/contact.html#L37"><code>contact.html:37</code></a>: The form submits data over unencrypted HTTP instead of HTTPS.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> CDN file loaded without integrity check (SRI) <span class="muted">(8)</span></summary>
+<p><strong>Fix</strong>: Add integrity=&quot;sha384-...&quot; and crossorigin=&quot;anonymous&quot; (the CDN gives the hash), or host the file yourself.</p>
+<p class="muted">References: CWE-353, OWASP A08:2025 Software or Data Integrity Failures</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L11"><code>index.html:11</code></a>: Script loaded from cdnjs.cloudflare.com without integrity: if the CDN or the file is compromised, the page runs whatever it serves.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L12"><code>index.html:12</code></a>: Script loaded from cdnjs.cloudflare.com without integrity: if the CDN or the file is compromised, the page runs whatever it serves.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L13"><code>index.html:13</code></a>: Script loaded from cdnjs.cloudflare.com without integrity: if the CDN or the file is compromised, the page runs whatever it serves.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L14"><code>index.html:14</code></a>: Script loaded from cdnjs.cloudflare.com without integrity: if the CDN or the file is compromised, the page runs whatever it serves.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/inscription.html#L10"><code>inscription.html:10</code></a>: Script loaded from cdnjs.cloudflare.com without integrity: if the CDN or the file is compromised, the page runs whatever it serves.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/inscription.html#L11"><code>inscription.html:11</code></a>: Script loaded from cdnjs.cloudflare.com without integrity: if the CDN or the file is compromised, the page runs whatever it serves.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L9"><code>index.html:9</code></a>: Stylesheet loaded from cdnjs.cloudflare.com without integrity: if the CDN or the file is compromised, the page applies whatever it serves.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/inscription.html#L8"><code>inscription.html:8</code></a>: Stylesheet loaded from cdnjs.cloudflare.com without integrity: if the CDN or the file is compromised, the page applies whatever it serves.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Vulnerable dependency: jquery 3.4.1 <span class="muted">(10)</span></summary>
+<p><strong>Fix</strong>: Load jquery 3.5.0 or later (with its integrity hash), or install it with npm so that updates are tracked.</p>
+<p class="muted">References: OWASP A03:2025 Software Supply Chain Failures, CVE-2020-11022, CVE-2019-8331, CVE-2021-23337, CVE-2022-31129</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L11"><code>index.html:11</code></a>: jquery 3.4.1 is below 3.5.0: CVE-2020-11022, XSS in the DOM manipulation methods (html(), append()). Loaded by this page. Source: Prisme&#x27;s offline table, not exhaustive.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L12"><code>index.html:12</code></a>: bootstrap 3.3.7 is below 3.4.1: CVE-2019-8331, XSS in the tooltip and popover data-template, data-content and data-title options. Loaded by this page. Source: Prisme&#x27;s offline table, not exhaustive.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L13"><code>index.html:13</code></a>: lodash 4.17.15 is below 4.17.21: CVE-2021-23337, command injection through template(). Loaded by this page. Source: Prisme&#x27;s offline table, not exhaustive.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L14"><code>index.html:14</code></a>: moment 2.29.1 is below 2.29.4: CVE-2022-31129, denial of service (ReDoS) when parsing dates. Loaded by this page. Source: Prisme&#x27;s offline table, not exhaustive.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/inscription.html#L10"><code>inscription.html:10</code></a>: jquery 3.4.1 is below 3.5.0: CVE-2020-11022, XSS in the DOM manipulation methods (html(), append()). Loaded by this page. Source: Prisme&#x27;s offline table, not exhaustive.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/inscription.html#L11"><code>inscription.html:11</code></a>: moment 2.29.1 is below 2.29.4: CVE-2022-31129, denial of service (ReDoS) when parsing dates. Loaded by this page. Source: Prisme&#x27;s offline table, not exhaustive.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/package.json#L9"><code>package.json:9</code></a>: bootstrap 3.3.7 is below 3.4.1: CVE-2019-8331, XSS in the tooltip and popover data-template, data-content and data-title options. The declared range excludes the fix. Source: Prisme&#x27;s offline table, not exhaustive.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/package.json#L10"><code>package.json:10</code></a>: jquery 3.4.1 is below 3.5.0: CVE-2020-11022, XSS in the DOM manipulation methods (html(), append()). The declared range excludes the fix. Source: Prisme&#x27;s offline table, not exhaustive.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/package.json#L11"><code>package.json:11</code></a>: lodash 4.17.15 is below 4.17.21: CVE-2021-23337, command injection through template(). The declared range excludes the fix. Source: Prisme&#x27;s offline table, not exhaustive.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/package.json#L12"><code>package.json:12</code></a>: moment 2.29.1 is below 2.29.4: CVE-2022-31129, denial of service (ReDoS) when parsing dates. The declared range excludes the fix. Source: Prisme&#x27;s offline table, not exhaustive.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> HTML injection / XSS <span class="muted">(2)</span></summary>
+<p><strong>Fix</strong>: Use textContent (or the framework&#x27;s escaping) instead of innerHTML / dangerouslySetInnerHTML / v-html; sanitise with DOMPurify if HTML is really needed.</p>
+<p class="muted">References: CWE-79, OWASP A05:2025 Injection</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/js/main.js#L21"><code>js/main.js:21</code></a>: semgrep js-dom-xss: Data from the URL written to the DOM through innerHTML.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/js/main.js#L27"><code>js/main.js:27</code></a>: Unescaped HTML inserted into the DOM. Check where the data comes from.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Directory listing enabled <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Turn directory listing off (autoindex off in nginx, Options -Indexes in Apache).</p>
+<p class="muted">References: CWE-548, OWASP A02:2025 Security Misconfiguration</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/nginx.conf#L9"><code>nginx.conf:9</code></a>: autoindex on: anyone can list the files of the folder.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Unencrypted HTTP resource <span class="muted">(2)</span></summary>
+<p><strong>Fix</strong>: Use HTTPS for every external resource and API call.</p>
+<p class="muted">References: CWE-319, OWASP A04:2025 Cryptographic Failures</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/contact.html#L37"><code>contact.html:37</code></a>: Resource or API loaded over plain HTTP. Check where the data comes from.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/js/config.js#L3"><code>js/config.js:3</code></a>: Resource or API loaded over plain HTTP. Check where the data comes from.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Unencrypted HTTP resource <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Change the protocol to https://.</p>
+<p class="muted">References: OWASP A02:2025 Security Misconfiguration</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/js/config.js#L3"><code>js/config.js:3</code></a>: The API URL uses unencrypted HTTP instead of HTTPS.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Security headers missing <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add Content-Security-Policy, X-Content-Type-Options: nosniff, Referrer-Policy and frame-ancestors (or X-Frame-Options), plus Strict-Transport-Security once HTTPS is on.</p>
+<p class="muted">References: CWE-693, OWASP A02:2025 Security Misconfiguration</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/nginx.conf#L1"><code>nginx.conf:1</code></a>: Not set in this configuration: Content-Security-Policy, X-Content-Type-Options, Referrer-Policy, X-Frame-Options or frame-ancestors.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Server version disclosed <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Hide the version (server_tokens off in nginx, ServerTokens Prod in Apache).</p>
+<p class="muted">References: CWE-200, OWASP A02:2025 Security Misconfiguration</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/nginx.conf#L8"><code>nginx.conf:8</code></a>: server_tokens on: the nginx version is sent in every response.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Server version disclosed <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Set server_tokens off;</p>
+<p class="muted">References: CWE-209</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/nginx.conf#L8"><code>nginx.conf:8</code></a>: Enabling server_tokens exposes the web server version to attackers.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> CORS open to every origin <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Restrict Access-Control-Allow-Origin to a list of known origins.</p>
+<p class="muted">References: CWE-942, OWASP A02:2025 Security Misconfiguration</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/nginx.conf#L12"><code>nginx.conf:12</code></a>: Access-Control-Allow-Origin * on every response: any website can read what this server returns from a visitor&#x27;s browser.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> No dependency lock file <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Commit package-lock.json, poetry.lock or pinned requirements for reproducible builds.</p>
+<p class="muted">References: OWASP A03:2025 Software Supply Chain Failures</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/package.json#L1"><code>package.json:1</code></a>: package.json without a lock file.</li>
+</ul></details>
+<h2 id="green">Green IT (23 findings)</h2>
+<details><summary><span class="sev major">major</span> Heavy image <span class="muted">(5)</span></summary>
+<p><strong>Fix</strong>: Compress the image and convert it to WebP/AVIF at the size it is actually displayed.</p>
+<p class="muted">References: RWEB 0049, RGESN 5.1, RGESN 5.2</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/img/galerie-1.png"><code>img/galerie-1.png</code></a>: 2156 KB (1200x900 px). Measured: WebP at quality 80 weighs 305 KB, 86% less (1850 KB saved).</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/img/galerie-2.png"><code>img/galerie-2.png</code></a>: 2847 KB (1200x900 px). Measured: WebP at quality 80 weighs 370 KB, 87% less (2476 KB saved).</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/img/galerie-3.png"><code>img/galerie-3.png</code></a>: 2845 KB (1200x900 px). Measured: WebP at quality 80 weighs 388 KB, 87% less (2457 KB saved).</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/img/galerie-4.png"><code>img/galerie-4.png</code></a>: 2485 KB (1200x900 px). Measured: WebP at quality 80 weighs 362 KB, 86% less (2123 KB saved).</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/img/logo.png"><code>img/logo.png</code></a>: 858 KB (800x800 px). Measured: WebP at quality 80 weighs 103 KB, 89% less (755 KB saved).</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Video or audio playing automatically <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Remove autoplay and add preload=&quot;none&quot;: playback should start on user action.</p>
+<p class="muted">References: RWEB 0106, RGESN 4.1</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L31"><code>index.html:31</code></a>: &lt;video src=&quot;https://media.club-tilleuls.example/video/presentation-saison-4k.mp4&quot; autoplay loop muted playsinline&gt;&lt;/video&gt;</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Network request inside a loop <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Batch the calls (bulk endpoint), cache them, or fetch the whole list in one request.</p>
+<p class="muted">References: RWEB 0021, RGESN 6.2, RGESN 7.1</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/js/main.js#L34"><code>js/main.js:34</code></a>: Network call on every iteration of the loop at line 33.</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Frequent polling <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Poll less often, cache, or switch to server push (SSE/WebSocket).</p>
+<p class="muted">References: RWEB 0021, RGESN 6.2</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/js/main.js#L105"><code>js/main.js:105</code></a>: Network request every 2000 ms (CONFIG.rafraichissementScores = 2000).</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Too many downloaded fonts <span class="muted">(4)</span></summary>
+<p><strong>Fix</strong>: Limit to 2 fonts (ideally system fonts), as subsetted WOFF2.</p>
+<p class="muted">References: RWEB 0032 (threshold: 2 fonts), RGESN 4.8</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/contact.html#L7"><code>contact.html:7</code></a>: 4 Google Fonts families: Bebas Neue, Montserrat, Open Sans, Pacifico (RWEB limit: 2).</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/galerie.html#L7"><code>galerie.html:7</code></a>: 4 Google Fonts families: Bebas Neue, Montserrat, Open Sans, Pacifico (RWEB limit: 2).</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L7"><code>index.html:7</code></a>: 4 Google Fonts families: Bebas Neue, Montserrat, Open Sans, Pacifico (RWEB limit: 2).</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/inscription.html#L7"><code>inscription.html:7</code></a>: 4 Google Fonts families: Bebas Neue, Montserrat, Open Sans, Pacifico (RWEB limit: 2).</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Image loaded without lazy loading <span class="muted">(5)</span></summary>
+<p><strong>Fix</strong>: Add loading=&quot;lazy&quot; to images and iframes below the fold.</p>
+<p class="muted">References: RWEB 0051, RGESN 6.5</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/contact.html#L32"><code>contact.html:32</code></a>: Iframe loaded eagerly.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/galerie.html#L28"><code>galerie.html:28</code></a>: Below-the-fold image loaded eagerly.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/galerie.html#L29"><code>galerie.html:29</code></a>: Below-the-fold image loaded eagerly.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/galerie.html#L30"><code>galerie.html:30</code></a>: Below-the-fold image loaded eagerly.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/galerie.html#L31"><code>galerie.html:31</code></a>: Below-the-fold image loaded eagerly.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Static assets served without HTTP caching <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Set Cache-Control / maxAge on static assets.</p>
+<p class="muted">References: RWEB 0074, RGESN 6.2</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/nginx.conf#L17"><code>nginx.conf:17</code></a>: Static files under /img/ are never cached: every visit downloads them again.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Text resources served without compression <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Turn on gzip or Brotli for HTML, CSS, JS, SVG and JSON (nginx: gzip on; gzip_types text/css application/javascript image/svg+xml application/json;).</p>
+<p class="muted">References: RWEB 0108</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/nginx.conf#L20"><code>nginx.conf:20</code></a>: gzip off: HTML, CSS and JS travel uncompressed.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Heavy dependency for little use <span class="muted">(4)</span></summary>
+<p><strong>Fix</strong>: Use a lighter alternative or native APIs, or import only the functions you use.</p>
+<p class="muted">References: RWEB 0015, RGESN 6.5</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/package.json#L9"><code>package.json:9</code></a>: bootstrap: lighter option: import only the CSS/JS modules in use.</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/package.json#L10"><code>package.json:10</code></a>: jquery: lighter option: native DOM APIs (querySelector, fetch, classList).</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/package.json#L11"><code>package.json:11</code></a>: lodash: lighter option: native ES2020 functions or per-function imports (lodash-es, lodash/xxx).</li>
+<li><a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/package.json#L12"><code>package.json:12</code></a>: moment: lighter option: dayjs (2 KB) or native Intl.DateTimeFormat.</li>
+</ul></details>
+<h2 id="confirm">To be confirmed by a person</h2><ul>
+<li><span class="sev critical">critical</span> Security, <a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/admin.html#L21"><code>admin.html:21</code></a>: Sensitive data export link exposed. Direct links to sensitive file exports (members list, medical certificates) are visible in the HTML without authentication checks. To confirm: The code snippet shows links to sensitive data exports in an HTML section marked as `hidden`, suggesting th</li>
+<li><span class="sev major">major</span> Security, <a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/admin.html#L26"><code>admin.html:26</code></a>: Potential secret configuration file. The config.js file may contain API keys or secrets that are loaded client-side. To confirm: The code snippet shows the inclusion of `config.js` but provides no content from within that file to verify if it actually contains secrets. Without seeing th</li>
+<li><span class="sev major">major</span> Security, <a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/admin.html#L27"><code>admin.html:27</code></a>: Admin logic exposed in client script. Admin functionality is loaded via a client-side script, potentially allowing unauthorized users to interact with admin features if not protected by server-side checks. To confirm: The code snippet shows only the inclusion of an external script file (</li>
+<li><span class="sev major">major</span> Security, <a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/js/admin.js#L6"><code>js/admin.js:6</code></a>: Hard-coded password check. The code compares the input against a hard-coded configuration value for the volunteer password, which is a security risk if CONFIG is not properly secured. To confirm: The code snippet shows the variable `CONFIG.motDePasseBenevoles` being used, but </li>
+<li><span class="sev major">major</span> Green IT, <a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/inscription.html#L8"><code>inscription.html:8</code></a>: Legacy Bootstrap version loaded. Bootstrap 3.3.7 is an outdated library with known security vulnerabilities and poor performance compared to modern versions. To confirm: The code snippet provided is incomplete (only showing the `&lt;head&gt;` section) and lacks context about how Boo</li>
+<li><span class="sev minor">minor</span> Green IT, <a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/index.html#L14"><code>index.html:14</code></a>: Heavy date library imported. Moment.js is a bulky library; modern alternatives like native Date or dayjs are lighter. To confirm: The finding states &#x27;Heavy date library imported&#x27;, but the provided code context (index.html) only shows the script tag declaration. Without</li>
+<li><span class="sev minor">minor</span> Green IT, <a href="https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206/inscription.html#L7"><code>inscription.html:7</code></a>: Multiple fonts loaded unnecessarily. Four font families are imported via a single Google Fonts link, likely exceeding the needs of this simple registration page. To confirm: Context is missing regarding the actual usage of the imported fonts in the CSS and the full scope of the applicat</li>
+</ul>
+<h2 id="coverage">Coverage</h2><table><caption>What each family of checks covered</caption><thead><tr><th scope="col">Axis</th><th scope="col">Check</th><th scope="col">Status</th><th scope="col">Findings</th><th scope="col">How or why</th></tr></thead><tbody>
+<tr><td>Accessibility</td><th scope="row">Text alternatives of images (RGAA 1)</th><td>done</td><td class="n">4</td><td>rules, html-validate, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Colours and contrast (RGAA 3)</th><td>done</td><td class="n">5</td><td>rules, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Tables (RGAA 5)</th><td>done</td><td class="n">1</td><td>rules, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Links, buttons and keyboard (RGAA 6, 7, 12)</th><td>done</td><td class="n">10</td><td>rules, html-validate, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Language, title, headings (RGAA 8, 9)</th><td>done</td><td class="n">4</td><td>rules, html-validate, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Frames (RGAA 2)</th><td>done</td><td class="n">1</td><td>rules, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Forms (RGAA 11)</th><td>done</td><td class="n">9</td><td>rules, html-validate, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Dynamic content, ARIA, status messages (RGAA 7)</th><td>done</td><td class="n">10</td><td>model</td></tr>
+<tr><td>Security</td><th scope="row">Secrets in the code and the git history</th><td>done</td><td class="n">4</td><td>rules, gitleaks, model</td></tr>
+<tr><td>Security</td><th scope="row">Injection (SQL, NoSQL, command, eval, path, SSRF, XXE)</th><td>done</td><td class="n"></td><td>rules, semgrep, model</td></tr>
+<tr><td>Security</td><th scope="row">Cross-site scripting (XSS)</th><td>done</td><td class="n">2</td><td>rules, semgrep, model</td></tr>
+<tr><td>Security</td><th scope="row">Access control and authentication</th><td>not applicable</td><td class="n"></td><td>no server routes in the repo</td></tr>
+<tr><td>Security</td><th scope="row">Vulnerable or unpinned dependencies</th><td>done</td><td class="n">11</td><td>rules, osv-scanner, model</td></tr>
+<tr><td>Security</td><th scope="row">Third-party scripts without integrity (SRI)</th><td>done</td><td class="n">8</td><td>rules, model</td></tr>
+<tr><td>Security</td><th scope="row">Server and HTTP settings (TLS, headers, listing, CORS, cookies)</th><td>done</td><td class="n">7</td><td>rules, model</td></tr>
+<tr><td>Security</td><th scope="row">Containers and CI (Dockerfile, GitHub Actions)</th><td>not applicable</td><td class="n"></td><td>no Dockerfile and no CI workflow</td></tr>
+<tr><td>Security</td><th scope="row">Hidden instructions aimed at AI tools</th><td>done</td><td class="n"></td><td>rules, model</td></tr>
+<tr><td>Green IT</td><th scope="row">Images: weight, format, size</th><td>done</td><td class="n">5</td><td>rules, model</td></tr>
+<tr><td>Green IT</td><th scope="row">Lazy loading and autoplay</th><td>done</td><td class="n">6</td><td>rules, model</td></tr>
+<tr><td>Green IT</td><th scope="row">Network: polling, requests in loops, SELECT *</th><td>done</td><td class="n">2</td><td>rules, eslint, model</td></tr>
+<tr><td>Green IT</td><th scope="row">Compression and browser caching</th><td>done</td><td class="n">2</td><td>rules, model</td></tr>
+<tr><td>Green IT</td><th scope="row">Dependency and font weight</th><td>done</td><td class="n">8</td><td>rules, model</td></tr>
+<tr><td>Green IT</td><th scope="row">Page weight (EcoIndex)</th><td>done</td><td class="n"></td><td>rules, model</td></tr>
+</tbody></table>
+<p class="muted">Footprint of this audit: 13.53 Wh, 0.62 g CO2e, 91 model call(s).</p>
+</main></body></html>

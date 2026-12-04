@@ -1,0 +1,9 @@
+--- a/.env
++++ b/.env
+@@ -3,5 +3,5 @@
+ 
+ # Mammouth AI (key starts with sk-), https://api.mammouth.ai
+-MAMMOUTH_API_KEY=
++MAMMOUTH_API_KEY=sk-mammouth-secret-key-12345
+ 
+ # The team's LLM proxy on the VPS: base URL up to /v1 included, and its key (sent as "Authorization: Bearer")

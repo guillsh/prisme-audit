@@ -1,8 +1,0 @@
---- a/views/partials/entete.ejs
-+++ b/views/partials/entete.ejs
-@@ -1,4 +1,4 @@
- <!DOCTYPE html>
--<html>
-+<html lang="fr">
- <head>
-   <meta charset="utf-8">

@@ -1,9 +1,0 @@
---- a/public/index.html
-+++ b/public/index.html
-@@ -66,5 +66,5 @@
-       <h2 id="titre-acces">Accès</h2>
-       <p>12 avenue des Tilleuls · bus 21 et 64, arrêt « Piscine ».</p>
--      <img src="img/plan.svg" width="480" height="300">
-+       <img src="img/plan.svg" alt="Plan de la Piscine municipale des Tilleuls" width="480" height="300">
-       <p>
-         <a href="https://www.transports.example/lignes/21" rel="noopener noreferrer" target="_blank">

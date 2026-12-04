@@ -244,7 +244,8 @@ SYSTEM_FIX = (
     "renders the template: the patched code must still accept and serve them. If a function you change is called "
     "in the lines shown, update those calls in the same replacement; if a page sends fixed values, accept exactly "
     "those values (for example with a lookup table) instead of a new format. "
-    "\"explanation\": at most 6 short sentences; list every change needed outside the replaced lines. "
+    "\"explanation\": at most 6 short sentences; list every change needed outside the replaced lines. Write it "
+    "as a change note, without \"I\" or \"we\" (\"Replaces the concatenated query with a parameterised one.\"). "
     "Answer in English."
 )
 FIX_SCHEMA = {
