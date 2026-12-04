@@ -183,3 +183,31 @@ tbody th { font-weight: 400; }
 .trend { margin: 8px 0 16px; max-width: 760px; }
 .trend svg { width: 100%; height: auto; display: block; }
 .history td .tag, .history th .tag { margin-left: 6px; }
+
+/* Audits started from the UI */
+.topbar nav { display: flex; gap: 18px; }
+.topbar nav a.active { text-decoration: underline; text-underline-offset: 6px; opacity: 1; }
+.topbar-action { margin-left: auto; background: #4b9fd5; padding: 6px 14px; border-radius: 3px; font-weight: 600; }
+.topbar-action:hover { background: #3a8bc0; }
+.button-primary { background: var(--blue); color: #fff; }
+.button-primary:hover:not(:disabled) { background: var(--blue-dark); }
+.link-button { border-bottom: 1px solid var(--blue); display: inline-block; }
+.link-button:hover { color: #fff; }
+.form { max-width: 760px; }
+.form fieldset { border: 0; padding: 0; margin: 0 0 16px; }
+.form legend { font-weight: 600; margin-bottom: 6px; }
+.field { margin-bottom: 16px; }
+.field label { display: block; font-weight: 600; margin-bottom: 4px; }
+.field input[type="url"], .field input[type="text"], .field select { font: inherit; padding: 7px 8px; border: 1px solid #b4b4b4; border-radius: 2px; width: 100%; max-width: 560px; background: #fff; }
+.field p { margin: 4px 0 0; }
+.notice-plain { background: #fff; border: 1px solid var(--border); padding: 12px; }
+.status { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; vertical-align: middle; font-weight: 600; }
+.status-queued { background: #eef2f5; color: #33475b; }
+.status-running { background: #ddf4ff; color: #0b5394; }
+.status-done { background: #e6f4e6; color: #1d5e1d; }
+.status-failed, .status-interrupted { background: #fde8e8; color: #8d1d25; }
+.status-cancelled { background: #f0f0f0; color: #555; }
+.ellipsis { max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.log { background: #1e1e1e; color: #e6e6e6; padding: 12px; max-height: 480px; overflow: auto; font-size: 12.5px; white-space: pre-wrap; word-break: break-word; }
+.audit-detail .kv { max-width: 760px; }
+progress { vertical-align: middle; }

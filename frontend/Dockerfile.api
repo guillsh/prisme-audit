@@ -1,9 +1,32 @@
-# Prisme web API (audit/webapi.py): report list, history, deletion. Standard library only.
+# Prisme web API (audit/webapi.py): report list, history, deletion, and audits started from the UI.
 # Build context: the repository root (docker build -f frontend/Dockerfile.api .).
+# The audits run the unchanged CLI (python -m audit) with the tools it can use: git, gitleaks, osv-scanner,
+# html-validate and ESLint + creedengo. Semgrep is left out (large; the built-in rules and the model cover it).
 FROM python:3.12-alpine
+
+ARG GITLEAKS_VERSION=8.30.1
+ARG OSV_VERSION=2.7.1
+ARG TARGETARCH
+RUN apk add --no-cache git nodejs npm \
+ && ARCH="${TARGETARCH:-amd64}" \
+ && GL_ARCH="$([ "$ARCH" = arm64 ] && echo arm64 || echo x64)" \
+ && wget -qO- "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${GL_ARCH}.tar.gz" \
+    | tar -xz -C /usr/local/bin gitleaks \
+ && wget -qO /usr/local/bin/osv-scanner "https://github.com/google/osv-scanner/releases/download/v${OSV_VERSION}/osv-scanner_linux_${ARCH}" \
+ && chmod +x /usr/local/bin/osv-scanner /usr/local/bin/gitleaks \
+ && gitleaks version && osv-scanner --version | head -1
+
 WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund --ignore-scripts && npm cache clean --force
+COPY config.toml ./
 COPY audit/ audit/
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PRISME_REPORTS=/srv/reports
+# Named volumes start with the image's folder: writable by the PRISME_UID the container runs as.
+RUN mkdir -p /srv/work /app/.cache && chmod 1777 /srv/work /app/.cache
+
+# HOME: npm and osv-scanner caches (tmpfs in docker-compose.yml, the image itself is read only).
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HOME=/tmp/home \
+    PRISME_REPORTS=/srv/reports PRISME_WORK=/srv/work PRISME_RUNS_DIR=/srv/runs
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s CMD wget -q -O /dev/null http://127.0.0.1:8000/api/health || exit 1
 CMD ["python", "-m", "audit.webapi"]

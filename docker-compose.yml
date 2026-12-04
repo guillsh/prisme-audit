@@ -32,5 +32,15 @@ services:
       PRISME_ADMIN_TOKEN: ${PRISME_ADMIN_TOKEN:-}
     volumes:
       - ./reports:/srv/reports
+      - ./runs:/srv/runs                # prompt logs of the audits started from the UI
+      - ./.env:/app/.env:ro             # model API keys, read by each audit (and re-read for the backend list)
+      - prisme-work:/srv/work           # clones and uploads, deleted after each audit
+      - prisme-cache:/app/.cache        # model answer cache, ESLint config
     read_only: true
+    tmpfs:
+      - /tmp
     # Not published: only nginx reaches it, on the compose network.
+
+volumes:
+  prisme-work:
+  prisme-cache:

@@ -137,3 +137,50 @@ export function sourceLink(meta, f) {
   const file = f.file.split("/").map(encodeURIComponent).join("/");
   return `${meta.base_link}/${file}${f.line ? `#L${f.line}` : ""}`;
 }
+
+// ------------------------------------------------------------------ audits started from the UI
+const auth = () => ({ Authorization: `Bearer ${adminToken.get()}` });
+
+async function send(url, options) {
+  const res = await fetch(url, { ...options, headers: { ...auth(), ...(options.headers || {}) } });
+  const body = await res.json().catch(() => ({}));
+  if (res.status === 401) adminToken.set("");
+  if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+  return body;
+}
+
+export const listAudits = () => getJson(`${API}/audits`);
+export const getAudit = (id) => getJson(`${API}/audits/${encodeURIComponent(id)}`);
+export const cancelAudit = (id) => send(`${API}/audits/${encodeURIComponent(id)}`, { method: "DELETE" });
+
+export const startGitAudit = ({ url, name, backend, axes }) =>
+  send(`${API}/audits`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url, name, backend, axes }),
+  });
+
+// XMLHttpRequest rather than fetch: it reports the upload progress.
+export function uploadAudit(blob, { name, backend, axes }, onProgress) {
+  const q = new URLSearchParams({ name, backend, axes: axes.join(",") });
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${API}/audits/upload?${q}`);
+    xhr.setRequestHeader("Authorization", auth().Authorization);
+    xhr.setRequestHeader("Content-Type", "application/x-tar");
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
+    xhr.onload = () => {
+      let body = {};
+      try {
+        body = JSON.parse(xhr.responseText);
+      } catch {
+        /* nginx error page */
+      }
+      if (xhr.status === 401) adminToken.set("");
+      if (xhr.status >= 200 && xhr.status < 300) resolve(body);
+      else reject(new Error(body.error || (xhr.status === 413 ? "the folder is too big for the server" : `HTTP ${xhr.status}`)));
+    };
+    xhr.onerror = () => reject(new Error("network error during the upload"));
+    xhr.send(blob);
+  });
+}

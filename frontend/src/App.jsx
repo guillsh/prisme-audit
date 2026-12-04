@@ -1,6 +1,8 @@
-import { Link, Route, Routes } from "react-router-dom";
+import { Link, NavLink, Route, Routes } from "react-router-dom";
 import Projects from "./pages/Projects.jsx";
 import Project from "./pages/Project.jsx";
+import NewAudit from "./pages/NewAudit.jsx";
+import Audits, { AuditDetail } from "./pages/Audits.jsx";
 
 export default function App() {
   return (
@@ -15,12 +17,17 @@ export default function App() {
           Prisme
         </Link>
         <nav aria-label="Main">
-          <Link to="/">Projects</Link>
+          <NavLink end to="/">Projects</NavLink>
+          <NavLink end to="/audits">Audits</NavLink>
         </nav>
+        <Link to="/audits/new" className="topbar-action">New audit</Link>
       </header>
       <main id="main" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Projects />} />
+          <Route path="/audits" element={<Audits />} />
+          <Route path="/audits/new" element={<NewAudit />} />
+          <Route path="/audits/:id" element={<AuditDetail />} />
           <Route path="/project/:name/snapshot/:snap/*" element={<Project />} />
           <Route path="/project/:name/*" element={<Project />} />
           <Route path="*" element={<p className="page">Page not found. <Link to="/">Back to the projects</Link></p>} />

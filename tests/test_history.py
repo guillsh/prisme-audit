@@ -71,7 +71,8 @@ def _call(url, method="GET", token=None):
 
 def test_api_lists_archives_and_deletes(api):
     base, reports = api
-    assert _call(f"{base}/config") == (200, {"delete_enabled": True})
+    code, config = _call(f"{base}/config")
+    assert code == 200 and config["delete_enabled"] is True
     code, projects = _call(f"{base}/projects")
     assert code == 200 and projects[0]["name"] == "repo" and projects[0]["snapshots"] == 1
     snap = projects[0]["latest"]
@@ -87,9 +88,14 @@ def test_api_without_token_refuses_deletion(api):
     base, _ = api
     webapi.Handler.token = ""
     assert _call(f"{base}/projects/repo", "DELETE", "anything")[0] == 403
+    assert _call(f"{base}/config")[1]["delete_enabled"] is False
 
 
 def test_real_reports_archive(tmp_path):
-    shutil.copytree(ROOT / "reports" / "audit-finale", tmp_path / "audit-finale")
-    snap = history.snapshot(tmp_path / "audit-finale")
-    assert snap and history.list_snapshots(tmp_path, "audit-finale")[0]["kept"] > 0
+    # any committed report: the folder names change when the reports are regenerated
+    src = next((d for d in sorted((ROOT / "reports").iterdir()) if (d / "findings.json").is_file()), None)
+    if src is None:
+        pytest.skip("no committed report")
+    shutil.copytree(src, tmp_path / src.name)
+    snap = history.snapshot(tmp_path / src.name)
+    assert snap and history.list_snapshots(tmp_path, src.name)[0]["kept"] > 0
