@@ -1,9 +1,0 @@
---- a/public/css/style.css
-+++ b/public/css/style.css
-@@ -43,5 +43,5 @@
- 
- .details {
--  color: #a8a8a8;
-+   color: #666666;
-   font-size: 0.8rem;
- }

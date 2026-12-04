@@ -1,100 +1,118 @@
 # Prisme
 
-Prisme audits a code repository on three axes: accessibility, security and green IT.
+Prisme is an agent that audits a code repository on three axes at once: accessibility, security and green IT. It reads the code, finds what is wrong, and for each problem says where it is (file and line), how serious it is (critical, major or minor) and how to fix it, with a patch when it can write one.
 
-Built for the onepoint x Epitech hackathon, 4 December 2026.
-
-Each finding comes with its axis, the file and line, a severity (critical, major or minor), a fix, and references: RGAA 4.1.2 and WCAG 2.2, OWASP Top 10:2025 and CWE with a link to the relevant OWASP Cheat Sheet, the RWEB 115 eco-design best practices, RGESN, and an estimated EcoIndex grade per page.
+We built it in one day for the onepoint x Epitech hackathon of 4 December 2026.
 
 ```
-python -m audit https://github.com/org/target-repo.git
+python3 -m audit https://github.com/org/any-repo.git
 ```
 
-The default backend is Claude Opus (high effort) through Claude Code, using a subscription rather than an API key. If Claude stops answering during an audit (quota, network, login), Prisme switches to a local Ollama model (qwen3.5:4b) and says so in the report. It can also use OpenAI-compatible APIs (Mammouth, the team's proxy, Meta Model API), alone or several in parallel, and it runs with no model at all (`--backend none`), using only the deterministic rules and tools.
+## Why "Prisme"
 
-## The brief, and what goes beyond it
+A prism takes one beam of white light and splits it into colours. Prisme does the same with a repository: one codebase goes in, three readings come out, one per axis. The word also works in its figurative sense, in French as in English: to look at something "through the prism of" a question. Prisme asks three. Can everyone use this site? Can someone attack it? What does it cost to run?
 
-The brief asks for an agent that explores a repository, detects bad practices on the three axes with the file and the line, and reports each one with its axis, a severity and a fix; the deliverable is the code and the reports on `audit-finale` and `audit-05-piscine`. They are in [reports/audit-finale](reports/audit-finale/REPORT.md) and [reports/audit-05-piscine](reports/audit-05-piscine/REPORT.md), with every prompt and answer of the agents in `runs/`. The scores of these two reports against a hand-made list of defects are [below](#on-the-two-hackathon-repos).
+## In two minutes
 
-What Prisme adds to the brief:
-
-| Beyond the brief | What it gives | Where |
-|---|---|---|
-| Fixes you can apply | One `.diff` per finding, applied to a copy of the repo and checked: "proven" only when the rule no longer fires and the callers, the form values, the URLs and the template values still fit. `proven.diff` applies them all with one `git apply`. | `patches/`, `audit/proof.py`, `audit/contracts.py` |
-| A person approves the risky changes | Dependency upgrades, published secrets, configuration and password migrations become cards: commands, risks, how to check, how to undo. | "Changes that need a person's approval", `audit/approval.py` |
-| Fewer false positives | Second opinion that argues against each model finding, the same flaw searched for in the other files, threat model, a weak local model never rejects a serious finding alone. | `audit/agents/verifier.py`, `audit/agents/variants.py`, `audit/threat.py` |
-| Honest coverage | What was read, what was skipped and why, "not applicable" told apart from "nothing found", and what the code already does well. | "Coverage" and "What is done well" |
-| Measured quality | Recall and false positives against a hand-made list of real defects and traps. | `bench/` |
-| Reports for every reader | Accessible HTML page with no script, SARIF for the GitHub Security tab, drafts of the RGAA accessibility statement and the RGESN 2024 eco-design statement. | `AUDIT.html`, `findings.sarif`, `statements/` |
-| Green IT in figures | Estimated EcoIndex per page, WebP saving measured on the images, and the footprint of the audit itself (Wh, g CO2e, model calls). | "Footprint of this audit" |
-| A dashboard for the reports | Web UI in Docker: projects with their grades, filterable issues with their patch, measures, history of past audits. | [Web UI](#web-ui), `frontend/` |
-| A run that always ends | Fallback from Claude to a local model, `--deadline` with a partial report every 5 minutes, answer cache to resume. | `audit/llm/`, [Usage](#usage) |
-| Checked code | Over 110 tests with no model and no network; CI on Python 3.10 and 3.12, a tools-only audit and the web UI images; OpenCode mode. | `tests/`, `.github/workflows/ci.yml`, `.opencode/` |
+- **The two reports the brief asks for**: [audit-finale](reports/audit-finale/REPORT.md) and [audit-05-piscine](reports/audit-05-piscine/REPORT.md). Every prompt sent to the agents and every answer is in `runs/`. How good they are, measured against a list of defects we made by hand, is [further down](#on-the-two-hackathon-repos).
+- **Each finding** gives its axis, file and line, severity, a fix, where it comes from (a rule, an external tool or the model) and how sure we are. It cites its references: RGAA 4.1.2 and WCAG 2.2, OWASP Top 10:2025 and CWE with the matching OWASP Cheat Sheet, the RWEB 115 eco-design practices and RGESN. They are links.
+- **Three ways to read the result**: `REPORT.md` in the repo, `AUDIT.html` (one accessible page with no script), or the [web interface](#the-web-interface), which lists every audited project with its history.
+- **The model**: Claude Opus by default, through Claude Code and a subscription, with no API key. If Claude stops answering (quota, network), the audit carries on with a local model, qwen3.5:4b on Ollama, and the report says so. Prisme also works with OpenAI-compatible APIs, or with no model at all (`--backend none`), using only its rules and tools.
 
 ## How it works
 
-A 4-billion-parameter model on a laptop gets lost when given a whole repo, so Prisme is a hybrid pipeline. Deterministic rules and tools find what is certain first. The model then gets short tasks: one chunk of a file, one axis and a checklist of closed questions, with a JSON answer enforced by a schema. A verifier rejects any finding that does not match the code.
+A small model on a laptop gets lost when it is handed a whole repository, and even a large one invents problems when it reads too much at once. So Prisme does not ask a model to "audit this repo". Rules and tools first find everything that is certain. The model then gets short, closed questions about one piece of code at a time. Everything it says is checked against the code before it reaches the report.
 
 ```mermaid
 flowchart LR
     A[Target repo] --> B[1. Inventory]
-    B --> C[2. Deterministic tools<br/>built-in rules, gitleaks, osv-scanner,<br/>semgrep, html-validate, creedengo]
-    B --> D[3. Explorer agent<br/>bounded tool loop:<br/>list_dir, read_file, grep]
-    D --> E[4. Auditor agents<br/>1 chunk x 1 axis x checklist<br/>+ definitions from other files<br/>JSON schema]
+    B --> C[2. Rules and tools<br/>built-in rules, gitleaks, osv-scanner,<br/>semgrep, html-validate, creedengo]
+    B --> D[3. Explorer agent<br/>reads the repo with<br/>list_dir, read_file, grep]
+    D --> E[4. Auditor agents<br/>1 chunk x 1 axis x checklist<br/>+ definitions from other files]
     C --> E
     E --> W[Whole-repo pass<br/>small repos: all files<br/>in one call per axis]
-    W --> F[5. Verifier<br/>anchoring on the code,<br/>devil's advocate, variant hunt]
-    F --> G[Fixer<br/>patch with what it<br/>must keep working]
+    W --> F[5. Verifier<br/>quote check, devil's advocate,<br/>variant hunt]
+    F --> G[Fixer<br/>patch, told what it<br/>must keep working]
     G --> P[Proof<br/>patch applied to a copy,<br/>rules and contracts re-run]
     P --> Q[Approval gate<br/>risky changes become<br/>cards for a person]
-    C --> H[6. Reporter<br/>REPORT.md, AUDIT.html, findings.json,<br/>findings.sarif, statement drafts]
+    C --> H[6. Reporter<br/>REPORT.md, AUDIT.html, SARIF,<br/>statement drafts, web UI]
     Q --> H
     E -. every prompt and answer .-> I[runs/.../prompts.jsonl]
 ```
 
 | Step | What it does |
 |---|---|
-| 1. Inventory | Lists files, their kind and size; spots minified code and dependency manifests. |
-| 2. Tools | About 60 built-in rules and 5 external tools, all optional. A missing or failing tool never stops the audit. |
-| 3. Explorer | The model walks the repo with 3 read-only tools confined to the repo, then summarises it and orders the files by priority. |
-| 4. Auditors | One agent per axis on 150-line numbered chunks, given what the tools already found and the definitions the chunk calls in other files. A router only asks the checklist questions that apply to the chunk; a chunk with nothing to ask costs no call. |
-| Whole-repo pass | When the code of an axis fits in the model's context (60,000 characters, less for a small local model), one more call per axis reads every file at once and looks only for problems that show across files. |
-| 5. Verifier | Checks that the quoted code exists within 3 lines of the given line, asks the model for a second opinion that starts with the best argument against the finding (devil's advocate: valid, invalid, uncertain), and keeps the severity within one level of the rule's default. Confirmed model findings are then searched for in the other files (variant hunt). |
-| Fixer | Suggests corrected code for major and critical findings, as a diff. The diff is applied to a copy of the repo and the rule runs again: "proven" if it no longer fires, "proposed" otherwise. |
-| 6. Reporter | Grade per axis, top 10, quick wins, details, findings to confirm, coverage, footprint, method. SARIF for GitHub code scanning. An accessible HTML version of the report, and drafts of the accessibility and eco-design statements. |
+| 1. Inventory | Lists the files with their kind and size, spots minified code, test code and dependency manifests. |
+| 2. Rules and tools | About 80 built-in rules (HTML, CSS, JavaScript, Python, Express, nginx, Dockerfile, GitHub Actions) and 5 external tools, all optional: a missing tool never stops the audit. A first report is written here, so there is output even if the model fails. |
+| 3. Explorer | An agent walks the repo with three read-only tools, sums it up and decides which files to read first. |
+| 4. Auditors | One agent per axis, on numbered chunks of 150 lines. Each chunk comes with what the tools already found there and the definitions it calls in other files. A router only asks the checklist questions that apply: a chunk with no form gets no question about labels, and a chunk with nothing to ask costs no call. |
+| Whole-repo pass | On a small repo, one more call per axis reads every file at once and looks only for what shows across files: a route missing the check the others have, focus removed in a shared stylesheet. |
+| 5. Verifier | Checks every model finding against the code, then gets a second opinion from a devil's advocate (below). |
+| Fixer and proof | Writes a patch for major and critical findings and checks it on a copy of the repo (below). |
+| 6. Reporter | Grade per axis, Top 10, details, what to confirm, what was covered, what is already done well, the footprint of the audit. |
 
-**Multi-file context** (idea from vulnhuntr). A 150-line chunk is often not enough to judge a flaw, because access control or validation lives in another file. Prisme indexes the definitions in the repo (functions, methods, local imports, `app.use` middlewares) and attaches to each chunk, within 2,500 characters, the definitions it calls elsewhere. On NodeGoat, the routes chunk comes with `isLoggedInMiddleware` and `isAdminUserMiddleware` from `session.js` and the list of protections declared in the app. The model can also ask for up to 3 more definitions; it then gets one more call with them instead of guessing. No model call is needed to build this index.
+### The devil's advocate
 
-**Coverage** (idea from ax-review). A report that does not say what it skipped gives a false sense of safety. Each report says how many files the rules, the tools and the model read, which files the model did not read or only partly read and why, what was skipped (minified files, dependency folders, test code), and how many elements were checked one by one.
+A model asked to find problems will find some, real or not. So every finding from the model goes through three checks before it is kept:
 
-**Coverage matrix.** One row per family of checks (images, contrast, forms, injection, dependencies, server settings, compression...) with its status: done, partial (a tool missing or failing), not applicable and why (no form, no server code in the repo), or not tested and why. "Not applicable" and "nothing found" are not the same thing, and the report says which one it is.
+1. **The quote must exist.** The code the model quotes has to be in the file, within 3 lines of the line it gives. Otherwise the finding is rejected.
+2. **A second opinion that argues against it.** Another call starts from the best argument that the finding is wrong (an input already validated elsewhere, a value that never comes from the user) and only then gives its verdict: valid, invalid or uncertain. Uncertain findings go to "To be confirmed", where a person decides. A small local model is not trusted to reject a critical or major finding on its own: in that case the finding goes to "To be confirmed" too.
+3. **The severity stays close to the rule's.** The model can move it by one level at most.
 
-**Threat model.** A few facts are inferred from the code: static site or app with a server, number of routes, authentication, personal data collected by the forms. They are stated in the summary and move a severity by one level at most, with the reason on the finding: clear-text HTTP, cookies, TLS or weak hashes are raised when personal data goes through the app; findings in build or development tooling are lowered. Secrets are never adjusted.
+When a model finding is confirmed, Prisme looks for the same line elsewhere (the **variant hunt**): a flaw written once is often copied into the next route. Each copy gets its own second opinion. A small **threat model** read from the code (static site or server, logins, personal data in the forms) can then raise or lower a severity by one level, and the finding says why.
 
-**Proven patches.** Each patch is written to `reports/<repo>/patches/<id>.diff` (it applies with `git apply`). Prisme applies it to a copy of the repo, checks that the file still parses (Python, JSON, JavaScript with node), and runs every rule again. A rule that stops firing is not enough: a patch can silence the rule and break the app. So Prisme also checks what the patch must keep working (`audit/contracts.py`): the callers of a function whose returned value changes, a function the patch adds but nothing calls, the values a form sends to a parameter the new code parses, the URLs the pages load when `express.static` changes, and the values the server passes to a template that now prints them. The report marks a patch "proven" only when it changes the flagged line, the rule no longer fires, no other rule fires on the file, and none of these checks fails; otherwise each failed check is listed under "Before applying it". Model findings have no rule to run again, so their patches stay "proposed", with the same checks. The fixer is given the same facts beforehand (the form that sends a parameter, the lines that call a function), with 10 lines of code on each side of the finding.
+### Patches that are proven, and the ones a person approves
 
-**A person approves the risky changes.** The agents run alone, so nothing waits for an answer during the audit; the gate acts on what the report offers. A patch that changes the dependencies (packages to install, a lock file to regenerate), touches a published secret, the deployment or the repository configuration, invalidates stored passwords or open sessions, or needs other files to change too is left out of `proven.diff` and `all.diff` (`audit/approval.py`). The report lists it under "Changes that need a person's approval" as a card: the files, the commands to run, why, the risks (a major version, keys to revoke), how to check it and how to undo it. The vulnerable packages of one manifest share one card, with one `npm install` line for the direct ones and `npm ls` for the ones they bring in.
+Each patch is a `.diff` file that applies with `git apply`. Prisme does not stop at "the rule no longer fires", because a patch can silence a rule and break the application. It applies the patch to a copy of the repo and runs every rule again. Then it checks what the patch must keep working: the callers of a function whose return value changes, the values a form sends to a parameter the new code parses, the URLs the pages load when the static folder changes, the values the server passes to a template. A patch is marked **proven** only when all of this holds. Otherwise it stays **to review**, with the reason. `patches/proven.diff` applies every proven patch in one go.
 
-**Clickable references.** CWE, CVE, GHSA, RGAA, WCAG, OWASP, RGESN and creedengo identifiers link to their public pages, in REPORT.md and AUDIT.html.
+Some changes should never be applied by an agent alone: upgrading dependencies, removing a published secret, changing the deployment, migrating stored passwords. Prisme keeps them out of the combined diffs and writes a card for each: the files, the commands, why, the risks, how to check it and how to undo it.
 
-**Variant hunt.** A flaw written once is often copied. Once the second opinion confirms a model finding, the same line is searched for in the other files (strings and numbers masked, same function called), and each match gets its own second opinion.
+### Green IT in figures
 
-**Whole-repo pass.** Chunks miss what only shows when files are read together: a route without the check the other routes have, focus removed in a shared stylesheet, the same request sent by every page. On a small repo, the whole code of an axis is sent in one call, with the list of what the tools already found so that it is not repeated. The answer must name one of the files sent. On a bigger repo the pass is skipped and the coverage section says why.
+- **EcoIndex**: an estimated grade from A to G for each page, with the official formula and quantiles (checked against cnumr/ecoindex_python). Server-side templates (EJS, Jinja, Twig, Handlebars, PHP) are assembled first, so a page is measured with its header and footer. It is computed from the code without a browser, so it is a lower bound, and the report says so.
+- **Images**: the WebP saving is measured by re-encoding each heavy image, not guessed.
+- **The audit itself**: every report ends with its own footprint (duration, model calls, tokens, Wh, g CO2e). Rules run before the model precisely because they cost almost nothing (see [Footprint of the agent itself](#footprint-of-the-agent-itself)).
+- **Eco-design statement**: a draft of the RGESN 2024 statement, filled from the findings.
 
-**Statement drafts.** French sites are expected to publish an accessibility statement (RGAA, required for public bodies and large companies) and an eco-design statement (RGESN 2024). Prisme writes drafts of both in `reports/<repo>/statements/`, following the official templates: the failing RGAA criteria with their official titles, the RGESN criteria with findings, the estimated EcoIndex of each page, and the parts only the site owner knows left as fields to fill. The accessibility draft says that it cannot give a compliance rate: Prisme checks 24 of the 106 criteria, in part, and lists the others for a manual audit.
+### Saying what was not checked
 
-**AUDIT.html.** The report as one accessible HTML page with no script, web font or external file: skip link, ordered headings, tables with header cells and captions, native `<details>` sections that open with the keyboard, contrast of at least 7:1, dark mode and reduced motion respected. Prisme's own rules and html-validate find nothing on it.
+A report that does not say what it skipped gives a false sense of safety. Each report lists what the rules, the tools and the model read, and what they did not read and why. A coverage matrix tells "nothing found" apart from "not applicable" (no form, no server code). A last section lists what the project already does well (helmet, rate limiting, bcrypt, prepared queries, a skip link...), only when no finding contradicts it. On an almost clean repo, this is what shows that the agent can tell good code from bad.
 
-**Docker and CI.** Dockerfiles are checked for unpinned base images, scripts piped from curl into a shell, remote `ADD`, a container left running as root, and package installs that keep caches. GitHub Actions workflows are checked for third-party actions not pinned to a commit, issue or pull request text pasted into a shell command, `pull_request_target` checking out the pull request's code, missing or `write-all` permissions, and secrets printed by a step.
+### Reports for every reader
 
-**Fallback.** If Claude Code does not answer at startup, the audit starts on Ollama. During the audit, a quota or connection error, or three failures in a row, triggers the switch: the failed call is replayed on the local model and the audit carries on. The report header records the switch, and each finding keeps the name of the backend that produced it.
+| File | For whom |
+|---|---|
+| `REPORT.md` | The team: Top 10, details, patches, cards to approve, coverage. Line links go to GitHub. |
+| `AUDIT.html` | Anyone: the same report as one accessible page (skip link, real tables, keyboard, contrast of at least 7:1, dark mode), with no script. Prisme's own rules and html-validate find nothing on it. |
+| `findings.json`, `findings.sarif` | Machines. The SARIF file shows the findings in GitHub's Security tab. |
+| `statements/` | The site owner: drafts of the accessibility statement (RGAA) and the eco-design statement (RGESN), with the fields only the owner can fill. Prisme checks 24 of the 106 RGAA criteria, in part, and the draft lists the others for a manual audit. |
+| `patches/` | Whoever fixes: one diff per finding, plus `proven.diff` and `all.diff`. |
+| `runs/<repo>/.../prompts.jsonl` | The jury: every prompt and every answer of the agents. |
 
-Safeguards:
-- The audited code is treated as data. An instruction hidden in the repo ("ignore previous instructions") is reported as a prompt injection risk, not followed, including text hidden in invisible Unicode tag characters. Bidirectional control characters in code (Trojan Source, CVE-2021-42574) and zero-width characters are reported too.
-- Secrets are masked in reports and prompts.
-- A disk cache avoids paying twice for the same call.
-- A time budget and a call cap bound the run.
-- A tools-only report is written after step 2, so there is output even if the model fails.
+### The web interface
+
+The reports can also be browsed in a dashboard, laid out like SonarQube's: a list of projects with their quality gate and grades, then one page per project with an overview, the issues (filterable, each with its patch), the measures (EcoIndex, coverage), the files to download and the history of past audits. Each final report is archived in `reports/.history/`, so the next audit of the same repo does not erase it. Deleting a report needs an admin token.
+
+It runs in Docker, at `http://<server>/prisme/`:
+
+```
+cp .env.example .env          # PRISME_ADMIN_TOKEN to allow deletion, PRISME_BIND / PRISME_PORT
+docker compose up -d --build  # then http://127.0.0.1:8080/prisme/
+```
+
+The React app, the API, the nginx and VPS configuration and the development setup are described in [frontend/README.md](frontend/README.md).
+
+### When something goes wrong
+
+- **Claude stops answering**: the failed call is replayed on the local model and the audit carries on. The report header records the switch, and each finding keeps the name of the model that produced it.
+- **Time runs out**: `--deadline 16:30` stops the auditors early enough to finish the report on time. While they run, a partial report is rewritten every 5 minutes, and Ctrl+C writes one too.
+- **Same audit twice**: every model answer is cached in `.cache/llm/`, so a run that was stopped resumes where it was, and nothing is paid twice.
+
+### Safeguards
+
+- The audited code is data, never instructions. A sentence hidden in the repo ("ignore previous instructions"), including text hidden in invisible Unicode characters, is reported as a prompt injection risk, not followed. Bidirectional control characters (Trojan Source, CVE-2021-42574) are reported too.
+- Secrets are masked in the reports and in the prompts. Example values (`.env.example`, test data) are recognised and not reported as leaks.
+- A time budget and a cap on calls bound every run.
 
 ## On the two hackathon repos
 
@@ -111,7 +129,24 @@ The final reports are [reports/audit-finale](reports/audit-finale/REPORT.md) and
 - Wording re-render: after the runs, we changed the wording of the "Changes that need a person's approval" cards. REPORT.md, AUDIT.html and the statement drafts were written again from each run's own `findings.json`, with no model call. The findings, the severities and the patches are those of the run; `runs/<repo>/` holds every prompt and answer.
 - The defect lists in `bench/` were written by us, reading the code, before these final runs. They are our reading, not an official answer key.
 
-On audit-finale, at 14:10 and before the last precision fixes, the rules and tools alone found 29 of the 48, qwen3.5:4b on a laptop 32, and Opus 44 (test reports `reports/audit-finale-qwen` and `reports/audit-finale-opus`).
+On audit-finale, at 14:10 and before the last precision fixes, the rules and tools alone found 29 of the 48, qwen3.5:4b on a laptop 32, and Opus 44.
+
+## What goes beyond the brief
+
+The brief asks for an agent that explores a repository, detects bad practices on the three axes with the file and the line, and reports each one with its axis, a severity and a fix, plus the reports on `audit-finale` and `audit-05-piscine`. This is what Prisme adds.
+
+| Beyond the brief | What it gives | Where |
+|---|---|---|
+| Fixes you can apply | One `.diff` per finding, applied to a copy of the repo and checked: "proven" only when the rule no longer fires and the callers, the form values, the URLs and the template values still fit. `proven.diff` applies them all with one `git apply`. | `patches/`, `audit/proof.py`, `audit/contracts.py` |
+| A person approves the risky changes | Dependency upgrades, published secrets, configuration and password migrations become cards: commands, risks, how to check, how to undo. | "Changes that need a person's approval", `audit/approval.py` |
+| Fewer false positives | Second opinion that argues against each model finding, the same flaw searched for in the other files, threat model, a weak local model never rejects a serious finding alone. | `audit/agents/verifier.py`, `audit/agents/variants.py`, `audit/threat.py` |
+| Honest coverage | What was read, what was skipped and why, "not applicable" told apart from "nothing found", and what the code already does well. | "Coverage" and "What is done well" |
+| Measured quality | Recall and false positives against a hand-made list of real defects and traps. | `bench/` |
+| Reports for every reader | Accessible HTML page with no script, SARIF for the GitHub Security tab, drafts of the RGAA accessibility statement and the RGESN 2024 eco-design statement. | `AUDIT.html`, `findings.sarif`, `statements/` |
+| Green IT in figures | Estimated EcoIndex per page, WebP saving measured on the images, and the footprint of the audit itself (Wh, g CO2e, model calls). | "Footprint of this audit" |
+| A dashboard for the reports | Web UI in Docker: projects with their grades, filterable issues with their patch, measures, history of past audits. | [The web interface](#the-web-interface), `frontend/` |
+| A run that always ends | Fallback from Claude to a local model, `--deadline` with a partial report every 5 minutes, answer cache to resume. | `audit/llm/`, [Usage](#usage) |
+| Checked code | Over 110 tests with no model and no network; CI on Python 3.10 and 3.12, a tools-only audit and the web UI images; OpenCode mode. | `tests/`, `.github/workflows/ci.yml`, `.opencode/` |
 
 ## On real vulnerable projects
 
@@ -269,17 +304,6 @@ A git URL is cloned into `targets/` (not versioned). Output:
 All settings (model, chunk size, budgets, exclusions) are in `config.toml`.
 
 An OpenCode setup with the same audit (one main agent that runs `python -m audit` and three read-only subagents, one per axis) is in [.opencode/](.opencode/README.md).
-
-## Web UI
-
-A SonarQube-style dashboard for the reports, in React, served by nginx in Docker at `http://<server>/prisme/`: project list with quality gate and grades, overview per project, filterable issues with their patch, EcoIndex and coverage measures, downloads, and the history of past audits with deletion protected by an admin token.
-
-```
-cp .env.example .env          # PRISME_ADMIN_TOKEN to allow deletion, PRISME_BIND / PRISME_PORT
-docker compose up -d --build  # then http://127.0.0.1:8080/prisme/
-```
-
-Pages, history, API, VPS deployment behind nginx (`frontend/deploy/nginx-vps.conf`) and development setup: [frontend/README.md](frontend/README.md).
 
 ## Tests
 
