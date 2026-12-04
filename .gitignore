@@ -9,6 +9,4 @@ bin/osv-scanner
 .venv/
 .env
 .env.local
-runs/
-reports/
 .pytest_cache/
