@@ -1,0 +1,9 @@
+--- a/views/index.ejs
++++ b/views/index.ejs
+@@ -7,5 +7,5 @@
+ 
+   <form action="/" method="get" class="recherche">
+-    <input type="text" name="ville" value="<%= ville %>" placeholder="Ville de départ">
++      <label for="ville"><input type="text" name="ville" value="<%= ville %>" placeholder="Ville de départ"></label>
+     <select name="filtre">
+       <option value="">Tous les trajets</option>

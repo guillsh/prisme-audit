@@ -1,0 +1,9 @@
+--- a/views/index.ejs
++++ b/views/index.ejs
+@@ -23,5 +23,5 @@
+     <% trajets.forEach(function (t) { %>
+       <li class="trajet">
+-        <img src="/public/img/avatars/<%= t.avatar %>" class="avatar">
++         <img src="/public/img/avatars/<%= t.avatar %>" alt="Avatar de <%= t.prenom %>" class="avatar">
+         <div>
+           <h3><%= t.depart %> → <%= t.arrivee %></h3>

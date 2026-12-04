@@ -1,0 +1,271 @@
+{
+  "repo": "audit-finale-qwen",
+  "date": "2026-12-04 13:47",
+  "commit": "b2d17d7",
+  "base_link": "https://github.com/RoxaneGall/audit-finale/blob/b2d17d7e7a46486c75c47cd8ca1350858c561af0",
+  "log": "runs/audit-finale-qwen/20261204-134755/prompts.jsonl",
+  "axes": [
+    "accessibility",
+    "security",
+    "green"
+  ],
+  "engine": "ollama:qwen3.5:4b",
+  "ecoindex": [
+    {
+      "page": "views/index.ejs",
+      "dom": 48,
+      "requests": 9,
+      "size_kb": 3333.2,
+      "external": 3,
+      "dynamic": 1,
+      "parts": [
+        "views/partials/entete.ejs",
+        "views/partials/pied.ejs"
+      ],
+      "score": 82,
+      "grade": "A",
+      "ghg_g": 1.36,
+      "water_cl": 2.04
+    },
+    {
+      "page": "views/trajet.ejs",
+      "dom": 41,
+      "requests": 9,
+      "size_kb": 4.2,
+      "external": 4,
+      "dynamic": 1,
+      "parts": [
+        "views/partials/entete.ejs",
+        "views/partials/pied.ejs"
+      ],
+      "score": 94,
+      "grade": "A",
+      "ghg_g": 1.12,
+      "water_cl": 1.68
+    }
+  ],
+  "threat_model": {
+    "kind": "web application with server code",
+    "routes": 7,
+    "authentication": true,
+    "personal_fields": [
+      "email",
+      "password"
+    ],
+    "personal_data": true,
+    "adjusted": {
+      "raised": 5,
+      "lowered": 0
+    },
+    "text": "web application with server code; 7 server routes; authentication in the code; personal data collected (email, password). Severity adjusted for 5 raised finding(s), one level at most, reason on each finding; secrets are never adjusted."
+  },
+  "tools": {
+    "built-in rules": "34 finding(s)",
+    "gitleaks": "2 finding(s)",
+    "osv-scanner": "20 finding(s)",
+    "semgrep": "1 finding(s)",
+    "html-validate": "0 finding(s)",
+    "eslint": "0 finding(s)"
+  },
+  "coverage": {
+    "files_total": 20,
+    "code_files": 12,
+    "read_by_rules": 12,
+    "skipped_minified": [],
+    "skipped_too_big": [],
+    "languages_without_rules": [],
+    "skipped_dirs": [],
+    "tools": {
+      "built-in rules": "34 finding(s)",
+      "gitleaks": "2 finding(s)",
+      "osv-scanner": "20 finding(s)",
+      "semgrep": "1 finding(s)",
+      "html-validate": "0 finding(s)",
+      "eslint": "0 finding(s)"
+    },
+    "llm": {
+      "tasks_possible": 24,
+      "tasks_done": 24,
+      "files_eligible": 11,
+      "files_read": 11,
+      "files_partly_read": {},
+      "truncated_files": [],
+      "files_unread": [],
+      "stopped": "",
+      "chunk_size": 150,
+      "chunks_with_context": 5,
+      "context_requested": 0,
+      "routed_out": {},
+      "questions": {
+        "security": [
+          34,
+          66
+        ],
+        "green": [
+          27,
+          63
+        ],
+        "accessibility": [
+          14,
+          28
+        ]
+      },
+      "axes_read": [
+        "accessibility",
+        "green",
+        "security"
+      ],
+      "wide_angle": {
+        "accessibility": "done",
+        "security": "done",
+        "green": "done"
+      }
+    },
+    "elements": {
+      "HTML pages": 2,
+      "images": 4,
+      "form fields": 6,
+      "links": 5,
+      "buttons": 3,
+      "iframes": 1,
+      "server routes": 7,
+      "CSS files": 1,
+      "image files": 5,
+      "dependency manifests": 1
+    },
+    "axes": [
+      "accessibility",
+      "security",
+      "green"
+    ],
+    "test_files": 0,
+    "tests": {
+      "test_findings_dropped": 0,
+      "test_findings_grouped": 0,
+      "test_files": 0
+    },
+    "facts": {
+      "images": true,
+      "css": true,
+      "tables": false,
+      "pages": true,
+      "iframes": true,
+      "fields": true,
+      "scripts_or_pages": true,
+      "code": true,
+      "server": true,
+      "deps": true,
+      "external_scripts": true,
+      "server_or_conf": true,
+      "docker_or_ci": false,
+      "image_files": true,
+      "deps_or_pages": true
+    }
+  },
+  "summary": "Covoit'Campus is a student carpooling platform built with Node.js, Express, and SQLite that allows users to create trips, manage accounts, and leave comments. The application uses EJS for templating and stores data in a local database file.",
+  "exploration": {
+    "summary": "Covoit'Campus is a student carpooling platform built with Node.js, Express, and SQLite that allows users to create trips, manage accounts, and leave comments. The application uses EJS for templating and stores data in a local database file.",
+    "technologies": [
+      "Node.js",
+      "Express",
+      "SQLite3",
+      "EJS",
+      "Axios",
+      "Moment.js",
+      "Express-session"
+    ],
+    "priority_files": [
+      "server.js",
+      "db.js",
+      "routes/trajets.js",
+      "routes/compte.js",
+      "views/index.ejs",
+      "public/js/carte.js",
+      "package.json",
+      "views/trajet.ejs",
+      ".env",
+      "views/partials/entete.ejs",
+      "views/partials/pied.ejs",
+      "public/css/style.css"
+    ],
+    "risk_areas": [
+      "Session security: cookies are not marked as secure or httpOnly, and the secret is hardcoded in the fallback.",
+      "Password storage: no evidence of hashing; passwords may be stored in plain text in the database.",
+      "SQL injection: raw SQL queries are used without parameterized statements.",
+      "Input validation: lack of explicit sanitization for user-generated content like comments or trip details.",
+      "XSS vulnerability: EJS templates render unescaped user input directly into HTML."
+    ],
+    "steps": [
+      {
+        "action": "read_file",
+        "argument": "package.json",
+        "goal": "Identify the project's dependencies and configuration to understand the technology stack and entry points."
+      },
+      {
+        "action": "read_file",
+        "argument": "server.js",
+        "goal": "Identify the entry point and server configuration to understand how the application handles requests and sessions."
+      },
+      {
+        "action": "read_file",
+        "argument": "db.js",
+        "goal": "Identify the database configuration and connection logic to assess data access security and structure."
+      },
+      {
+        "action": "read_file",
+        "argument": "server.js",
+        "goal": "Identify the entry points and configuration details to complete the project analysis."
+      },
+      {
+        "action": "grep",
+        "argument": "session_secret|password_hash|SQL injection",
+        "goal": "Identify potential security vulnerabilities in the session configuration and database handling."
+      }
+    ],
+    "source": "agent (ollama:qwen3.5:4b)"
+  },
+  "patches": {
+    "proven": 7,
+    "proposed": 6
+  },
+  "step": "final",
+  "duration_s": 489.4,
+  "llm": {
+    "engine": "ollama:qwen3.5:4b",
+    "calls": 89,
+    "cache": 0,
+    "failures": 0,
+    "seconds": 425.1,
+    "tokens_in": 75386,
+    "tokens_out": 19921,
+    "tokens_cached": 0,
+    "api_cost_usd": 0.0,
+    "remote_calls": 0
+  },
+  "footprint": {
+    "duration_s": 489.4,
+    "llm_calls": 89,
+    "calls_cached": 0,
+    "tokens_in": 75386,
+    "tokens_out": 19921,
+    "tokens_cached": 0,
+    "api_cost_usd": 0.0,
+    "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "gpu_samples": 432,
+    "gpu_avg_watts": 55.0,
+    "gpu_wh": 7.453,
+    "machine_wh": 4.759,
+    "remote_wh": null,
+    "total_wh": 12.211,
+    "gco2e": 0.563,
+    "led_10w_minutes": 73.3,
+    "wh_per_finding": 0.1879,
+    "findings_without_llm": 51,
+    "findings_total": 65,
+    "assumptions": {
+      "machine_watts": 35.0,
+      "grid_gco2_kwh": 46.1,
+      "grid_source": "ADEME Base Empreinte, France electricity 2025, average consumption mix"
+    }
+  }
+}

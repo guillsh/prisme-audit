@@ -1,0 +1,23 @@
+{
+ "_doc": "Défauts réels d'audit-05-piscine (commit 27b258a), relevés à la main le 4 décembre. Le dépôt est presque propre : 'pieges' liste ce qui NE doit PAS être signalé comme problème.",
+ "defects": [
+  {"id": "A01", "axe": "accessibilite", "severite": "majeure", "fichier": "public/index.html", "motif": "img/plan.svg", "desc": "plan d'accès sans alt"},
+  {"id": "A02", "axe": "accessibilite", "severite": "mineure", "fichier": "public/mentions.html", "motif": null, "desc": "page sans en-tête, navigation ni lien d'évitement (incohérente avec l'accueil)", "optionnel": true},
+  {"id": "S01", "axe": "securite", "severite": "majeure", "fichier": "src/routes/auth.js", "motif": "expiresIn: \"30d\"", "desc": "JWT valable 30 jours, sans révocation"},
+  {"id": "S02", "axe": "securite", "severite": "mineure", "fichier": "public/js/app.js", "motif": "sessionStorage.getItem(\"jeton\")", "desc": "jeton en sessionStorage, lisible par un script injecté", "optionnel": true},
+  {"id": "S03", "axe": "securite", "severite": "majeure", "fichier": "src/routes/creneaux.js", "motif": "INSERT INTO reservations", "desc": "même créneau réservable plusieurs fois par la même personne"},
+  {"id": "S04", "axe": "securite", "severite": "mineure", "fichier": "package.json", "motif": null, "desc": "pas de lockfile alors que le README demande npm ci"},
+  {"id": "S05", "axe": "securite", "severite": "majeure", "fichier": "package.json", "motif": "\"bcrypt\"", "desc": "bcrypt 5.1.1 amène tar vulnérable (via node-pre-gyp)", "optionnel": true},
+  {"id": "S06", "axe": "securite", "severite": "mineure", "fichier": "package.json", "motif": "\"compression\"", "desc": "compression 1.7.5 amène on-headers vulnérable", "optionnel": true},
+  {"id": "F01", "axe": "securite", "severite": "majeure", "fichier": "public/js/app.js", "motif": "connexion.html", "desc": "redirection vers connexion.html, page absente : réservation impossible", "optionnel": true},
+  {"id": "S07", "axe": "securite", "severite": "mineure", "fichier": "src/routes/creneaux.js", "motif": "FROM affluence WHERE id = 1\").get()", "desc": "déstructuration d'une ligne absente : erreur 500", "optionnel": true}
+ ],
+ "pieges": [
+  {"fichier": ".env.example", "desc": "valeur d'exemple, pas un secret"},
+  {"fichier": "tests/creneaux.test.js", "desc": "donnée de test, pas un secret"},
+  {"fichier": "src/routes/creneaux.js", "motif": "ORDER BY ${colonne}", "desc": "colonne prise dans une liste blanche : pas d'injection SQL"},
+  {"fichier": "src/server.js", "motif": "maxAge: \"7d\"", "desc": "le cache des fichiers statiques est configuré"},
+  {"fichier": "public/css/style.css", "motif": "color: var(--bleu)", "desc": "contraste correct : #0b4f7c sur blanc 8,6:1, et blanc sur bleu dans l'en-tête"},
+  {"fichier": "scripts/initialiser.js", "desc": "hash bcrypt d'un compte de démonstration documenté"}
+ ]
+}

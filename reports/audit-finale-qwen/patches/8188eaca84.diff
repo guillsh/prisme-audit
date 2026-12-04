@@ -1,0 +1,15 @@
+--- a/routes/trajets.js
++++ b/routes/trajets.js
+@@ -21,6 +21,10 @@
+     let liste = lignes;
+     if (req.query.filtre) {
+-      liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });
+-    }
++      liste = lignes.filter(function (trajet) { return trajetsLookup[req.query.filtre]; });
++    const trajetsLookup = {
++      "": true,
++      "trajet.prix <= 3": true,
++      "trajet.places >= 2": true
++    };
+     for (const trajet of liste) {
+       trajet.position = await coordonnees(trajet.depart);

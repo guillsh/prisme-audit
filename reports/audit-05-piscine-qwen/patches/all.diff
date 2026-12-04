@@ -1,0 +1,36 @@
+--- a/package.json
++++ b/package.json
+@@ -16,5 +16,5 @@
+     "bcrypt": "5.1.1",
+     "better-sqlite3": "11.7.0",
+-    "compression": "1.7.5",
++    "compression": "^1.8.2",
+     "express": "4.21.2",
+     "express-rate-limit": "7.4.1",
+--- a/public/css/style.css
++++ b/public/css/style.css
+@@ -14,5 +14,5 @@
+ 
+ a {
+-  color: var(--bleu);
++   color: var(--texte);
+ }
+ 
+--- a/public/index.html
++++ b/public/index.html
+@@ -66,5 +66,5 @@
+       <h2 id="titre-acces">Accès</h2>
+       <p>12 avenue des Tilleuls · bus 21 et 64, arrêt « Piscine ».</p>
+-      <img src="img/plan.svg" width="480" height="300">
++       <img src="img/plan.svg" alt="Plan de la Piscine municipale des Tilleuls" width="480" height="300">
+       <p>
+         <a href="https://www.transports.example/lignes/21" rel="noopener noreferrer" target="_blank">
+--- a/src/routes/creneaux.js
++++ b/src/routes/creneaux.js
+@@ -9,5 +9,5 @@
+ router.get("/", function (req, res) {
+   const colonne = TRI[req.query.tri] || "debut";
+-  const page = Math.max(0, parseInt(req.query.page, 10) || 0);
++  const page = Math.max(0, parseInt(req.query.page, 10) || 0); const offset = page * PAR_PAGE;
+   const creneaux = db
+     .prepare(`SELECT id, bassin, debut, fin, places_restantes FROM creneaux

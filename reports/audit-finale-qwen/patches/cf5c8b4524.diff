@@ -1,0 +1,9 @@
+--- a/routes/compte.js
++++ b/routes/compte.js
+@@ -6,5 +6,5 @@
+ 
+ function hacher(mdp) {
+-  return crypto.createHash("sha1").update(mdp).digest("hex");
++  return crypto.pbkdf2Sync(mdp, 'salt', 100000, 64, 'sha512').toString('hex');
+ }
+ 

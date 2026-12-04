@@ -2,7 +2,7 @@
 
 4 décembre 2026
 
-10 corrections sont faites (voir « Déjà fait ») ; 10 lots restent (A à I, plus P), découpés pour qu'une personne ou une IA prenne chacun le sien sur des fichiers distincts. Pour confier un lot à une IA : lui donner le dépôt, la section « Mode d'emploi » et la section de son lot.
+10 corrections sont faites (voir « Déjà fait ») ; 11 lots restent (A à I, plus P et V), découpés pour qu'une personne ou une IA prenne chacun le sien sur des fichiers distincts. Pour confier un lot à une IA : lui donner le dépôt, la section « Mode d'emploi » et la section de son lot.
 
 ## Objectif jury : ce qui compte avant 17h00
 
@@ -19,17 +19,57 @@ Le jury lit le dépôt GitHub tel qu'il est au **dernier commit avant 17h00**, s
 
 Vrais défauts de la piscine à retrouver : `img/plan.svg` sans `alt` (`index.html:68`, trouvé) ; redirection vers `connexion.html`, une page qui n'existe pas (`public/js/app.js:42`) ; pas de lockfile alors que le README demande `npm ci` (trouvé) ; même créneau réservable plusieurs fois par la même personne (pas de contrainte unique sur `reservations`) ; JWT valable 30 jours, stocké en `sessionStorage` ; dépendances transitives vulnérables (trouvées).
 
+### Résultats des audits complets (4 décembre, 14h10)
+
+Six audits, sur les deux dépôts évalués, avec Prisme au commit `1bccf77` et `--fallback none`, pour qu'un rapport ne mélange pas deux modèles. Ils sont scorés avec une liste de défauts réels faite à la main, au format de `Hackatlon/tests/expected.json`, avec le même script de correspondance : même axe, même fichier, ligne à ±3. Les listes et le script sont dans `bench/` : `bench/<dépôt>/expected.json`, `bench/<dépôt>/source.txt` (URL et commit), et `bench/score.py`. Pour rescorer : `python bench/score.py bench/audit-finale/expected.json <clone d'audit-finale> reports/<rapport> --list`.
+
+**audit-finale** (48 défauts requis) :
+
+| Moteur | Trouvés | Accessibilité | Sécurité | Écoconception | Faux positifs | Coût |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sans IA | 29/48 | 11/14 | 12/23 | 6/11 | 0 | 30 s |
+| qwen3.5:4b | 32/48 | 11/14 | 13/23 | 8/11 | 0 | 8 min, 89 appels, 12 Wh |
+| Opus | **44/48** | 14/14 | 20/23 | 10/11 | 0 | 9 min, 42 appels, 23 Wh |
+
+**audit-05-piscine** (4 défauts requis, 6 pièges à faux positifs) :
+
+| Moteur | Trouvés | Pièges déclenchés | Coût |
+| --- | --- | --- | --- |
+| Sans IA | 2/4 | 4 | 30 s |
+| qwen3.5:4b | 2/4 (+1 en « à confirmer ») | 4 | 11 min, 83 appels, 15 Wh |
+| Opus | **3/4** | 5 | 8 min, 50 appels, 24 Wh |
+
+**Nouveaux problèmes révélés par ces audits.**
+
+| # | Problème | Preuve | Correctif |
+| --- | --- | --- | --- |
+| N1 | **Le second avis d'un petit modèle rejette des vrais défauts.** Sur 23 rejets de qwen sur audit-finale, environ 12 étaient vrais, dont 2 critiques | « SQL injection in query construction » (`routes/trajets.js:17`) rejetée : « the query uses `LIKE '%ville%'`… likely invalid ». « Missing authorization check for profile update » (`routes/compte.js:28`, l'IDOR) rejetée : « if it does not exist or is already handled ». Rejetés aussi : le secret de session par défaut, le message d'erreur non annoncé, l'iframe sans titre, l'avatar sans `alt` | Lot V1 |
+| N2 | **Les exclusions de `config.toml` rejettent une vraie faille métier.** `exclusions = ["denial of service", "rate limit"]` est cherché comme sous-chaîne dans le titre et le détail | Opus a trouvé « Unlimited bookings per swimmer per slot » (piscine, `src/routes/creneaux.js:30`) : rejeté par « topic excluded by configuration (rate limit) » | Lot V2 |
+| N3 | **Le second avis ne relit jamais les findings des règles et des outils**, alors que le modèle sait reconnaître une valeur d'exemple | Les 4 pièges des règles restent avec les trois moteurs, dont le « secret » **critique** de `.env.example:4`, premier du Top 10 de la piscine. qwen a pourtant rejeté sa propre version du même finding : « the code represents a template/example » | Lot P (cause), lot V3 (filet de sécurité) |
+| N4 | **Injection SQL critique invisible sans un modèle fort** : `sec.sqli` ne lit pas une requête concaténée sur deux lignes | `routes/trajets.js:17-18` : `"SELECT ... " +` puis `"WHERE t.depart LIKE '%" + ville + "%'"`. La regex de `audit/rules/security.py:38` exige `select ... from` et le `" + variable` sur la même ligne | Lot B9 |
+| N5 | **Opus rate encore 3 défauts faciles à trouver par une règle** | CSRF (`views/index.ejs:36`), absence de helmet (`server.js`), `.gitignore` qui n'exclut pas `.env` | Lots B3, B4, E5 (déjà prévus) |
+| N6 | **Top 10 mal choisi** : 10/10 en sécurité, et deux dépendances transitives (`form-data 2.3.3`, `tar 2.2.2`, rangées sur `package.json:1`) passent devant la XSS stockée, l'IDOR et ejs 3.1.6 (RCE) | `reports/audit-finale-opus/REPORT.md`, section Top 10. `report.py:180` limite à 2 findings par règle mais ne réserve aucune place par axe, et ne distingue pas une dépendance directe d'une transitive | Lot G1 (étendu) |
+| N7 | **Findings du modèle placés dans le mauvais fichier** | IDOR rangée sur `db.js:10` (le schéma) et « commentaire sans authentification » sur `routes/compte.js:27` : le second avis d'Opus a rejeté ces deux emplacements, à raison. Les failles sont trouvées ailleurs, mais une partie du travail est perdue | Lot D1 (déjà prévu) |
+| N8 | **Doublons règle + modèle non fusionnés avec qwen** | `routes/compte.js:12` et `routes/trajets.js:38` : `green.select-star` (règle) et « Excess data in SQL query » (qwen) apparaissent tous les deux | Lot V4 |
+
+**Vrais défauts trouvés par Opus et absents de nos listes**, à ajouter au lot A :
+- piscine : un créneau passé reste réservable (`src/routes/creneaux.js:27`) ; la jauge d'affluence est interrogée toutes les minutes alors que rien ne met jamais à jour la table `affluence` (`public/js/app.js:58`, en « à confirmer ») ;
+- audit-finale : CDN sans SRI (`entete.ejs:7, 8, 10`), `outline` supprimé (`style.css:76`), second contraste insuffisant (`style.css:69`), `SELECT *` (`compte.js:12`, `trajets.js:38`), image hero en PNG.
+
+**Conséquence pour les rapports finaux.** Ils se font avec Opus, et `--fallback none` : un retour silencieux à qwen ferait perdre 12 défauts sur audit-finale.
+
 **Étapes, dans l'ordre.**
 
 | Heure | Étape | Qui | Détail |
 | --- | --- | --- | --- |
-| tout de suite | **Livrables commitables** | 1 personne, 15 min | `reports/` est dans `.gitignore` : sans changement, aucun rapport n'arrive sur GitHub. Ajouter `!reports/audit-finale/` et `!reports/audit-05-piscine/` (et les fichiers qu'ils contiennent) à `.gitignore`. Fusionner `feat/patch-checks-and-pages` dans `main` et pousser. |
+| fait | **Livrables commitables** | Ulysse | `reports/` et `runs/` ne sont plus ignorés (`2ccecb5`) ; `main` contient tout le travail (`1bccf77`). Attention : tout dossier de `reports/` et `runs/` part désormais dans le commit. Au commit final, n'ajouter que `reports/audit-finale/`, `reports/audit-05-piscine/` et leurs deux dossiers de `runs/`, pas les essais. |
 | 13h45 – 15h30 | **Lot P, précision** (ci-dessous) | 1 personne ou IA | Les 4 faux positifs ci-dessus, avec un test chacun. C'est le gain le plus visible sur la piscine. |
-| 13h45 – 15h30 | **Lot B, version courte** | 1 personne ou IA | B1 (`express.static(__dirname)`), B2 (secret par défaut), B3 (CSRF), B6 (`Math.random`) : visibles dans le rapport d'audit-finale. |
+| 14h15 – 15h30 | **Lot V, vérificateur et exclusions** (ci-dessous) | 1 personne ou IA | N1, N2, N3, N8 : plus aucun vrai défaut rejeté par un petit modèle ou par un mot-clé. |
+| 13h45 – 15h30 | **Lot B, version courte** | 1 personne ou IA | B9 (`sec.sqli` sur plusieurs lignes, N4) en premier, puis B3 (CSRF) et B4 (helmet), les deux ratés par Opus (N5), puis B1, B2, B6. Ajouter E5 (`.gitignore` sans `.env`) au même lot aujourd'hui. |
 | 13h45 – 15h30 | **Lot F2, pages et routes absentes** | 1 personne ou IA | `fetch("/api/reserver/...")` sans route (audit-finale `carte.js:18`) et `connexion.html` absente (piscine `app.js:42`) : une trouvaille par dépôt évalué, qu'aucun outil classique ne fait. |
-| 13h45 – 15h30 | **Lot G1 et « Ce qui est bien fait »** | 1 personne ou IA | Top 10 avec au moins 2 findings par axe ; nouvelle section du rapport qui liste les bonnes pratiques détectées (helmet, rate limit, bcrypt, requêtes préparées, lien d'évitement…). Sur la piscine, c'est ce qui montre au jury que l'agent sait distinguer. |
+| 13h45 – 15h30 | **Lot G1 et « Ce qui est bien fait »** | 1 personne ou IA | Top 10 avec au moins 2 findings par axe, dépendances transitives après les failles du code (N6) ; nouvelle section du rapport qui liste les bonnes pratiques détectées (helmet, rate limit, bcrypt, requêtes préparées, lien d'évitement…). Sur la piscine, c'est ce qui montre au jury que l'agent sait distinguer. |
 | 15h30 | **Gel du code** | tous | Fusionner dans `main`, `python -m pytest` vert, pyflakes vide. Plus de nouvelle fonction après ce point. |
-| 15h40 – 16h20 | **Rapports finaux avec Opus** | 1 personne | `python -m audit https://github.com/RoxaneGall/audit-finale --backend claude` et la même chose pour `audit-05-piscine`, lancés en parallèle (environ 15 min chacun). Garder `--deadline 16:30`. |
+| 15h40 – 16h00 | **Rapports finaux avec Opus** | 1 personne | `python -m audit https://github.com/RoxaneGall/audit-finale --backend claude --model opus --fallback none --name audit-finale --deadline 16:30` et la même chose pour `https://github.com/RoxaneGall/audit-05-piscine` (`--name audit-05-piscine`), lancés en parallèle : environ 9 min chacun (mesuré à 14h). Puis rescorer avec le banc pour vérifier qu'on fait au moins 44/48 et 3/4, avec 0 piège. |
 | 16h20 – 16h45 | **Relecture humaine** | 2 personnes | Lire chaque finding des deux rapports : un faux positif restant se corrige en le retirant à la main avec une note, pas en relançant. Vérifier que `patches/all.diff` passe `git apply --check` sur un clone propre. |
 | 16h45 | **Commit final** | 1 personne | Rapports, `runs/.../prompts.jsonl` des deux audits (la preuve que les agents ont travaillé seuls), README à jour. Pousser, puis ouvrir GitHub pour vérifier que les fichiers y sont. |
 
@@ -47,6 +87,36 @@ Vrais défauts de la piscine à retrouver : `img/plan.svg` sans `alt` (`index.ht
 - **`green.cache`.** Lire l'appel `express.static(...)` jusqu'à sa parenthèse fermante équilibrée, puis chercher `maxAge`, `setHeaders` ou `immutable`.
 
 **Critères d'acceptation.** Avec `--backend none` sur audit-05-piscine, ces 4 faux positifs ont disparu et `index.html:68` est toujours signalé. Sur audit-finale, aucun finding vrai n'est perdu : comparer les `findings.json` avant et après.
+
+### Lot V — Vérificateur et exclusions : ne plus jeter de vrais défauts
+
+**Pourquoi.** Les audits de 14h montrent que les vrais défauts perdus ne le sont pas toujours faute de détection : ils sont **trouvés puis jetés** par le second avis d'un petit modèle (N1) ou par un filtre de mots-clés (N2). Et le second avis ne relit jamais les findings des règles, même quand le modèle saurait les corriger (N3).
+
+**Fichiers.** `audit/agents/verifier.py` (`excluded`, `second_opinion`), `audit/findings.py` (seulement `same_problem` pour V4), `config.toml`, `tests/test_review.py`.
+
+**Approche.**
+
+- **V1, un petit modèle ne rejette plus un finding grave.**
+  - Dans `second_opinion` (`verifier.py:130`), quand le verdict est `invalid` et que le finding est critique ou majeur, le rejeter seulement si le modèle est assez fort. Sinon, le passer en « à confirmer », confiance faible, avec la raison du second avis dans `detail`.
+  - Le modèle est assez fort si le backend est `claude`. Tout autre modèle est faible par défaut. Pour changer ce comportement, ajouter une clé `trusted_verifiers = ["claude"]` dans la section `[review]` de `config.toml`.
+  - Les findings mineurs restent rejetables par tous les modèles, pour garder le rapport court.
+  - Ne pas toucher à l'ancrage (fichier absent, snippet inventé) : ces rejets sont déterministes et justes.
+- **V2, les exclusions ne rejettent plus.**
+  - `excluded()` (`verifier.py:69`) cherche « rate limit » comme sous-chaîne dans le titre et le détail. Le remplacer par une correspondance sur le **titre seul**, en mots entiers.
+  - Un finding exclu passe en « à confirmer » avec la note « topic excluded by configuration (x) », au lieu d'être rejeté. Une personne tranche à la relecture.
+  - Dans `config.toml`, garder `"denial of service"`, et remplacer `"rate limit"` par `"missing rate limit"` : c'est le sujet qu'on voulait écarter, pas tout finding qui mentionne une limite.
+- **V3, un second avis pour les secrets venus des outils.** Pour les findings `sec.secret` venus de gitleaks ou des règles, et seulement si leur fichier est un exemple (`*.example`, `*.sample`, `*.template`), un test ou un script de démonstration, demander le second avis au modèle, avec la même règle que V1. C'est un filet de sécurité : la vraie correction est déterministe (lot P).
+- **V4, fusionner les doublons règle et modèle.** Si un finding du modèle a le même fichier, une ligne à ±2 et la même famille qu'un finding de règle (par exemple `green.llm` « Excess data in SQL query » et `green.select-star`), le fusionner dans le finding de règle comme une occurrence, en gardant le texte du modèle dans `detail`. Étendre `same_problem` à ce cas.
+
+**Critères d'acceptation.**
+
+- Tests hors ligne avec un faux modèle (voir `tests/test_llm.py`) :
+  - un verdict `invalid` sur un finding critique, avec un backend ollama, donne « à confirmer » ;
+  - le même verdict avec le backend claude donne « rejeté » ;
+  - « Unlimited bookings per swimmer per slot » n'est pas exclu ;
+  - « Login has no rate limit » l'est, et passe en « à confirmer ».
+- Relancer qwen sur audit-finale : l'injection SQL de `trajets.js:17` et l'IDOR de `compte.js:28` sont au moins en « à confirmer ».
+- Relancer Opus sur la piscine : la réservation multiple (`creneaux.js:30`) est dans le rapport.
 
 ## Mode d'emploi pour une IA
 
@@ -99,6 +169,7 @@ Chaque lot se traite seul, par une personne ou une IA, sur sa propre branche. Au
 | Lot | Problème | Priorité | Statut | Fichiers principaux | Dépend de |
 | --- | --- | --- | --- | --- | --- |
 | P | Faux positifs sur un site propre (piscine) : valeur d'exemple, donnée de test, spécificité CSS, `maxAge` | P0, avant 15h30 | à faire | `audit/rules/*`, `audit/tools_ext.py` | rien |
+| V | Vrais défauts jetés : second avis d'un petit modèle, exclusions par mot-clé, findings des règles jamais revus, doublons règle et modèle | P0, avant 15h30 | à faire | `audit/agents/verifier.py`, `config.toml` | rien |
 | A | Aucune mesure du rappel ni de la précision ; fins de ligne mélangées | P2, après le hackathon (sauf `.gitignore` des rapports) | à faire | `.gitattributes`, `audit/bench.py`, `bench/` | rien |
 | B | Failles Express évidentes non signalées : dossier statique, CSRF, en-têtes, fixation de session, crash asynchrone | P0 pour B1, B2, B3, B6 ; le reste P1 | à faire | `audit/rules/express.py` (nouveau) | A |
 | C | Accessibilité : liens-boutons, composants React, contrastes déclarés seulement en CSS | P3, pas de React dans les dépôts évalués | à faire | `audit/rules/a11y.py`, `audit/rules/cascade.py`, `audit/components.py` (nouveau) | A |
@@ -126,7 +197,7 @@ Sur boussole, 11 des 48 défauts de sécurité manqués sont des dépendances bi
 - `audit/report.py` (E, G) : E modifie seulement l'affichage d'une ligne de dépendance ; G s'occupe du reste.
 - `audit/rules/green.py` (I seul) et `audit/rules/a11y.py` (C seul).
 
-Ordre de fusion conseillé aujourd'hui : P, B, F, G avant 15h30. Après le hackathon : A, puis C, I, E, D. Relancer `pytest` et le banc après chaque fusion.
+Ordre de fusion conseillé aujourd'hui : P, V, B, F, G avant 15h30. Après le hackathon : A, puis C, I, E, D. Relancer `pytest` et le banc après chaque fusion.
 
 ## Lot A — Socle : fins de ligne, banc de mesure
 
@@ -147,7 +218,7 @@ Ordre de fusion conseillé aujourd'hui : P, B, F, G avant 15h30. Après le hacka
 1. Copier les deux sites piégés dans `bench/fixture-repo/site/` et `bench/boussole/site/`, sans `node_modules`, avec leurs `expected.json`. Ajouter `bench/` aux exclusions de Prisme, pour qu'il ne s'audite pas lui-même, et à celles de gitleaks, car les secrets plantés sont faux.
 2. Ajouter `.gitattributes` : `* text=auto eol=lf`, `*.diff -text`, `*.patch -text`, et `*.png *.jpg *.webp binary`. Normaliser une fois avec `git add --renormalize .`.
 3. Créer `bench/` à la racine, avec un dossier par cible : `bench/<cible>/expected.json`, au même format que les listes existantes, et soit le site lui-même dans `site/` (sites piégés de l'étape 1), soit `bench/<cible>/source.txt` avec l'URL du dépôt et le commit (audit-finale, NodeGoat).
-4. Écrire la liste de défauts d'`audit-finale` à partir de l'analyse déjà faite, et la faire relire par une personne : IDOR, secret de session, `eval` du filtre, mot de passe en clair, absence de CSRF, contraste `.details`, `campus.png` de 3,3 Mo, `ejs` 3.1.6, etc.
+4. Les listes d'`audit-finale` (48 défauts requis) et d'`audit-05-piscine` (4 défauts requis, 6 pièges) sont déjà dans `bench/`, avec un prototype de score (`bench/score.py`). Les faire relire par une personne, et y ajouter les vrais défauts trouvés par Opus listés dans « Résultats des audits complets ».
 5. Écrire `audit/bench.py` (`python -m audit.bench <cible> [--report reports/<nom>]`). Le script lit `findings.json` et `to_confirm`, applique la règle de correspondance d'`evaluate.py`, et affiche par axe :
    - le rappel : défauts trouvés sur défauts plantés ;
    - la liste des défauts manqués ;
@@ -186,6 +257,7 @@ Ordre de fusion conseillé aujourd'hui : P, B, F, G avant 15h30. Après le hacka
 | B6 | Jeton de réinitialisation tiré avec `Math.random()` | `routes/compte.js:22` | le modèle, mais rangé sous `sec.weak-hash`, une règle qui ne correspond pas |
 | B7 | Callback `async` passé à `db.all` sans `try/catch` : si le géocodage échoue, la promesse rejetée n'est pas gérée et Node s'arrête | `routes/trajets.js:19-28` | personne (le modèle a exclu « déni de service ») |
 | B8 | Pas de limite de tentatives sur `POST /compte/connexion` | `routes/compte.js:11` | personne |
+| B9 | Requête SQL concaténée sur deux lignes : `"SELECT ... " +` puis `"WHERE t.depart LIKE '%" + ville + "%'"` | `routes/trajets.js:17-18` | le modèle seul : Opus la trouve ; qwen aussi, mais son second avis la rejette ; sans IA, personne |
 
 Déjà couverts, à ne pas refaire : `sec.cookie` (`httpOnly: false` et `secure: false`), `sec.sqli`, `sec.eval`, `sec.weak-hash` (SHA-1), `sec.xss`.
 
@@ -199,6 +271,7 @@ Déjà couverts, à ne pas refaire : `sec.cookie` (`httpOnly: false` et `secure:
 - `sec.weak-random` (B6) : `Math.random()` sur une ligne ou dans une fonction où apparaît token, jeton, reset, otp, code ou secret.
 - `sec.async-callback` (B7) : `async function` ou `async (` passé en argument à une fonction à callback (`db.all`, `db.get`, `fs.readFile`, `app.get`/`router.get` en Express 4), dont le corps contient `await` sans `try`. Ranger le finding dans l'axe sécurité, avec un `detail` qui parle de disponibilité.
 - `sec.rate-limit` (B8) : une route POST dont le chemin contient login, connexion, signin, auth ou password, sans `express-rate-limit`, `rate-limiter-flexible` ni `slowDown` dans le projet. Confiance « medium ».
+- `sec.sqli` sur plusieurs lignes (B9) : avant d'appliquer les regex SQL de `audit/rules/security.py:38-41`, joindre en une seule ligne logique une ligne qui finit par `+` (ou par `"` suivi d'une ligne qui commence par `+`) et la suivante, sur 4 lignes au plus. Le finding garde le numéro de la première ligne de la requête. Garder la vérification de donnée non fiable (`tainted`, `security.py:152`) : ici, `ville` vient de `req.query`. C'est le plus urgent du lot : sans lui, une injection critique disparaît du rapport dès qu'Opus n'est pas là.
 
 Pour chaque règle :
 
@@ -269,6 +342,7 @@ Pour chaque règle :
 | # | Constat | Exemple | Cause |
 | --- | --- | --- | --- |
 | D1 | Faille signalée côté donnée, pas côté exécution, et mal classée | « Raw SQL fragments sent as filter parameter », CWE-89, sur `views/index.ejs:12` (`<option value="trajet.prix <= 3">`). Le vrai problème est l'`eval` de `routes/trajets.js:23` (CWE-95), déjà signalé par `sec.eval` | le morceau EJS ne montre pas où le paramètre `filtre` est lu |
+| D1b | Faille rangée dans le mauvais fichier (audits du 4 décembre, 14h) | IDOR sur `db.js:10` (le schéma de la table) au lieu de `routes/compte.js:29` ; « commentaire sans authentification » sur `routes/compte.js:27` au lieu de `routes/trajets.js:44`. Le second avis d'Opus a rejeté ces deux emplacements, à raison | le prompt ne demande pas la ligne où la faille s'exécute ; même correctif que D1 : rattacher le finding à la route qui exécute le code |
 | D2 | Faux problème qui part en « à confirmer » | « Decorative background map focusable », `entete.ejs:20`, alors que `.carte-fond { display: none }` (`public/css/style.css:22`) | le vérificateur ne lit que le fichier du finding |
 | D3 | Identifiant de règle inadapté | jeton `Math.random()` rangé sous `sec.weak-hash` (`compte.js:22`) | le modèle peut réutiliser n'importe quel identifiant existant |
 | D4 | Findings sans référence | « Same page title on every page » (`a11y.llm`) et « Session saved again on each 2-second poll » (`green.llm`) : aucun critère RGAA ni RGESN | `references.py` n'a rien pour les règles génériques `*.llm` |
@@ -408,7 +482,7 @@ Pour chaque règle :
 
 **Approche.**
 
-- **G1, un Top 10 par axe.** Garder un Top 10 global, mais réserver au moins 2 places à chaque axe qui a des findings majeurs ou critiques. Ajouter juste en dessous un « Top 3 » par axe, avec le même format. Appliquer la même logique dans `AUDIT.html`.
+- **G1, un Top 10 par axe.** Garder un Top 10 global, mais réserver au moins 2 places à chaque axe qui a des findings majeurs ou critiques. Ajouter juste en dessous un « Top 3 » par axe, avec le même format. Appliquer la même logique dans `AUDIT.html`. Dans ce Top 10, une dépendance transitive (le mot « transitive » dans `detail`, voir `tools_ext.py:302`) passe après les failles du code de même sévérité, et une seule ligne regroupe toutes les dépendances : « N vulnerable dependencies, worst: ejs 3.1.6 (RCE) ». Ce sont `form-data` et `tar`, transitives, qui occupaient les places 3 et 4 du Top 10 d'audit-finale avec Opus, devant la XSS stockée et l'IDOR.
 - **G2, des liens vers les critères.** Dans `references.py`, une fonction `url(ref)` qui donne :
   - pour `RGAA x.y`, le lien vers le critère sur accessibilite.numerique.gouv.fr ;
   - pour `WCAG`, vers w3.org/WAI/WCAG22/Understanding ;

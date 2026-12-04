@@ -1,0 +1,66 @@
+--- a/package.json
++++ b/package.json
+@@ -8,4 +8,7 @@
+     "node": ">=20"
+   },
++  "overrides": {
++    "tar": "^8.0.2"
++  },
+   "scripts": {
+     "start": "node --env-file=.env src/server.js",
+@@ -16,5 +19,5 @@
+     "bcrypt": "5.1.1",
+     "better-sqlite3": "11.7.0",
+-    "compression": "1.7.5",
++    "compression": "1.8.2",
+     "express": "4.21.2",
+     "express-rate-limit": "7.4.1",
+--- a/public/css/style.css
++++ b/public/css/style.css
+@@ -15,4 +15,8 @@
+ a {
+   color: var(--bleu);
++}
++
++header.entete a {
++  color: #fff;
+ }
+ 
+--- a/public/index.html
++++ b/public/index.html
+@@ -66,5 +66,5 @@
+       <h2 id="titre-acces">Accès</h2>
+       <p>12 avenue des Tilleuls · bus 21 et 64, arrêt « Piscine ».</p>
+-      <img src="img/plan.svg" width="480" height="300">
++      <img src="img/plan.svg" width="480" height="300" alt="Plan d'accès : piscine municipale des Tilleuls au 12 avenue des Tilleuls, près de l'arrêt « Piscine » des bus 21 et 64">
+       <p>
+         <a href="https://www.transports.example/lignes/21" rel="noopener noreferrer" target="_blank">
+--- a/src/routes/creneaux.js
++++ b/src/routes/creneaux.js
+@@ -6,11 +6,15 @@
+ const TRI = { date: "debut", bassin: "bassin", places: "places_restantes" };
+ const PAR_PAGE = 20;
++const listeParTri = {};
++Object.keys(TRI).forEach(function (cle) {
++  listeParTri[cle] = db.prepare(`SELECT id, bassin, debut, fin, places_restantes FROM creneaux
++              WHERE debut >= datetime('now') ORDER BY ${TRI[cle]} LIMIT ? OFFSET ?`);
++});
++const parAffluence = db.prepare("SELECT presents, capacite FROM affluence WHERE id = 1");
+ 
+ router.get("/", function (req, res) {
+-  const colonne = TRI[req.query.tri] || "debut";
++  const tri = Object.prototype.hasOwnProperty.call(listeParTri, req.query.tri) ? req.query.tri : "date";
+   const page = Math.max(0, parseInt(req.query.page, 10) || 0);
+-  const creneaux = db
+-    .prepare(`SELECT id, bassin, debut, fin, places_restantes FROM creneaux
+-              WHERE debut >= datetime('now') ORDER BY ${colonne} LIMIT ? OFFSET ?`)
++  const creneaux = listeParTri[tri]
+     .all(PAR_PAGE, page * PAR_PAGE);
+   res.set("Cache-Control", "public, max-age=60");
+@@ -19,5 +23,5 @@
+ 
+ router.get("/affluence", function (req, res) {
+-  const { presents, capacite } = db.prepare("SELECT presents, capacite FROM affluence WHERE id = 1").get();
++  const { presents, capacite } = parAffluence.get();
+   res.set("Cache-Control", "public, max-age=30");
+   res.json({ presents, capacite });

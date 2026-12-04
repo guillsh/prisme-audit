@@ -1,0 +1,263 @@
+{
+  "repo": "audit-05-piscine-qwen",
+  "date": "2026-12-04 13:56",
+  "commit": "27b258a",
+  "base_link": "https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6",
+  "log": "runs/audit-05-piscine-qwen/20261204-135605/prompts.jsonl",
+  "axes": [
+    "accessibility",
+    "security",
+    "green"
+  ],
+  "engine": "ollama:qwen3.5:4b",
+  "ecoindex": [
+    {
+      "page": "public/index.html",
+      "dom": 70,
+      "requests": 6,
+      "size_kb": 7.7,
+      "external": 0,
+      "dynamic": 0,
+      "parts": [],
+      "score": 92,
+      "grade": "A",
+      "ghg_g": 1.16,
+      "water_cl": 1.74
+    },
+    {
+      "page": "public/mentions.html",
+      "dom": 13,
+      "requests": 2,
+      "size_kb": 2.2,
+      "external": 0,
+      "dynamic": 0,
+      "parts": [],
+      "score": 97,
+      "grade": "A",
+      "ghg_g": 1.06,
+      "water_cl": 1.59
+    }
+  ],
+  "threat_model": {
+    "kind": "web application with server code",
+    "routes": 4,
+    "authentication": true,
+    "personal_fields": [],
+    "personal_data": true,
+    "adjusted": {
+      "raised": 1,
+      "lowered": 0
+    },
+    "text": "web application with server code; 4 server routes; authentication in the code. Severity adjusted for 1 raised finding(s), one level at most, reason on each finding; secrets are never adjusted."
+  },
+  "tools": {
+    "built-in rules": "6 finding(s)",
+    "gitleaks": "2 finding(s)",
+    "osv-scanner": "7 finding(s)",
+    "semgrep": "0 finding(s)",
+    "html-validate": "2 finding(s)",
+    "eslint": "0 finding(s)"
+  },
+  "coverage": {
+    "files_total": 19,
+    "code_files": 13,
+    "read_by_rules": 13,
+    "skipped_minified": [],
+    "skipped_too_big": [],
+    "languages_without_rules": [],
+    "skipped_dirs": [],
+    "tools": {
+      "built-in rules": "6 finding(s)",
+      "gitleaks": "2 finding(s)",
+      "osv-scanner": "7 finding(s)",
+      "semgrep": "0 finding(s)",
+      "html-validate": "2 finding(s)",
+      "eslint": "0 finding(s)"
+    },
+    "llm": {
+      "tasks_possible": 22,
+      "tasks_done": 22,
+      "files_eligible": 11,
+      "files_read": 11,
+      "files_partly_read": {},
+      "truncated_files": [],
+      "files_unread": [],
+      "stopped": "",
+      "chunk_size": 150,
+      "chunks_with_context": 4,
+      "context_requested": 0,
+      "routed_out": {},
+      "questions": {
+        "security": [
+          40,
+          66
+        ],
+        "green": [
+          23,
+          63
+        ],
+        "accessibility": [
+          8,
+          14
+        ]
+      },
+      "axes_read": [
+        "accessibility",
+        "green",
+        "security"
+      ],
+      "wide_angle": {
+        "accessibility": "done",
+        "security": "done",
+        "green": "done"
+      }
+    },
+    "elements": {
+      "HTML pages": 2,
+      "images": 3,
+      "form fields": 1,
+      "links": 8,
+      "server routes": 4,
+      "CSS files": 1,
+      "image files": 3,
+      "dependency manifests": 1
+    },
+    "axes": [
+      "accessibility",
+      "security",
+      "green"
+    ],
+    "test_files": 1,
+    "tests": {
+      "test_findings_dropped": 0,
+      "test_findings_grouped": 0,
+      "test_files": 1
+    },
+    "facts": {
+      "images": true,
+      "css": true,
+      "tables": true,
+      "pages": true,
+      "iframes": false,
+      "fields": true,
+      "scripts_or_pages": true,
+      "code": true,
+      "server": true,
+      "deps": true,
+      "external_scripts": false,
+      "server_or_conf": true,
+      "docker_or_ci": false,
+      "image_files": true,
+      "deps_or_pages": true
+    }
+  },
+  "summary": "Piscine des Tilleuls is a Node.js web application managing pool schedules and bookings, featuring user authentication via JWT. It serves as the primary entry point for API routes and static assets.",
+  "exploration": {
+    "summary": "Piscine des Tilleuls is a Node.js web application managing pool schedules and bookings, featuring user authentication via JWT. It serves as the primary entry point for API routes and static assets.",
+    "technologies": [
+      "Node.js",
+      "Express",
+      "Better-SQLite3",
+      "Helmet",
+      "bcrypt",
+      "JWT",
+      "ESLint"
+    ],
+    "priority_files": [
+      "src/server.js",
+      "src/routes/auth.js",
+      "src/routes/creneaux.js",
+      "src/db.js",
+      "public/index.html",
+      "package.json",
+      "public/js/app.js",
+      "src/middleware/authentification.js",
+      "public/mentions.html",
+      "scripts/initialiser.js",
+      ".env.example",
+      "public/css/style.css",
+      "tests/creneaux.test.js"
+    ],
+    "risk_areas": [
+      "Missing JWT_SECRET environment variable causing server failure",
+      "Hardcoded or obfuscated file paths in server.js (e.g., '/api*****')",
+      "Potential SQL injection if db queries lack parameterization checks",
+      "Insecure CORS handling relying on a hardcoded list of origins",
+      "Rate limiter configuration using draft-7 standard headers which may be non-compliant",
+      "Missing input validation for password fields in auth route",
+      "Error logging without sanitization exposing internal stack traces",
+      "Static files served with 7-day cache potentially leaking sensitive data"
+    ],
+    "steps": [
+      {
+        "action": "read_file",
+        "argument": "package.json",
+        "goal": "Identify the project's main entry point and configuration to understand its structure."
+      },
+      {
+        "action": "read_file",
+        "argument": "src/server.js",
+        "goal": "Identify the entry point and server configuration to understand how the application handles requests and environment variables."
+      },
+      {
+        "action": "read_file",
+        "argument": "src/routes/auth.js",
+        "goal": "Identify the entry point for authentication routes and verify its implementation details."
+      },
+      {
+        "action": "grep",
+        "argument": "/api/auth",
+        "goal": "Identify the specific route pattern used for authentication to understand the API structure."
+      }
+    ],
+    "source": "agent (ollama:qwen3.5:4b)"
+  },
+  "variants": {
+    "candidates": 6,
+    "kept": 0
+  },
+  "patches": {
+    "proven": 1,
+    "proposed": 4
+  },
+  "step": "final",
+  "duration_s": 636.0,
+  "llm": {
+    "engine": "ollama:qwen3.5:4b",
+    "calls": 83,
+    "cache": 2,
+    "failures": 0,
+    "seconds": 579.0,
+    "tokens_in": 75980,
+    "tokens_out": 16943,
+    "tokens_cached": 3014,
+    "api_cost_usd": 0.0,
+    "remote_calls": 0
+  },
+  "footprint": {
+    "duration_s": 636.0,
+    "llm_calls": 83,
+    "calls_cached": 2,
+    "tokens_in": 75980,
+    "tokens_out": 16943,
+    "tokens_cached": 3014,
+    "api_cost_usd": 0.0,
+    "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "gpu_samples": 586,
+    "gpu_avg_watts": 47.4,
+    "gpu_wh": 8.374,
+    "machine_wh": 6.184,
+    "remote_wh": null,
+    "total_wh": 14.558,
+    "gco2e": 0.671,
+    "led_10w_minutes": 87.3,
+    "wh_per_finding": 0.6932,
+    "findings_without_llm": 15,
+    "findings_total": 21,
+    "assumptions": {
+      "machine_watts": 35.0,
+      "grid_gco2_kwh": 46.1,
+      "grid_source": "ADEME Base Empreinte, France electricity 2025, average consumption mix"
+    }
+  }
+}
