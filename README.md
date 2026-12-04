@@ -52,6 +52,10 @@ flowchart LR
 
 **Proven patches.** Each patch is written to `reports/<repo>/patches/<id>.diff` (it applies with `git apply`). Prisme applies it to a copy of the repo, checks that the file still parses (Python, JSON, JavaScript with node), and runs every rule again. A rule that stops firing is not enough: a patch can silence the rule and break the app. So Prisme also checks what the patch must keep working (`audit/contracts.py`): the callers of a function whose returned value changes, a function the patch adds but nothing calls, the values a form sends to a parameter the new code parses, the URLs the pages load when `express.static` changes, and the values the server passes to a template that now prints them. The report marks a patch "proven" only when it changes the flagged line, the rule no longer fires, no other rule fires on the file, and none of these checks fails; otherwise each failed check is listed under "Before applying it". Model findings have no rule to run again, so their patches stay "proposed", with the same checks. The fixer is given the same facts beforehand (the form that sends a parameter, the lines that call a function), with 10 lines of code on each side of the finding.
 
+**A person approves the risky changes.** The agents run alone, so nothing waits for an answer during the audit; the gate acts on what the report offers. A patch that changes the dependencies (packages to install, a lock file to regenerate), touches a published secret, the deployment or the repository configuration, invalidates stored passwords or open sessions, or needs other files to change too is left out of `proven.diff` and `all.diff` (`audit/approval.py`). The report lists it under "Changes that need a person's approval" as a card: the files, the commands to run, why, the risks (a major version, keys to revoke), how to check it and how to undo it. The vulnerable packages of one manifest share one card, with one `npm install` line for the direct ones and `npm ls` for the ones they bring in.
+
+**Clickable references.** CWE, CVE, GHSA, RGAA, WCAG, OWASP, RGESN and creedengo identifiers link to their public pages, in REPORT.md and AUDIT.html.
+
 **Variant hunt.** A flaw written once is often copied. Once the second opinion confirms a model finding, the same line is searched for in the other files (strings and numbers masked, same function called), and each match gets its own second opinion.
 
 **Whole-repo pass.** Chunks miss what only shows when files are read together: a route without the check the other routes have, focus removed in a shared stylesheet, the same request sent by every page. On a small repo, the whole code of an axis is sent in one call, with the list of what the tools already found so that it is not repeated. The answer must name one of the files sent. On a bigger repo the pass is skipped and the coverage section says why.
@@ -268,6 +272,7 @@ audit/                 the agent
   html_report.py       AUDIT.html
   statements.py        accessibility and eco-design statement drafts
   proof.py             patches as diffs, re-checked on a copy of the repo
+  approval.py          changes that need a person's approval (dependencies, secrets, configuration)
   threat.py            threat model and severity adjustments
   data/                offline table of vulnerable versions, RGAA criteria
 reports/  runs/        generated reports and prompt logs
