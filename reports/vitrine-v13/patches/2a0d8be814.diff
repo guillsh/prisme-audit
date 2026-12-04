@@ -1,9 +1,0 @@
---- a/css/style.css
-+++ b/css/style.css
-@@ -179,5 +179,5 @@
- 
- input::placeholder {
--  color: #ccc;
-+  color: #767676;
- }
- 

@@ -1,7 +1,0 @@
---- a/audit/rules/semgrep.yml
-+++ b/audit/rules/semgrep.yml
-@@ -182,3 +182,3 @@
-     message: TLS verification disabled.
-     metadata: {audit_rule: sec.tls, audit_severity: major}
--    pattern: requests.$F(..., verify=False, ...)
-+    pattern: requests.$F(..., verify=True, ...)

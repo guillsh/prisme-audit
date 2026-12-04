@@ -1,9 +1,0 @@
---- a/css/style.css
-+++ b/css/style.css
-@@ -241,4 +241,4 @@
- 
- .mentions a {
--  color: #666;
--}
-+   color: #333;
-+}

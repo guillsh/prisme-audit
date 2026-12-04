@@ -1,9 +1,0 @@
---- a/galerie.html
-+++ b/galerie.html
-@@ -28,5 +28,5 @@
-       <img src="img/galerie-1.png">
-       <img src="img/galerie-2.png">
--      <img src="img/galerie-3.png">
-+      <img src="img/galerie-3.png" alt="[À compléter : description de la photo 3 de la galerie]">
-       <img src="img/galerie-4.png">
-     </div>

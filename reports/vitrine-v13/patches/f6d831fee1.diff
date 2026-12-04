@@ -1,9 +1,0 @@
---- a/css/style.css
-+++ b/css/style.css
-@@ -99,5 +99,5 @@
-   padding: 0.6rem 1.4rem;
-   background: var(--orange);
--  color: #fff;
-+  color: #1a1a1a;
-   border-radius: 2rem;
-   text-decoration: none;

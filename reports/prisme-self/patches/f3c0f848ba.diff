@@ -1,9 +1,0 @@
---- a/targets/audit-00-echauffement/index.html
-+++ b/targets/audit-00-echauffement/index.html
-@@ -38,5 +38,5 @@
-       <h2>Commander pour le lendemain</h2>
-       <p>Réservez votre pain avant 18h, il vous attend dès l'ouverture.</p>
--      <div class="bouton" onclick="ouvrirCommande()">Commander</div>
-+      <button type="button" onclick="ouvrirCommande()">Commander</button>
-       <div id="panneau-commande" hidden>
-         <p>Appelez-nous au 01 43 00 00 00 ou passez en boutique.</p>

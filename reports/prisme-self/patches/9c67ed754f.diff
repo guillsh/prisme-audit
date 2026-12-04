@@ -1,9 +1,0 @@
---- a/audit/findings.py
-+++ b/audit/findings.py
-@@ -42,5 +42,5 @@
-     def id(self) -> str:
-         base = f"{self.axis}|{self.rule}|{self.file}|{self.line}|{self.snippet.strip()[:80]}"
--        return hashlib.sha1(base.encode("utf-8", "replace")).hexdigest()[:10]
-+        return hashlib.sha256(base.encode("utf-8", "replace")).hexdigest()[:10]
- 
-     def key(self) -> tuple:

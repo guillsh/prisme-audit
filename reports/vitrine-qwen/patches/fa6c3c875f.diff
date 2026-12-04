@@ -1,9 +1,0 @@
---- a/index.html
-+++ b/index.html
-@@ -17,5 +17,5 @@
-   <header class="entete">
-     <a href="index.html"><img src="img/logo.png" class="logo"></a>
--    <div class="burger" onclick="basculerMenu()">☰</div>
-+     <button class="burger" onclick="basculerMenu()">☰</button>
-     <nav id="menu">
-       <ul>

@@ -1,9 +1,0 @@
---- a/targets/audit-00-echauffement/index.html
-+++ b/targets/audit-00-echauffement/index.html
-@@ -11,5 +11,5 @@
- <body>
-   <header>
--    <img src="img/logo.png" class="logo">
-+     <img src="img/logo.png" class="logo" alt="Logo du Fournil des Lilas">
-     <h1>Au Fournil des Lilas</h1>
-     <p class="slogan">Pains au levain et viennoiseries depuis 1987</p>

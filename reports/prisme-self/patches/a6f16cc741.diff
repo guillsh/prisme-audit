@@ -1,9 +1,0 @@
---- a/audit/references.py
-+++ b/audit/references.py
-@@ -162,5 +162,5 @@
- rule("sec.tls", S, "TLS certificate verification disabled", "major",
-      ["CWE-295", "OWASP A04:2025 Cryptographic Failures"],
--     "Keep certificate verification on (no verify=False, no rejectUnauthorized: false).")
-+      "Keep certificate verification on (no verify=False, no rejectUnauthorized: false).")
- rule("sec.weak-hash", S, "Weak hash algorithm for passwords", "major",
-      ["CWE-916", "OWASP A04:2025 Cryptographic Failures"],

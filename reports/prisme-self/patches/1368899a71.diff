@@ -1,9 +1,0 @@
---- a/targets/audit-00-echauffement/style.css
-+++ b/targets/audit-00-echauffement/style.css
-@@ -63,4 +63,6 @@
- input:focus, button:focus {
-   outline: none;
-+  /* Provide a visible focus indicator */
-+  box-shadow: inset 0 0 0 2px #007bff;
- }
- 

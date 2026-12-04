@@ -1,9 +1,0 @@
---- a/css/style.css
-+++ b/css/style.css
-@@ -141,5 +141,5 @@
- .scores {
-   font-size: 0.9rem;
--  color: #aaa;
-+   color: #000;
- }
- 

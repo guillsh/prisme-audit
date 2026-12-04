@@ -1,9 +1,0 @@
---- a/css/style.css
-+++ b/css/style.css
-@@ -237,5 +237,5 @@
- .mentions {
-   font-size: 0.75rem;
--  color: #555;
-+  color: #aaa;
- }
- 
