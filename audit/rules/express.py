@@ -141,7 +141,9 @@ def _weak_random(files: list[FileInfo]) -> list[Finding]:
 
 
 RATE_LIB = re.compile(r"express-rate-limit|rate-limiter-flexible|\bslowDown\b|express-slow-down|\brateLimit\s*\(")
-SENSITIVE_ROUTE = re.compile(r"(?i)login|connexion|signin|sign-in|auth|password|passe|mdp|reset|otp")
+# whole parts of the path only: /auth/login and /mot-de-passe, not /authors nor /passer-commande
+SENSITIVE_ROUTE = re.compile(r"(?i)(?:^|[/_.-])(?:log-?in|connexion|sign-?in|auth|authenticate|password|passe|"
+                             r"mdp|reset|otp|2fa|verify)(?=$|[/_.?-])")
 PASSWORD_CHECK = re.compile(r"(?i)password|passwd|mot_?de_?passe|motdepasse|\bmdp\b|bcrypt\.compare|argon2\.verify")
 SESSION_WRITE = re.compile(r"\breq\.session\.\w+\s*=(?!=)")
 

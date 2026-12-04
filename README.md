@@ -12,6 +12,25 @@ python -m audit https://github.com/org/target-repo.git
 
 The default backend is Claude Opus (high effort) through Claude Code, using a subscription rather than an API key. If Claude stops answering during an audit (quota, network, login), Prisme switches to a local Ollama model (qwen3.5:4b) and says so in the report. It can also use OpenAI-compatible APIs (Mammouth, the team's proxy, Meta Model API), alone or several in parallel, and it runs with no model at all (`--backend none`), using only the deterministic rules and tools.
 
+## The brief, and what goes beyond it
+
+The brief asks for an agent that explores a repository, detects bad practices on the three axes with the file and the line, and reports each one with its axis, a severity and a fix; the deliverable is the code and the reports on `audit-finale` and `audit-05-piscine`. They are in [reports/audit-finale](reports/audit-finale/REPORT.md) and [reports/audit-05-piscine](reports/audit-05-piscine/REPORT.md), with every prompt and answer of the agents in `runs/`. The scores of these two reports against a hand-made list of defects are [below](#on-the-two-hackathon-repos).
+
+What Prisme adds to the brief:
+
+| Beyond the brief | What it gives | Where |
+|---|---|---|
+| Fixes you can apply | One `.diff` per finding, applied to a copy of the repo and checked: "proven" only when the rule no longer fires and the callers, the form values, the URLs and the template values still fit. `proven.diff` applies them all with one `git apply`. | `patches/`, `audit/proof.py`, `audit/contracts.py` |
+| A person approves the risky changes | Dependency upgrades, published secrets, configuration and password migrations become cards: commands, risks, how to check, how to undo. | "Changes that need a person's approval", `audit/approval.py` |
+| Fewer false positives | Second opinion that argues against each model finding, the same flaw searched for in the other files, threat model, a weak local model never rejects a serious finding alone. | `audit/agents/verifier.py`, `audit/agents/variants.py`, `audit/threat.py` |
+| Honest coverage | What was read, what was skipped and why, "not applicable" told apart from "nothing found", and what the code already does well. | "Coverage" and "What is done well" |
+| Measured quality | Recall and false positives against a hand-made list of real defects and traps. | `bench/` |
+| Reports for every reader | Accessible HTML page with no script, SARIF for the GitHub Security tab, drafts of the RGAA accessibility statement and the RGESN 2024 eco-design statement. | `AUDIT.html`, `findings.sarif`, `statements/` |
+| Green IT in figures | Estimated EcoIndex per page, WebP saving measured on the images, and the footprint of the audit itself (Wh, g CO2e, model calls). | "Footprint of this audit" |
+| A dashboard for the reports | Web UI in Docker: projects with their grades, filterable issues with their patch, measures, history of past audits. | [Web UI](#web-ui), `frontend/` |
+| A run that always ends | Fallback from Claude to a local model, `--deadline` with a partial report every 5 minutes, answer cache to resume. | `audit/llm/`, [Usage](#usage) |
+| Checked code | Over 110 tests with no model and no network; CI on Python 3.10 and 3.12, a tools-only audit and the web UI images; OpenCode mode. | `tests/`, `.github/workflows/ci.yml`, `.opencode/` |
+
 ## How it works
 
 A 4-billion-parameter model on a laptop gets lost when given a whole repo, so Prisme is a hybrid pipeline. Deterministic rules and tools find what is certain first. The model then gets short tasks: one chunk of a file, one axis and a checklist of closed questions, with a JSON answer enforced by a schema. A verifier rejects any finding that does not match the code.
@@ -24,10 +43,12 @@ flowchart LR
     D --> E[4. Auditor agents<br/>1 chunk x 1 axis x checklist<br/>+ definitions from other files<br/>JSON schema]
     C --> E
     E --> W[Whole-repo pass<br/>small repos: all files<br/>in one call per axis]
-    W --> F[5. Verifier<br/>anchoring on the code,<br/>second opinion, severity clamp]
-    F --> G[Fixer<br/>suggested patch]
+    W --> F[5. Verifier<br/>anchoring on the code,<br/>devil's advocate, variant hunt]
+    F --> G[Fixer<br/>patch with what it<br/>must keep working]
+    G --> P[Proof<br/>patch applied to a copy,<br/>rules and contracts re-run]
+    P --> Q[Approval gate<br/>risky changes become<br/>cards for a person]
     C --> H[6. Reporter<br/>REPORT.md, AUDIT.html, findings.json,<br/>findings.sarif, statement drafts]
-    G --> H
+    Q --> H
     E -. every prompt and answer .-> I[runs/.../prompts.jsonl]
 ```
 
@@ -287,7 +308,7 @@ audit/                 the agent
   inventory.py         repo inventory
   references.py        rule catalogue: title, severity, references, fix
   rules/               deterministic rules (a11y, security, green, EcoIndex, CSS cascade, HTML, nginx,
-                       Dockerfile and GitHub Actions, semgrep.yml)
+                       Express, routes called by the pages, Dockerfile and GitHub Actions, semgrep.yml)
   tools_ext.py         gitleaks, osv-scanner, semgrep, html-validate, creedengo
   llm/                 backends: Claude Code, Ollama, OpenAI-compatible providers, pool, fallback chain
                        (cache, log, JSON validation, retries, circuit breaker)
@@ -303,14 +324,18 @@ audit/                 the agent
   html_report.py       AUDIT.html
   statements.py        accessibility and eco-design statement drafts
   proof.py             patches as diffs, re-checked on a copy of the repo
+  contracts.py         what a patch must keep working (callers, form values, URLs, template values)
   approval.py          changes that need a person's approval (dependencies, secrets, configuration)
   threat.py            threat model and severity adjustments
+  priorities.py        Top 10 and Top 3 per axis
+  good_practices.py    what the project already does well
+  templates.py         server-side templates assembled into pages (EJS, Jinja, Handlebars, PHP)
   data/                offline table of vulnerable versions, RGAA criteria
 reports/  runs/        generated reports and prompt logs
 frontend/              web UI: React app, nginx config, Dockerfiles, VPS config (see frontend/README.md)
 docker-compose.yml     web UI and its API
 tests/                 pytest suite and fixture sites
-.github/workflows/     CI: pyflakes, tests, tools-only audit
+.github/workflows/     CI: pyflakes, tests, tools-only audit, web UI images
 .opencode/             OpenCode mode
 config.toml            settings (.env for provider keys, see .env.example)
 ```

@@ -140,9 +140,10 @@ def cards(findings: list[Finding]) -> list[dict]:
                          f"# optional, with every clone owner: git filter-repo --path {path} --invert-paths"],
             "why": "the file is in the history: anyone with a clone has the keys",
             "risks": ["the app stops working until the new keys are set where it runs",
-                      "rewriting the history forces everyone to clone again"],
+                      "rewriting the history forces everyone to clone again",
+                      "undoing brings the file back, not the revoked keys"],
             "check": f"git ls-files {path} prints nothing; the old keys are refused by the provider",
-            "rollback": f"git checkout HEAD~1 -- {path} (a revoked key cannot come back)",
+            "rollback": f"git checkout HEAD~1 -- {path}",
             "ids": [f.id for f in fs],
         })
     done = {i for c in out for i in c["ids"]}
@@ -152,7 +153,7 @@ def cards(findings: list[Finding]) -> list[dict]:
                 "title": f.title, "files": [f.file],
                 "commands": [f"git apply {f.patch_file or f'patches/{f.id}.diff'}"],
                 "why": "; ".join(f.approval),
-                "risks": f.patch_checks[1:] or [],
+                "risks": [c for c in f.patch_checks if c not in "; ".join(f.approval)],
                 "check": "read the diff, run the tests, try the screen or route it changes",
                 "rollback": f"git apply -R {f.patch_file or f'patches/{f.id}.diff'}",
                 "ids": [f.id],

@@ -93,6 +93,17 @@ def calls(inv: Inventory, name: str, texts: dict[str, list[str]] | None = None,
     return out
 
 
+def referenced(inv: Inventory, name: str, texts: dict[str, list[str]] | None = None) -> bool:
+    """name is used somewhere outside its definition: called, or passed by reference
+    (router.get("/admin", requireAdmin, ...), app.use(checkAuth), auth.requireAdmin in another file)."""
+    pat = re.compile(r"(?<![\w$])" + re.escape(name) + r"(?![\w$])")
+    for fi in _code_files(inv):
+        for line in (texts or {}).get(fi.path) or fi.lines():
+            if pat.search(line) and not _DEF.search(line):
+                return True
+    return False
+
+
 def params(text: str) -> list[str]:
     """Request parameters read in this code."""
     return list(dict.fromkeys(next(g for g in m.groups() if g) for m in _PARAM.finditer(text)))
@@ -295,7 +306,7 @@ def check(inv: Inventory, path: str, old_text: str, new_text: str, first: int, l
     # 3. A function the patch adds that nothing calls.
     old_all = definitions(old)
     for name in definitions(new, first, new_last):
-        if name not in old_all and not calls(inv, name, texts=texts, limit=1):
+        if name not in old_all and not referenced(inv, name, texts=texts):
             problems.append(f"the patch adds {name}() but nothing calls it")
     # 4. Inputs: the new code parses a parameter as JSON, the page sends something else.
     for p in params(new_win):

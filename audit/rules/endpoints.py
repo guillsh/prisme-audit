@@ -124,8 +124,10 @@ class Routes:
                     if m.group(1) == "use":
                         rest = args[1:] if prefix is not None else args
                         for a in rest:
-                            if a in mods and mods[a]:
-                                mounts.setdefault(fi.path, []).append((prefix or "", mods[a]))
+                            inline = re.fullmatch(r"""require\(\s*(['"`])(\.{1,2}/[^'"`]+)\1\s*\)""", a)
+                            target = mods.get(a) or (_resolve(fi.path, inline.group(2), inv) if inline else None)
+                            if target:  # const r = require("./routes/x"); app.use("/x", r) or app.use("/x", require(...))
+                                mounts.setdefault(fi.path, []).append((prefix or "", target))
                             st = re.match(r"express\.static\((.*)\)$", a, re.S)
                             if st:
                                 folder = self._static_folder(fi.path, st.group(1))
@@ -134,6 +136,19 @@ class Routes:
                         continue
                     if prefix is not None and prefix.startswith("/") or prefix == "*":
                         local.setdefault(fi.path, []).append((m.group(1), prefix))
+                # router.route("/items").get(...).post(...): one path, the methods chained after it
+                for m in re.finditer(rf"""\b{re.escape(name)}\.route\s*\(""", text):
+                    args = _args(text, m.end() - 1)
+                    path = _literal(args[0]) if args else None
+                    if path is None or not (path.startswith("/") or path == "*"):
+                        continue
+                    pos = closing_paren(text, m.end() - 1)
+                    while True:
+                        c = re.match(rf"""\s*\.\s*({'|'.join(METHODS)})\s*\(""", text[pos:])
+                        if not c:
+                            break
+                        local.setdefault(fi.path, []).append((c.group(1), path))
+                        pos = closing_paren(text, pos + c.end() - 1)
         reached: set[str] = set()
 
         def walk(path: str, prefix: str, depth: int = 0) -> None:
@@ -159,7 +174,8 @@ class Routes:
             return here
         lit = _literal(e)
         if lit is not None:
-            return posixpath.normpath(lit).lstrip("./") if lit not in (".", "./") else ""
+            p = posixpath.normpath(lit)
+            return "" if p == "." else p[2:] if p.startswith("./") else p
         m = re.fullmatch(r"""path\.(?:join|resolve)\(\s*__dirname\s*((?:,\s*(['"`])[^'"`]*\2\s*)*)\)""", e)
         if m:
             parts = re.findall(r"""['"`]([^'"`]*)['"`]""", m.group(1))

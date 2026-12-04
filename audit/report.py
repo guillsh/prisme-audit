@@ -157,13 +157,15 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
           f"{pt.get('proposed', 0)} to review.")
         w("")
         cb = pt.get("combined") or {}
+        gated = sum(1 for f in kept + tbc if f.approval and f.patch_diff)
         if cb.get("all"):
             w("**Apply them together** (each `<id>.diff` is computed on the original file, so two of them on the same "
               "lines do not apply one after the other): "
               + (f"`git apply patches/proven.diff` holds the {cb['proven']} proven patch(es); " if cb.get("proven") else "")
               + f"`patches/all.diff` holds {cb['all']} patch(es), proven or to review, that parse and passed the checks"
               + (f"; {len(cb['left_out'])} left out because they change the same lines as another one"
-                 if cb.get("left_out") else "") + ".")
+                 if cb.get("left_out") else "")
+              + (f"; {gated} wait for a person's approval (next section) and are in neither" if gated else "") + ".")
             w("")
     cards = approval.cards(kept + tbc)
     if cards:
@@ -193,7 +195,8 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
             w("")
     if meta.get("variants"):
         v = meta["variants"]
-        w(f"**Variant hunt**: {v.get('candidates', 0)} places in other files repeat the code of a confirmed model "
+        n = v.get("candidates", 0)
+        w(f"**Variant hunt**: {n} place{'' if n == 1 else 's'} in other files repeat{'s' if n == 1 else ''} the code of a confirmed model "
           f"finding; {v.get('kept', 0)} confirmed by a second opinion.")
         w("")
     if meta.get("statements"):
