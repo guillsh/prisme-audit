@@ -7,7 +7,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-from . import coverage, footprint, good_practices, html_report, priorities, proof, references, statements
+from . import approval, coverage, footprint, good_practices, html_report, priorities, proof, references, statements
 from .findings import AXIS_LABEL, AXES, Finding, sort_key
 
 GRADE_TXT = {"A": "very good", "B": "good", "C": "needs work", "D": "poor", "E": "critical"}
@@ -92,6 +92,7 @@ def write_all(findings: list[Finding], meta: dict, out_dir: Path) -> dict:
             f.patch_file = f"patches/{f.id}.diff"
             # bytes as computed: in text mode Windows would turn every \n into \r\n and `git apply` would refuse
             (out_dir / f.patch_file).write_bytes(f.patch_diff.encode("utf-8"))
+    approval.gate(kept + tbc)  # before the combined diffs: a change a person approves is not in them
     combined = proof.write_combined(kept + tbc, out_dir)  # before findings.json: it notes overlapping patches
     if combined:
         meta = dict(meta, patches=dict(meta.get("patches") or {}, combined=combined))
@@ -163,6 +164,32 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
               + f"`patches/all.diff` holds {cb['all']} patch(es), proven or to review, that parse and passed the checks"
               + (f"; {len(cb['left_out'])} left out because they change the same lines as another one"
                  if cb.get("left_out") else "") + ".")
+            w("")
+    cards = approval.cards(kept + tbc)
+    if cards:
+        w("## Changes that need a person's approval")
+        w("")
+        w("Prisme does not apply these alone: they install packages, touch secrets or configuration, or need other "
+          "files to change too. Their patches are not in `proven.diff` nor `all.diff`. Read each card, run its "
+          "commands, then check.")
+        w("")
+        for c in cards:
+            w(f"#### {_md(c['title'])}")
+            w("")
+            w(f"- **Files**: {', '.join(f'`{x}`' for x in c['files'])}")
+            w(f"- **Why**: {_md(c['why'])}")
+            w("- **Commands**:")
+            w("")
+            w("  ```sh")
+            for x in c["commands"]:
+                w(f"  {x}")
+            w("  ```")
+            w("")
+            for r in c["risks"]:
+                w(f"- **Risk**: {_md(r)}")
+            w(f"- **How to check**: {_md(c['check'])}")
+            w(f"- **To undo**: `{c['rollback']}`")
+            w(f"- Findings: {', '.join(f'`{i}`' for i in c['ids'][:12])}" + (" ..." if len(c['ids']) > 12 else ""))
             w("")
     if meta.get("variants"):
         v = meta["variants"]
@@ -272,7 +299,7 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
             title, refs, _ = references.group_summary(fs)
             if len(refs) > 300:
                 refs = refs[:300].rsplit(";", 1)[0] + "; ... (each finding below)"
-            w(f"| {_md(title)} | {cnt} | {worst} | {_md(refs)} |")
+            w(f"| {_md(title)} | {cnt} | {worst} | {references.linkify(_md(refs))} |")
         w("")
         w("<details open><summary><b>Findings</b></summary>")
         w("")
@@ -297,7 +324,7 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
                 w(f"- **Fix**: {_md(fixes[0] if len(fixes) == 1 else references.get(f.rule)['fix'] or fixes[0])}")
                 refs = list(dict.fromkeys(r for x in group for r in x.references))
                 if refs:
-                    w(f"- **References**: {_md(', '.join(refs))}")
+                    w(f"- **References**: {references.linkify(_md(', '.join(refs)))}")
                 cs = references.cheat_sheet(f.rule, refs, f.detail)
                 if cs:
                     w(f"- **OWASP cheat sheet**: [{cs[0]}]({cs[1]})")
@@ -315,7 +342,7 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
                 w(f"- **Finding**: {_md(f.detail)}")
             w(f"- **Fix**: {_md(f.fix)}")
             if f.references:
-                w(f"- **References**: {_md(', '.join(f.references))}")
+                w(f"- **References**: {references.linkify(_md(', '.join(f.references)))}")
             cs = references.cheat_sheet(f.rule, f.references, f.detail)
             if cs:
                 w(f"- **OWASP cheat sheet**: [{cs[0]}]({cs[1]})")
@@ -326,6 +353,8 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
                 w("")
                 status = f.patch_status or "proposed"
                 label = "Proven patch" if status.startswith("proven") else "Suggested patch"
+                if f.approval:
+                    label += ", to apply only after a person's approval (see that section)"
                 why = status.split(": ", 1)[1] if ": " in status else ""
                 w(f"  {label}" + (f" ({why})" if why else "")
                   + (f", [{f.patch_file}]({f.patch_file})" if f.patch_file else "") + ":")

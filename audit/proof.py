@@ -253,7 +253,8 @@ def write_combined(findings: list[Finding], out_dir: Path) -> dict:
     """patches/proven.diff (proven patches only) and patches/all.diff (every patch that parses and passed the
     checks, proven or to review), each applying with one `git apply`. Notes the overlapping patches."""
     ok = [f for f in findings if f.patch_diff and f.status != "rejected" and hasattr(f, "_original_text")
-          and hasattr(f, "_replaced") and "does not parse" not in f.patch_status and not f.patch_checks]
+          and hasattr(f, "_replaced") and "does not parse" not in f.patch_status and not f.patch_checks
+          and not f.approval]  # changes a person approves are applied one by one (approval.py)
     if not ok:
         return {}
     kept, left = combine(ok)

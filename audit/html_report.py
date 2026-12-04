@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections import Counter
 from html import escape
 
-from . import good_practices, priorities, references
+from . import approval, good_practices, priorities, references
 from .findings import AXES, AXIS_LABEL, SEVERITIES, Finding
 
 CSS = """
@@ -59,9 +59,11 @@ def render(kept: list[Finding], tbc: list[Finding], meta: dict, grade, grade_txt
     if meta.get("partial"):
         w(f'<p role="note"><strong>Partial report</strong> ({escape(str(meta["partial"]))}).</p>')
     w("</header>")
+    cards = approval.cards(kept + tbc)
     w('<nav aria-label="Sections"><ul>' + "".join(
         f'<li><a href="#{a}">{AXIS_LABEL[a]} ({len(by_axis[a])})</a></li>' for a in AXES if a in meta.get("axes", AXES))
       + ('<li><a href="#top">Top 10</a></li>' if kept else "")
+      + ('<li><a href="#approve">To approve</a></li>' if cards else "")
       + ('<li><a href="#confirm">To be confirmed</a></li>' if tbc else "")
       + ('<li><a href="#coverage">Coverage</a></li>' if matrix_rows else "") + "</ul></nav>")
     w('<main id="main"><h2 id="summary">Summary</h2>')
@@ -111,7 +113,7 @@ def render(kept: list[Finding], tbc: list[Finding], meta: dict, grade, grade_txt
               "</summary>")
             w(f"<p><strong>Fix</strong>: {escape(fix)}</p>")
             if refs:
-                w(f"<p class=\"muted\">References: {escape(refs)}</p>")
+                w(f"<p class=\"muted\">References: {references.linkify(escape(refs), 'html')}</p>")
             w("<ul>")
             for f in fs[:40]:
                 extra = f" <em>{escape(f.severity_note)}</em>" if f.severity_note else ""
@@ -119,12 +121,26 @@ def render(kept: list[Finding], tbc: list[Finding], meta: dict, grade, grade_txt
                 if f.patch_file:
                     patch = (f' <a href="{escape(f.patch_file)}">'
                              f'{"proven patch" if f.patch_status.startswith("proven") else "suggested patch"}</a>')
+                    if f.approval:
+                        patch += ' (<a href="#approve">needs a person&rsquo;s approval</a>)'
                     if f.patch_checks:
                         patch += " (before applying it: " + escape("; ".join(f.patch_checks))[:400] + ")"
                 w(f"<li>{_loc(f, meta)}: {escape(f.detail or f.snippet)[:300]}{patch}{extra}</li>")
             if len(fs) > 40:
                 w(f"<li>and {len(fs) - 40} more in findings.json</li>")
             w("</ul></details>")
+    if cards:
+        w('<h2 id="approve">Changes that need a person&rsquo;s approval</h2>')
+        w("<p>Prisme does not apply these alone: they install packages, touch secrets or configuration, or need "
+          "other files to change too. Their patches are not in proven.diff nor all.diff.</p>")
+        for c in cards:
+            w(f"<details><summary>{escape(c['title'])}</summary><dl>"
+              f"<dt>Files</dt><dd>{escape(', '.join(c['files']))}</dd>"
+              f"<dt>Why</dt><dd>{escape(c['why'])}</dd>"
+              f"<dt>Commands</dt><dd><pre><code>{escape(chr(10).join(c['commands']))}</code></pre></dd>"
+              + "".join(f"<dt>Risk</dt><dd>{escape(r)}</dd>" for r in c["risks"])
+              + f"<dt>How to check</dt><dd>{escape(c['check'])}</dd>"
+              f"<dt>To undo</dt><dd><code>{escape(c['rollback'])}</code></dd></dl></details>")
     if tbc:
         w('<h2 id="confirm">To be confirmed by a person</h2><ul>')
         for f in tbc:

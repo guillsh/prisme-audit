@@ -14,6 +14,8 @@ References checked on 2026-12-03:
 """
 from __future__ import annotations
 
+import re
+
 R = {}
 
 
@@ -402,3 +404,58 @@ def group_summary(fs: list) -> tuple[str, str, str]:
             what = f.title.split(":", 1)[1].strip().split(" ")[0] if ":" in f.title else f.file
             own.append(f"{what}: {' '.join(ids[:2])}")
     return base["title"], "; ".join([", ".join(common)] + own if common else own), base["fix"]
+
+
+# Clickable references: each identifier in a reference string points to its public page.
+_WCAG_SLUG = {
+    "1.1.1": "non-text-content", "1.3.1": "info-and-relationships", "1.3.5": "identify-input-purpose",
+    "1.4.1": "use-of-color", "1.4.3": "contrast-minimum", "2.1.1": "keyboard", "2.2.2": "pause-stop-hide",
+    "2.4.2": "page-titled", "2.4.4": "link-purpose-in-context", "2.4.6": "headings-and-labels",
+    "2.4.7": "focus-visible", "2.5.8": "target-size-minimum", "3.1.1": "language-of-page",
+    "3.3.1": "error-identification", "3.3.2": "labels-or-instructions", "4.1.2": "name-role-value",
+    "4.1.3": "status-messages",
+}
+_REF = re.compile(r"CWE-(\d+)|CVE-\d{4}-\d{4,}|GHSA(?:-[0-9a-z]{4}){3}|RGAA (\d{1,2}\.\d{1,2})"
+                  r"|OWASP A\d\d:\d{4}(?: [A-Z][A-Za-z]+(?: [A-Z][A-Za-z-]+)*)?|RGESN \d{1,2}\.\d{1,2}"
+                  r"|creedengo GCI\d+|(?<![\d.])([1-4]\.\d{1,2}\.\d{1,2})(?![\d.])")
+
+
+def url(ref: str) -> str:
+    """Public page of one identifier (CWE-89, CVE-..., GHSA-..., RGAA 1.1, WCAG 1.4.3, OWASP A03:2025, ...)."""
+    m = _REF.fullmatch(ref.strip().removeprefix("WCAG ").split(" (")[0])
+    if not m:
+        return ""
+    t = m.group(0)
+    if m.group(1):
+        return f"https://cwe.mitre.org/data/definitions/{m.group(1)}.html"
+    if t.startswith("CVE-"):
+        return f"https://nvd.nist.gov/vuln/detail/{t}"
+    if t.startswith("GHSA"):
+        return f"https://github.com/advisories/{t}"
+    if m.group(2):
+        return f"https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/#{m.group(2)}"
+    if t.startswith("OWASP"):
+        return "https://owasp.org/Top10/"
+    if t.startswith("RGESN"):
+        return "https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/"
+    if t.startswith("creedengo"):
+        return "https://github.com/green-code-initiative/creedengo-rules-specifications"
+    sc = m.group(3)
+    slug = _WCAG_SLUG.get(sc)
+    return f"https://www.w3.org/WAI/WCAG22/Understanding/{slug}" if slug else "https://www.w3.org/WAI/WCAG22/quickref/"
+
+
+def linkify(text: str, fmt: str = "md") -> str:
+    """The same reference text, already escaped for its format, with each known identifier as a link.
+    Three-part numbers (1.4.3) are WCAG success criteria only in a text that names WCAG."""
+    wcag = "WCAG" in text
+
+    def sub(m: re.Match) -> str:
+        t = m.group(0)
+        if m.group(3) and not wcag:
+            return t
+        u = url(t)
+        if not u:
+            return t
+        return f"[{t}]({u})" if fmt == "md" else f'<a href="{u}">{t}</a>'
+    return _REF.sub(sub, text)

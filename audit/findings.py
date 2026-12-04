@@ -40,6 +40,7 @@ class Finding:
     patch_file: str = ""      # patches/<id>.diff, relative to the report folder
     patch_diff: str = ""      # unified diff of the patch against the audited file
     patch_checks: list[str] = field(default_factory=list)  # what the patch breaks or leaves out elsewhere
+    approval: list[str] = field(default_factory=list)  # why a person must approve the patch (approval.py)
 
     @property
     def id(self) -> str:
