@@ -50,7 +50,7 @@ flowchart LR
 
 **Threat model.** A few facts are inferred from the code: static site or app with a server, number of routes, authentication, personal data collected by the forms. They are stated in the summary and move a severity by one level at most, with the reason on the finding: clear-text HTTP, cookies, TLS or weak hashes are raised when personal data goes through the app; findings in build or development tooling are lowered. Secrets are never adjusted.
 
-**Proven patches.** Each patch is written to `reports/<repo>/patches/<id>.diff` (it applies with `git apply`). Prisme applies it to a copy of the repo, checks that the file still parses (Python, JSON, JavaScript with node), and runs the rule again. The report marks it "proven" only when the rule no longer fires; model findings have no rule to run again, so their patches stay "proposed".
+**Proven patches.** Each patch is written to `reports/<repo>/patches/<id>.diff` (it applies with `git apply`). Prisme applies it to a copy of the repo, checks that the file still parses (Python, JSON, JavaScript with node), and runs every rule again. A rule that stops firing is not enough: a patch can silence the rule and break the app. So Prisme also checks what the patch must keep working (`audit/contracts.py`): the callers of a function whose returned value changes, a function the patch adds but nothing calls, the values a form sends to a parameter the new code parses, the URLs the pages load when `express.static` changes, and the values the server passes to a template that now prints them. The report marks a patch "proven" only when it changes the flagged line, the rule no longer fires, no other rule fires on the file, and none of these checks fails; otherwise each failed check is listed under "Before applying it". Model findings have no rule to run again, so their patches stay "proposed", with the same checks. The fixer is given the same facts beforehand (the form that sends a parameter, the lines that call a function), with 10 lines of code on each side of the finding.
 
 **Variant hunt.** A flaw written once is often copied. Once the second opinion confirms a model finding, the same line is searched for in the other files (strings and numbers masked, same function called), and each match gets its own second opinion.
 
@@ -120,7 +120,7 @@ What these runs led us to fix (the first raw reports had 546 findings on Juice S
 | Semgrep | Run with our local rules only, no telemetry. |
 | RGESN | Cited on green IT findings. Draft eco-design statement following the RGESN 2024 example. |
 | RWEB 115 best practices (CNUMR) | Each green IT finding cites its RWEB sheet number. |
-| EcoIndex | Estimated EcoIndex grade (A to G) for each HTML page, using the official formula and quantiles (checked against the tests of cnumr/ecoindex_python). It is computed from the source code without a browser, so it is a lower bound, and the report says so. |
+| EcoIndex | Estimated EcoIndex grade (A to G) for each HTML page, using the official formula and quantiles (checked against the tests of cnumr/ecoindex_python). It is computed from the source code without a browser, so it is a lower bound, and the report says so. Server-side templates are assembled first (`audit/templates.py`: EJS includes, Jinja/Nunjucks/Twig `include` and `extends` with blocks, Handlebars partials and layout, PHP `include`/`require`), so a page is measured with its header and footer, and a partial is never taken for a page. |
 
 ## Footprint of the agent itself
 
@@ -182,6 +182,7 @@ The provider client, the pool and the circuit breaker are adapted from HoussemJE
   ```
   bin/osv-scanner scan source -r --offline-vulnerabilities --download-offline-databases path/to/repo
   ```
+  osv-scanner reads lock files, not a bare `package.json`. When a `package.json` has no lock file next to it, Prisme copies it alone into a temporary folder and runs `npm install --package-lock-only --ignore-scripts` there: npm reads the public registry, installs nothing and runs no script, and the audited repo's `.npmrc` is not used. osv-scanner then checks the generated lock file, and the findings point to the repo's `package.json` (transitive dependencies on line 1, with the direct dependency that brings them in). Turn it off with `npm_lock = false` under `[tools]`.
 - **semgrep**: `pipx install semgrep`. Only the local rules in `audit/rules/semgrep.yml` are used.
 
 Check: `python -m audit path/to/repo --backend none` lists the tools it found and finishes in seconds.
@@ -210,7 +211,7 @@ A git URL is cloned into `targets/` (not versioned). Output:
 
 - `reports/<repo>/REPORT.md`: the report to read. Line links point to GitHub when the target comes from there.
 - `reports/<repo>/AUDIT.html`: the same report as an accessible HTML page.
-- `reports/<repo>/patches/`: one `.diff` per suggested fix, to apply with `git apply`.
+- `reports/<repo>/patches/`: one `.diff` per suggested fix, to apply with `git apply`. Each one is computed on the original file, so two fixes on the same lines do not apply one after the other: `proven.diff` (proven patches) and `all.diff` (every patch that parses and passed the checks) combine them in one `git apply`, and a patch that changes the same lines as a more important one is left out, with a note.
 - `reports/<repo>/statements/`: drafts of the accessibility (RGAA) and eco-design (RGESN) statements.
 - `reports/<repo>/findings.json` and `findings.sarif`: the same findings for machines. The SARIF file can be uploaded to GitHub code scanning.
 - `reports/README.md`: one table with every audited repo.
@@ -279,7 +280,7 @@ config.toml            settings (.env for provider keys, see .env.example)
 ## Known limits
 
 - The built-in rules read HTML, CSS, JS/TS and Python with lenient regular expressions, not full parsers. Other languages are covered by the external tools and the model only.
-- Contrast: the background comes from the same rule, or from the nearest ancestor with a background in the repo's HTML pages (static cascade, simple selectors only). Text over an image, a gradient or a positioned block is skipped rather than guessed.
+- Contrast: the background comes from the same rule, or from the nearest ancestor with a background in the repo's HTML pages (static cascade, simple selectors only). When nothing declares a background (element, ancestors, html, body), the browser's white is assumed, with medium confidence and the reason in the finding, unless an ancestor has a class that usually sets a background in a CSS framework the repo does not contain (`bg-dark`...). Text over an image, a gradient or a positioned block is skipped rather than guessed.
 - The multi-file context is regex-based (JS/TS and Python). A name defined in several places is not attached, to avoid attaching the wrong one.
 - Green IT size savings are rough estimates, except for images when Pillow is installed (WebP at quality 80, measured).
 - Dockerfiles and workflows are read line by line, not with a YAML or Dockerfile parser.
