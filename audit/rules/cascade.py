@@ -66,6 +66,12 @@ DEFAULT_WHERE = "browser default white background: no background is declared on 
 _FRAMEWORK_BG = re.compile(r"^(?:bg-|has-background|text-bg-|navbar-dark|theme-)|(?:^|-)dark(?:$|-)", re.I)
 
 
+def specificity(comps) -> tuple[int, int, int]:
+    """CSS specificity (ids, classes, tags) of a parsed selector."""
+    return (sum(1 for _, _, i in comps if i), sum(len(c) for _, c, _ in comps),
+            sum(1 for t, _, _ in comps if t != "*"))
+
+
 class Cascade:
     def __init__(self, inv, page_bg=None, page_bg_where: str = "page background from html/body"):
         """page_bg: background behind text when no ancestor has one (html/body, or the browser's white)."""
@@ -75,6 +81,7 @@ class Cascade:
         self.nodes: list[Node] = []
         self.bg_rules: list[tuple[list, object]] = []   # (compounds, rgb or UNKNOWN)
         self.overlay_rules: list[list] = []             # compounds of rules with position absolute/fixed
+        self.color_rules: list[tuple[list, tuple, int, str]] = []  # (compounds, specificity, order, selector)
         sheets = [fi.text() for fi in inv.by_kind("style") if not fi.minified and fi.text()]
         for fi in inv.by_kind("markup"):
             if not fi.minified and fi.text():
@@ -93,6 +100,9 @@ class Cascade:
                     comps = parse_selector(part)
                     if not comps:
                         continue
+                    # a state rule (a:hover, :focus) does not set the colour the text has at rest
+                    if "color" in d and ":" not in part:
+                        self.color_rules.append((comps, specificity(comps), len(self.color_rules), part.strip()))
                     if bg is not None:
                         self.bg_rules.append((comps, bg))
                     if overlay:
@@ -198,9 +208,25 @@ class Cascade:
             return True
         return any(_matches(c[-1], n) and self._node_matches(c, i) for c in self.overlay_rules)
 
+    def overridden(self, part: str, comps, i: int) -> bool:
+        """Another rule gives element i its text colour: a more specific selector, the same specificity
+        declared later, or an inline style. Then the colour of `part` never shows on that element."""
+        if "color" in self.nodes[i].style:
+            return True
+        if ":" in part:  # a state rule (a:hover) applies on top of the others: keep checking it
+            return False
+        spec = specificity(comps)
+        mine = max((o for _, _, o, s in self.color_rules if s == part.strip()), default=-1)
+        for c2, spec2, order2, _ in self.color_rules:
+            if (spec2 > spec or (spec2 == spec and order2 > mine)) and _matches(c2[-1], self.nodes[i]) \
+                    and self._node_matches(c2, i):
+                return True
+        return False
+
     def behind(self, sel: str, d: dict, fg):
         """(rgb, description) of the background giving the lowest contrast with fg, among the elements the
-        selector matches; None if no element matches or every background is unknown."""
+        selector matches and whose colour it really sets; None if no element matches or every background is
+        unknown."""
         if d.get("position", "").split(" ")[0] in ("absolute", "fixed"):
             return None
         worst = None
@@ -209,6 +235,8 @@ class Cascade:
             if not comps:
                 continue
             for i in self.match(comps)[:200]:
+                if self.overridden(part, comps, i):
+                    continue
                 bg, where, j = None, "", i
                 hidden_bg = False  # a framework class on the way up may set a background we cannot see
                 while j != -1:
