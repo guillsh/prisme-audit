@@ -28,7 +28,12 @@ def is_dependency(f: Finding) -> bool:
     return f.rule in ("sec.dependency", "sec.no-lockfile") or _name(f.file) in MANIFESTS
 
 
+EXAMPLES = (".example", ".sample", ".dist", ".template")
+
+
 def is_secret(f: Finding) -> bool:
+    if _name(f.file).endswith(EXAMPLES):  # placeholder values, nothing to revoke
+        return False
     return f.rule.startswith("sec.secret") or f.source == "gitleaks" or _name(f.file).startswith(".env")
 
 

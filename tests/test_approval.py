@@ -62,3 +62,8 @@ def test_references_become_links():
     html = references.linkify("CVE-2022-29078", "html")
     assert html == '<a href="https://nvd.nist.gov/vuln/detail/CVE-2022-29078">CVE-2022-29078</a>'
     assert references.linkify("express 4.17.1") == "express 4.17.1"  # a version is not a WCAG criterion
+
+
+def test_example_env_file_gets_no_secret_card():
+    f = _f(rule="sec.secret", file=".env.example", patch_diff="")
+    assert approval.cards([f]) == []
