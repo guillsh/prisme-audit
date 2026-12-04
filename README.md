@@ -251,7 +251,7 @@ An OpenCode setup with the same audit (one main agent that runs `python -m audit
 
 ## Web UI
 
-A SonarQube-style dashboard for the reports, in React, served by nginx in Docker at `http://<server>/prisme/`: project list with quality gate and grades, overview per project, filterable issues with their patch, EcoIndex and coverage measures, downloads, and the history of past audits with deletion protected by an admin token.
+A SonarQube-style dashboard for the reports, in React, served by nginx in Docker at `http://<server>/prisme/`: project list with quality gate and grades, overview per project, filterable issues with their patch, EcoIndex and coverage measures, downloads, the history of past audits, and new audits started from the page (public git URL or a folder uploaded from the browser, with the models whose keys are in `.env`). Deletion and new audits need an admin token.
 
 ```
 cp .env.example .env          # PRISME_ADMIN_TOKEN to allow deletion, PRISME_BIND / PRISME_PORT
@@ -299,7 +299,8 @@ audit/                 the agent
   prompts.py           prompts and JSON schemas
   report.py            REPORT.md, findings.json, findings.sarif, index
   history.py           archived reports (reports/.history/), listing and deletion
-  webapi.py            API for the web UI (projects, history, deletion)
+  webapi.py            API for the web UI (projects, history, deletion, audits)
+  jobs.py              audits started from the web UI (git URL or uploaded folder), one at a time
   html_report.py       AUDIT.html
   statements.py        accessibility and eco-design statement drafts
   proof.py             patches as diffs, re-checked on a copy of the repo

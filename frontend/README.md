@@ -32,6 +32,21 @@ flowchart LR
 
 Grades use the same scale as `audit/report.py`. The quality gate passes when there is no critical finding and no axis is graded D or E.
 
+## Starting an audit from the UI
+
+**New audit** (top right, `/prisme/audits/new`) runs `python -m audit` on the server, unchanged, on:
+
+- **a public git repository**: `https://` URL only, no user name or password in it, and a host on the public internet (an address on a private network or localhost is refused, so the server cannot be used to reach its own network). The last 200 commits are cloned, without submodules.
+- **a folder from the user's computer**: the browser packs the folder into an uncompressed tar archive (`src/tar.js`, the files are streamed, not loaded in memory) and leaves out dependencies and build output (`node_modules`, `.git`, `dist`, `build`, `venv`...) and files over 20 MB. The server accepts up to 200 MB and 20,000 files, and extracts with Python's `tarfile` "data" filter: no absolute path, no `..`, no link out of the folder.
+
+Choices: report name (default: the repo or folder name), model, axes. The model list comes from `.env`: tools only is always there; Mammouth, the team proxy and Meta appear when their key (and URL) is set; "all providers in parallel" when there are several. `.env` is mounted read only in the API container and re-read for each list, so a new key shows up without a rebuild.
+
+Audits run one at a time (up to 10 waiting), with a 90-minute limit. **Audits** (`/prisme/audits`) lists them; each one has a page with its status and its log, refreshed every 2 seconds, a cancel button, and a link to the report when it is done. The report replaces the current one of the same name; the previous one stays in the history. Clones and uploads are deleted after each audit. Starting or cancelling an audit needs the admin token, like deletion.
+
+Inside the API image: git, gitleaks 8.30.1, osv-scanner 2.7.1, html-validate and ESLint with creedengo (from the root `package.json`). Semgrep is not included. Jobs are kept in `reports/.jobs/` (JSON and log); an audit running when the API restarts is marked "interrupted".
+
+Limits can be changed with environment variables on `prisme-api`: `PRISME_MAX_UPLOAD_MB` (200, also `client_max_body_size` in both nginx configs), `PRISME_MAX_FILES` (20000), `PRISME_MAX_EXTRACTED_MB` (500), `PRISME_MAX_CLONE_MB` (1000), `PRISME_JOB_TIMEOUT_MIN` (90).
+
 ## History
 
 A new audit of a repo overwrites `reports/<repo>/`. To keep the earlier reports:
@@ -69,6 +84,11 @@ Served by `python -m audit.webapi` (port 8000), reached through nginx at `/prism
 | GET | `/prisme/api/projects/<repo>/history` | snapshot summaries, newest first |
 | DELETE | `/prisme/api/projects/<repo>/history/<id>` | `{"deleted": true}`; needs `Authorization: Bearer <token>` |
 | DELETE | `/prisme/api/projects/<repo>` | `{"deleted": true}`; needs the token |
+| GET | `/prisme/api/audits` | audits started from the UI, newest first |
+| GET | `/prisme/api/audits/<id>` | one audit with the end of its log |
+| POST | `/prisme/api/audits` | `{"url", "name", "backend", "axes"}`: audit a public git repo; needs the token |
+| POST | `/prisme/api/audits/upload?name=&backend=&axes=` | body: tar of the folder; needs the token |
+| DELETE | `/prisme/api/audits/<id>` | cancel a waiting or running audit, or forget a finished one; needs the token |
 | GET | `/prisme/api/health` | `{"ok": true}` |
 
 The report files are not served by the API but by nginx: `/prisme/reports/<repo>/<file>` for the current report and `/prisme/history/<repo>/<id>/<file>` for an archived one. Folder listing is off and hidden paths (`.history`, half-written `.tmp-*` snapshots) are refused.
@@ -134,7 +154,8 @@ frontend/
   src/
     main.jsx, App.jsx      entry point, routes (basename /prisme)
     api.js                 data loading (API + report files), grades, quality gate, deletion calls
-    pages/                 Projects, Project (overview), Issues, Measures, Files, History
+    pages/                 Projects, Project (overview), Issues, Measures, Files, History, NewAudit, Audits
+    tar.js                 tar archive of a folder, built in the browser for the upload
     components/            grade badge, quality gate badge, severity, diff
     styles.css             SonarQube-like layout, system fonts, no CSS framework
   nginx.conf               nginx in the container: app, reports, history, API proxy
@@ -144,6 +165,7 @@ frontend/
   Dockerfile.api           the API (Python, standard library)
   deploy/nginx-vps.conf    nginx on the VPS, in front of the container
 audit/webapi.py            the API
+audit/jobs.py              audits started from the UI: checks, upload extraction, queue, runs the CLI
 audit/history.py           archiving, listing and deleting reports (also used by the CLI)
 docker-compose.yml         both containers
 ```

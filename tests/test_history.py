@@ -71,7 +71,8 @@ def _call(url, method="GET", token=None):
 
 def test_api_lists_archives_and_deletes(api):
     base, reports = api
-    assert _call(f"{base}/config") == (200, {"delete_enabled": True})
+    code, config = _call(f"{base}/config")
+    assert code == 200 and config["delete_enabled"] is True
     code, projects = _call(f"{base}/projects")
     assert code == 200 and projects[0]["name"] == "repo" and projects[0]["snapshots"] == 1
     snap = projects[0]["latest"]
@@ -87,6 +88,7 @@ def test_api_without_token_refuses_deletion(api):
     base, _ = api
     webapi.Handler.token = ""
     assert _call(f"{base}/projects/repo", "DELETE", "anything")[0] == 403
+    assert _call(f"{base}/config")[1]["delete_enabled"] is False
 
 
 def test_real_reports_archive(tmp_path):
