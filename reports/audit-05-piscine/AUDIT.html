@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Audit report: audit-05-piscine</title><style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#4a4a4a;--line:#c8c8c8;--accent:#0b4f9c;--crit:#9b1c1c;--maj:#7a4b00;--min:#2f4f2f;--code:#f3f3f3}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--fg:#ececec;--muted:#c4c4c4;--line:#444;--accent:#8cc4ff;--crit:#ff9b9b;--maj:#ffd27a;--min:#a8e0a8;--code:#1f1f1f}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+*{box-sizing:border-box}html{font-size:100%}
+body{margin:0 auto;max-width:72rem;padding:1rem;background:var(--bg);color:var(--fg);font:1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:var(--bg);padding:.5rem;z-index:1}
+h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.4rem;margin-top:2.2rem;border-bottom:1px solid var(--line)}h3{font-size:1.1rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0 1rem}caption{text-align:left;font-weight:600;padding:.3rem 0}
+th,td{border:1px solid var(--line);padding:.35rem .5rem;text-align:left;vertical-align:top}th{background:var(--code)}
+td.n{text-align:right}code{background:var(--code);padding:0 .2rem;border-radius:3px;overflow-wrap:anywhere;font-size:.92em}
+pre{background:var(--code);padding:.6rem;overflow-x:auto;font-size:.88rem}
+details{border:1px solid var(--line);border-radius:4px;padding:.3rem .6rem;margin:.4rem 0}summary{cursor:pointer;font-weight:600}
+.critical{color:var(--crit)}.major{color:var(--maj)}.minor{color:var(--min)}.muted{color:var(--muted)}
+.sev{font-weight:700;text-transform:uppercase;font-size:.85em}
+</style></head><body>
+<a class="skip" href="#main">Skip to the findings</a>
+<header><h1>Audit report: audit-05-piscine</h1><p class="muted">Generated on 2026-12-04 16:29 by Prisme (backend: claude:opus), commit <code>27b258a</code>. Full details: REPORT.md, findings.json, findings.sarif.</p>
+</header>
+<nav aria-label="Sections"><ul><li><a href="#accessibility">Accessibility (3)</a></li><li><a href="#security">Security (11)</a></li><li><a href="#green">Green IT (6)</a></li><li><a href="#top">Top 10</a></li><li><a href="#approve">To approve</a></li><li><a href="#confirm">To be confirmed</a></li><li><a href="#coverage">Coverage</a></li></ul></nav>
+<main id="main"><h2 id="summary">Summary</h2>
+<table><caption>Findings per axis and severity</caption><thead><tr><th scope="col">Axis</th><th scope="col">Critical</th><th scope="col">Major</th><th scope="col">Minor</th><th scope="col">Total</th><th scope="col">Grade</th></tr></thead><tbody>
+<tr><th scope="row">Accessibility</th><td class="n">0</td><td class="n">1</td><td class="n">2</td><td class="n">3</td><td>A (very good)</td></tr>
+<tr><th scope="row">Security</th><td class="n">1</td><td class="n">6</td><td class="n">4</td><td class="n">11</td><td>C (needs work)</td></tr>
+<tr><th scope="row">Green IT</th><td class="n">0</td><td class="n">1</td><td class="n">5</td><td class="n">6</td><td>A (very good)</td></tr>
+</tbody></table>
+<p><strong>Threat model</strong>: web application with server code; 4 server routes; authentication in the code. No severity adjusted; secrets are never adjusted.</p>
+<h2 id="top">Top 10</h2><ol>
+<li><span class="sev critical">critical</span> 7 vulnerable dependencies, worst: tar 6.2.1 (Security): <a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/package.json#L1"><code>package.json:1</code></a></li>
+<li><span class="sev major">major</span> Demo account with default password always created (Security): <a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/scripts/initialiser.js#L13"><code>scripts/initialiser.js:13</code></a></li>
+<li><span class="sev major">major</span> One swimmer can book all the places (Security): <a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/src/routes/creneaux.js#L30"><code>src/routes/creneaux.js:30</code></a></li>
+<li><span class="sev major">major</span> Image without a text alternative (Accessibility): <a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/public/index.html#L68"><code>public/index.html:68</code></a></li>
+<li><span class="sev major">major</span> Post-booking refetch hits stale public cache (Green IT): <a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/public/js/app.js#L52"><code>public/js/app.js:52</code></a></li>
+<li><span class="sev minor">minor</span> Token trusted without checking the account (Security): <a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/src/middleware/authentification.js#L8"><code>src/middleware/authentification.js:8</code></a></li>
+<li><span class="sev minor">minor</span> Accessibility issue reported by html-validate (Accessibility): <a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/public/index.html#L53"><code>public/index.html:53</code></a></li>
+<li><span class="sev minor">minor</span> Legal page drops shared header, navigation and footer (Accessibility): <a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/public/mentions.html#L10"><code>public/mentions.html:10</code></a></li>
+<li><span class="sev minor">minor</span> Below-the-fold map image not lazy-loaded (Green IT): <a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/public/index.html#L68"><code>public/index.html:68</code></a></li>
+<li><span class="sev minor">minor</span> Date formatter rebuilt on every call (Green IT): <a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/public/js/app.js#L4"><code>public/js/app.js:4</code></a></li>
+</ol>
+<h2 id="good">What is done well</h2><ul>
+<li>Accessibility: Skip link to the main content (<code>public/index.html:11</code>)</li>
+<li>Accessibility: Visible focus style (:focus-visible) (<code>public/css/style.css:19</code>)</li>
+<li>Accessibility: Live region announces updates (aria-live) (<code>public/index.html:47</code>)</li>
+<li>Accessibility: Data tables with header cells or a caption (<code>public/index.html:31</code>)</li>
+<li>Accessibility: Form fields with associated labels (<code>public/index.html:55</code>)</li>
+<li>Accessibility: Every page declares its language (2 page(s)) (<code>public/index.html</code>)</li>
+<li>Security: Security headers set with helmet (<code>src/server.js:17</code>)</li>
+<li>Security: Login attempts limited (rate limiting) (<code>src/routes/auth.js:4</code>)</li>
+<li>Security: Passwords hashed with a slow, salted algorithm (bcrypt, Argon2, scrypt) (<code>src/routes/auth.js:18</code>)</li>
+<li>Security: Tokens verified with a fixed algorithm (JWT) (<code>src/middleware/authentification.js:8</code>)</li>
+<li>Security: CORS limited to a list of origins (<code>src/server.js:22</code>)</li>
+<li>Security: Request body size limited (<code>src/server.js:19</code>)</li>
+<li>Green IT: Responses compressed (compression middleware or gzip) (<code>src/server.js:18</code>)</li>
+<li>Green IT: Static files cached by the browser (<code>src/server.js:29</code>)</li>
+<li>Green IT: Scripts loaded without blocking the page (defer, async, module) (<code>public/index.html:8</code>)</li>
+<li>Green IT: Queries limited to the rows needed (LIMIT, pagination) (<code>src/routes/creneaux.js:14</code>)</li>
+</ul>
+<h2 id="accessibility">Accessibility (3 findings)</h2>
+<details><summary><span class="sev major">major</span> Image without a text alternative <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add an alt attribute that conveys what the image means, or alt=&quot;&quot; if it is decorative.</p>
+<p class="muted">References: <a href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/#1.1">RGAA 1.1</a>, WCAG <a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-content">1.1.1</a> (A)</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/public/index.html#L68"><code>public/index.html:68</code></a>: Image &quot;img/plan.svg&quot; has no alt attribute. <a href="patches/e6dcbb1fee.diff">proven patch</a></li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Accessibility issue reported by html-validate <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Fix the markup according to the html-validate rule.</p>
+<p class="muted">References: <a href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/#8.2">RGAA 8.2</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/public/index.html#L53"><code>public/index.html:53</code></a>: html-validate wcag/h32: &lt;form&gt; element must have a submit button</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Legal page drops shared header, navigation and footer <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Put the same header (logo and &lt;nav aria-label=&quot;Navigation principale&quot;&gt; with links pointing to index.html#horaires and the other sections), the same skip link and the same footer on mentions.html, ideally from a shared template so both pages stay identical.</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/public/mentions.html#L10"><code>public/mentions.html:10</code></a>: public/index.html has a header with the logo, a main navigation menu, a skip link and a footer. public/mentions.html goes straight into &lt;main&gt; and has none of them: no banner, no navigation landmark, no footer. People using assistive technology lose the landmarks and menu they found on the hom</li>
+</ul></details>
+<h2 id="security">Security (11 findings)</h2>
+<details><summary><span class="sev critical">critical</span> Vulnerable dependency <span class="muted">(7)</span></summary>
+<p><strong>Fix</strong>: Upgrade the dependency to a fixed version (see the advisory).</p>
+<p class="muted">References: <a href="https://owasp.org/Top10/">OWASP A03:2025 Software Supply Chain Failures</a>; tar: <a href="https://github.com/advisories/GHSA-23hp-3jrh-7fpw">GHSA-23hp-3jrh-7fpw</a> <a href="https://github.com/advisories/GHSA-34x7-hfp2-rc4v">GHSA-34x7-hfp2-rc4v</a>; body-parser: <a href="https://github.com/advisories/GHSA-27r3-jxmh-p828">GHSA-27r3-jxmh-p828</a> <a href="https://github.com/advisories/GHSA-v422-hmwv-36x6">GHSA-v422-hmwv-36x6</a>; path-to-regexp: <a href="https://github.com/advisories/GHSA-37ch-88jc-xwx2">GHSA-37ch-88jc-xwx2</a>; qs: <a href="https://github.com/advisories/GHSA-4mjr-xmp4-gh2g">GHSA-4mjr-xmp4-gh2g</a> <a href="https://github.com/advisories/GHSA-6pq8-jhm2-2vcw">GHSA-6pq8-jhm2-2vcw</a>; compression: <a href="https://github.com/advisories/GHSA-vc2v-76pw-4v95">GHSA-vc2v-76pw-4v95</a>; @eslint/plugin-kit: <a href="https://github.com/advisories/GHSA-xffm-g5w8-qvg7">GHSA-xffm-g5w8-qvg7</a>; on-headers: <a href="https://github.com/advisories/GHSA-76c9-3jph-rj3q">GHSA-76c9-3jph-rj3q</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/package.json#L1"><code>package.json:1</code></a>: tar 6.2.1: 22 known vulnerabilities, max CVSS 9.2 (GHSA-23hp-3jrh-7fpw, GHSA-34x7-hfp2-rc4v, GHSA-7c32-79xj-j3jp, GHSA-83g3-92jg-28cx, GHSA-8qq5-rm4j-mr97...). Version 8.0.2 fixes all of them. Transitive dependency, brought in by bcrypt. Versions resolved by npm from package.json on the audit date,  <a href="patches/f34d7c5895.diff">suggested patch</a> (<a href="#approve">needs a person&rsquo;s approval</a>)</li>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/package.json#L1"><code>package.json:1</code></a>: body-parser 1.20.3: 2 known vulnerabilities, max CVSS 7.5 (GHSA-27r3-jxmh-p828, GHSA-v422-hmwv-36x6). Version 1.20.9 fixes all of them. Transitive dependency, brought in by express. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolv <a href="patches/0f2cb9b568.diff">suggested patch</a> (<a href="#approve">needs a person&rsquo;s approval</a>)</li>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/package.json#L1"><code>package.json:1</code></a>: path-to-regexp 0.1.12: 1 known vulnerability, max CVSS 7.5 (GHSA-37ch-88jc-xwx2). Version 0.1.13 fixes all of them. Transitive dependency, brought in by express. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version <a href="patches/b6de2d603c.diff">suggested patch</a> (<a href="#approve">needs a person&rsquo;s approval</a>)</li>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/package.json#L1"><code>package.json:1</code></a>: qs 6.13.0: 5 known vulnerabilities, max CVSS 6.3 (GHSA-4mjr-xmp4-gh2g, GHSA-6pq8-jhm2-2vcw, GHSA-6rw7-vpxm-498p, GHSA-q8mj-m7cp-5q26, GHSA-w7fw-mjwx-w883). Version 6.16.1 fixes all of them. Transitive dependency, brought in by express. Versions resolved by npm from package.json on the audit date, as <a href="patches/d0cc630fad.diff">suggested patch</a> (<a href="#approve">needs a person&rsquo;s approval</a>)</li>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/package.json#L18"><code>package.json:18</code></a>: compression 1.7.5: 1 known vulnerability, max CVSS 7.5 (GHSA-vc2v-76pw-4v95). Version 1.8.2 fixes all of them. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server. <a href="patches/a65d34e3e1.diff">suggested patch</a> (<a href="#approve">needs a person&rsquo;s approval</a>)</li>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/package.json#L1"><code>package.json:1</code></a>: @eslint/plugin-kit 0.2.8: 1 known vulnerability, max CVSS 2.3 (GHSA-xffm-g5w8-qvg7). Version 0.3.4 fixes all of them. Transitive dependency, brought in by eslint. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another versio</li>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/package.json#L1"><code>package.json:1</code></a>: on-headers 1.0.2: 1 known vulnerability, max CVSS 3.4 (GHSA-76c9-3jph-rj3q). Version 1.1.0 fixes all of them. Transitive dependency, brought in by compression. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version o</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> Demo account with default password always created <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Only create the demo account in development or test, for example behind an explicit flag or a NODE_ENV check. Otherwise, read the demo password from an environment variable or generate a random one at setup time and hash it then. Also remove the hard-coded hash from the code and the password hint from the comment.</p>
+<p class="muted">References: <a href="https://cwe.mitre.org/data/definitions/798.html">CWE-798</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/scripts/initialiser.js#L13"><code>scripts/initialiser.js:13</code></a>: The init script always inserts a demo account. Its bcrypt hash is hard-coded, and line 1 says the password is a known default (&quot;demo...&quot;, &quot;à changer&quot;). Nothing checks which environment the script runs in, so if it runs against a production database, anyone who knows or guesses th</li>
+</ul></details>
+<details><summary><span class="sev major">major</span> One swimmer can book all the places <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add UNIQUE(creneau_id, nageur_id) to the reservations schema and return 409 when that rule is broken. You can also limit bookings per user and per day, and put a rate limiter on this route.</p>
+<p class="muted">References: <a href="https://owasp.org/Top10/">OWASP A01:2025 Broken Access Control</a>, <a href="https://cwe.mitre.org/data/definitions/862.html">CWE-862</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/src/routes/creneaux.js#L30"><code>src/routes/creneaux.js:30</code></a>: The reservations table in scripts/initialiser.js has no UNIQUE(creneau_id, nageur_id) rule. The booking transaction also never checks whether this swimmer already holds the slot. The booking route has no rate limit, unlike the login route in auth.js. So one logged-in account can call POST /api/crene <a href="patches/e63e1194d4.diff">suggested patch</a></li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> No dependency lock file <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Commit package-lock.json, poetry.lock or pinned requirements for reproducible builds.</p>
+<p class="muted">References: <a href="https://owasp.org/Top10/">OWASP A03:2025 Software Supply Chain Failures</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/package.json#L1"><code>package.json:1</code></a>: package.json without a lock file.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Token trusted without checking the account <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: In authentifier, check that req.utilisateur.id still exists in nageurs. Use a shorter token lifetime, or a token version or revocation field, and add the deletion job that the legal notice promises.</p>
+<p class="muted">References: <a href="https://owasp.org/Top10/">OWASP A01:2025 Broken Access Control</a>, <a href="https://cwe.mitre.org/data/definitions/862.html">CWE-862</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/src/middleware/authentification.js#L8"><code>src/middleware/authentification.js:8</code></a>: auth.js issues tokens that last 30 days. The middleware only checks the signature and never looks up the swimmer in the nageurs table. mentions.html promises that accounts are deleted after one year of inactivity, but nothing in the code does this. Even if an account is deleted or blocked, its token</li>
+</ul></details>
+<h2 id="green">Green IT (6 findings)</h2>
+<details><summary><span class="sev major">major</span> Post-booking refetch hits stale public cache <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Have the POST return the updated slot (id, places_restantes) and update only that &lt;li&gt; in the page. Don&#x27;t reload the full list. Give the list a short private cache or `no-cache` with an ETag so a refresh revalidates instead of returning stale data.</p>
+<p class="muted">References: RWEB 0072, <a href="https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/">RGESN 6.2</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/public/js/app.js#L52"><code>public/js/app.js:52</code></a>: After a booking, the client fetches the whole slot list again to update the remaining places. The server sends that list with `Cache-Control: public, max-age=60` (creneaux.js line 16), so the browser can answer the refetch from its cache with the old counts. The request and the DOM rebuild then cost <a href="patches/dc6c184821.diff">suggested patch</a></li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Below-the-fold map image not lazy-loaded <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Add loading=&quot;lazy&quot; and decoding=&quot;async&quot; to the img tag, so it is only fetched when it comes close to the viewport.</p>
+<p class="muted">References: RWEB 0046, <a href="https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/">RGESN 6.5</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/public/index.html#L68"><code>public/index.html:68</code></a>: The access map sits in the last section of the page, so the first screen doesn&#x27;t need it. Without loading=&quot;lazy&quot;, the browser downloads it immediately on every visit, even when the visitor never scrolls down to it.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Date formatter rebuilt on every call <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Create the formatter once at module level (const FORMAT_HEURE = new Intl.DateTimeFormat(...)) and reuse it. In the loop, format c.debut once into a local variable and use it for both the text and the aria-label.</p>
+<p class="muted">References: RWEB 0016, <a href="https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/">RGESN 6.2</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/public/js/app.js#L4"><code>public/js/app.js:4</code></a>: Every call to formaterHeure creates a new Intl.DateTimeFormat object, and creating one is costly. The loop in chargerCreneaux calls it twice for each slot (lines 28 and 32), so the same formatter is built 2×N times and each date is formatted twice.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Same DOM element looked up repeatedly <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Keep the element in a variable instead of querying it every time.</p>
+<p class="muted">References: <a href="https://github.com/green-code-initiative/creedengo-rules-specifications">creedengo GCI11</a>, RWEB 0057</p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/public/js/app.js#L11"><code>public/js/app.js:11</code></a>: &quot;texte-affluence&quot; is looked up 3 times in the DOM.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> Polling continues while the tab is hidden <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Pause the polling when document.visibilityState is &#x27;hidden&#x27; (listen for the visibilitychange event), and refresh once when the tab becomes visible again. You could also use server-sent events, or a longer interval with an ETag/304 response.</p>
+<p class="muted">References: RWEB 0021, <a href="https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/">RGESN 6.2</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/public/js/app.js#L58"><code>public/js/app.js:58</code></a>: The page asks the server for the attendance count every minute, forever, even when the tab is in the background or nobody is looking at it. This causes network requests and server load for nothing.</li>
+</ul></details>
+<details><summary><span class="sev minor">minor</span> SQL statements recompiled on every request <span class="muted">(1)</span></summary>
+<p><strong>Fix</strong>: Follow the pattern in auth.js: prepare the occupancy, UPDATE and INSERT statements once at module level. For the list, prepare one statement per allowed sort column ahead of time (TRI has only 3 values) and choose the right one at request time.</p>
+<p class="muted">References: RWEB 0016, <a href="https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/">RGESN 6.2</a></p>
+<ul>
+<li><a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/src/routes/creneaux.js#L21"><code>src/routes/creneaux.js:21</code></a>: src/routes/auth.js prepares its statement once when the module loads (line 9, `parEmail`). creneaux.js doesn&#x27;t do this. It calls db.prepare() inside every handler: the slot list (lines 12-14), the occupancy query here, and both statements in the reservation transaction (lines 27 and 30). So SQL</li>
+</ul></details>
+<h2 id="approve">Changes that need a person&rsquo;s approval</h2>
+<p>Prisme does not apply these alone: they install packages, touch secrets or configuration, or need other files to change too. Their patches are not in proven.diff nor all.diff.</p>
+<details><summary>Upgrade 7 vulnerable package(s) in package.json</summary><dl><dt>Files</dt><dd>package.json, package-lock.json</dd><dt>Why</dt><dd>compression 1.7.5, tar 6.2.1 (via bcrypt), body-parser 1.20.3 (via express), path-to-regexp 0.1.12 (via express), qs 6.13.0 (via express), @eslint/plugin-kit 0.2.8 (via eslint), on-headers 1.0.2 (via compression)</dd><dt>Commands</dt><dd><pre><code>npm install compression@^1.8.2
+# then add to package.json: &quot;overrides&quot;: {&quot;body-parser&quot;: &quot;^1.20.9&quot;, &quot;path-to-regexp&quot;: &quot;^0.1.13&quot;, &quot;qs&quot;: &quot;^6.16.1&quot;, &quot;@eslint/plugin-kit&quot;: &quot;^0.3.4&quot;} and run npm install again
+npm ls on-headers tar   # still old? upgrade the package that brings it
+npm audit
+npm test</code></pre></dd><dt>Risk</dt><dd>a new lock file pulls other versions too: run the app, not only the tests</dd><dt>How to check</dt><dd>the dependency scan (osv-scanner or npm audit) no longer lists these packages; the tests pass</dd><dt>To undo</dt><dd><code>git checkout -- package.json package-lock.json &amp;&amp; npm ci</code></dd></dl></details>
+<h2 id="confirm">To be confirmed by a person</h2><ul>
+<li><span class="sev major">major</span> Security, <a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/public/js/app.js#L42"><code>public/js/app.js:42</code></a>: Call to a route or page that does not exist. The code sends the user to connexion.html, and no such page exists in the repository. The feature is broken for every user; check whether the route is built in a way Prisme does not follow.</li>
+<li><span class="sev major">major</span> Security, <a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/src/routes/auth.js#L8"><code>src/routes/auth.js:8</code></a>: Login rate limit is shared by all users. src/server.js only listens on 127.0.0.1, so the app runs behind a reverse proxy, but it never sets &#x27;trust proxy&#x27;. Every request then shows up with req.ip = 127.0.0.1, so the 10 tries per 15 minutes in auth.js are counted for everyone togeth</li>
+<li><span class="sev minor">minor</span> Security, <a href="https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6/src/routes/creneaux.js#L36"><code>src/routes/creneaux.js:36</code></a>: Past slots can still be booked. The list route only shows slots where debut &gt;= datetime(&#x27;now&#x27;), and app.js only offers those. The booking route trusts any whole-number id and does not check the date again. A request made by hand can therefore book a slot that has alrea</li>
+</ul>
+<h2 id="coverage">Coverage</h2><table><caption>What each family of checks covered</caption><thead><tr><th scope="col">Axis</th><th scope="col">Check</th><th scope="col">Status</th><th scope="col">Findings</th><th scope="col">How or why</th></tr></thead><tbody>
+<tr><td>Accessibility</td><th scope="row">Text alternatives of images (RGAA 1)</th><td>done</td><td class="n">1</td><td>rules, html-validate, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Colours and contrast (RGAA 3)</th><td>done</td><td class="n"></td><td>rules, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Tables (RGAA 5)</th><td>done</td><td class="n"></td><td>rules, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Links, buttons and keyboard (RGAA 6, 7, 12)</th><td>done</td><td class="n"></td><td>rules, html-validate, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Language, title, headings (RGAA 8, 9)</th><td>done</td><td class="n"></td><td>rules, html-validate, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Frames (RGAA 2)</th><td>not applicable</td><td class="n"></td><td>no iframe</td></tr>
+<tr><td>Accessibility</td><th scope="row">Forms (RGAA 11)</th><td>done</td><td class="n"></td><td>rules, html-validate, model</td></tr>
+<tr><td>Accessibility</td><th scope="row">Dynamic content, ARIA, status messages (RGAA 7)</th><td>done</td><td class="n">1</td><td>model</td></tr>
+<tr><td>Security</td><th scope="row">Secrets in the code and the git history</th><td>done</td><td class="n">1</td><td>rules, gitleaks, model</td></tr>
+<tr><td>Security</td><th scope="row">Injection (SQL, NoSQL, command, eval, path, SSRF, XXE)</th><td>done</td><td class="n"></td><td>rules, semgrep, model</td></tr>
+<tr><td>Security</td><th scope="row">Cross-site scripting (XSS)</th><td>done</td><td class="n"></td><td>rules, semgrep, model</td></tr>
+<tr><td>Security</td><th scope="row">Access control and authentication</th><td>done</td><td class="n">2</td><td>model</td></tr>
+<tr><td>Security</td><th scope="row">Vulnerable or unpinned dependencies</th><td>done</td><td class="n">8</td><td>rules, osv-scanner, model</td></tr>
+<tr><td>Security</td><th scope="row">Third-party scripts without integrity (SRI)</th><td>not applicable</td><td class="n"></td><td>no script or stylesheet loaded from another domain</td></tr>
+<tr><td>Security</td><th scope="row">Server and HTTP settings (TLS, headers, listing, CORS, cookies)</th><td>done</td><td class="n"></td><td>rules, model</td></tr>
+<tr><td>Security</td><th scope="row">Containers and CI (Dockerfile, GitHub Actions)</th><td>not applicable</td><td class="n"></td><td>no Dockerfile and no CI workflow</td></tr>
+<tr><td>Security</td><th scope="row">Hidden instructions aimed at AI tools</th><td>done</td><td class="n"></td><td>rules, model</td></tr>
+<tr><td>Security</td><th scope="row">Express application (static root, CSRF, session, login attempts, random tokens)</th><td>done</td><td class="n"></td><td>rules, model</td></tr>
+<tr><td>Security</td><th scope="row">.env excluded from git (.gitignore)</th><td>done</td><td class="n"></td><td>rules, model</td></tr>
+<tr><td>Security</td><th scope="row">Client calls and server routes (missing route or page)</th><td>done</td><td class="n"></td><td>rules, model</td></tr>
+<tr><td>Green IT</td><th scope="row">Images: weight, format, size</th><td>done</td><td class="n"></td><td>rules, model</td></tr>
+<tr><td>Green IT</td><th scope="row">Lazy loading and autoplay</th><td>done</td><td class="n"></td><td>rules, model</td></tr>
+<tr><td>Green IT</td><th scope="row">Network: polling, requests in loops, SELECT *</th><td>done</td><td class="n">1</td><td>rules, eslint, model</td></tr>
+<tr><td>Green IT</td><th scope="row">Compression and browser caching</th><td>done</td><td class="n"></td><td>rules, model</td></tr>
+<tr><td>Green IT</td><th scope="row">Dependency and font weight</th><td>done</td><td class="n"></td><td>rules, model</td></tr>
+<tr><td>Green IT</td><th scope="row">Page weight (EcoIndex)</th><td>done</td><td class="n"></td><td>rules, model</td></tr>
+</tbody></table>
+<p class="muted">Footprint of this audit: 16.60 Wh, 1.75 g CO2e, 52 model call(s).</p>
+</main></body></html>

@@ -1,0 +1,16 @@
+--- a/public/js/app.js
++++ b/public/js/app.js
+@@ -50,5 +50,12 @@
+   document.getElementById("texte-affluence").textContent =
+     reponse.ok ? "Créneau réservé." : "Ce créneau n'est plus disponible.";
+-  chargerCreneaux();
++  const donnees = await reponse.json().catch(function () { return null; });
++  const creneau = donnees && donnees.creneau;
++  const li = document.querySelector('#liste-creneaux li[data-id="' + CSS.escape(String(id)) + '"]');
++  if (creneau && li) {
++    const texte = li.querySelector("span");
++    texte.textContent = texte.textContent.replace(/\d+ places $/, creneau.places_restantes + " places ");
++  }
++}
+ }
+ 

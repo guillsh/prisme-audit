@@ -1,0 +1,1072 @@
+{
+  "meta": {
+    "repo": "audit-05-piscine",
+    "date": "2026-12-04 16:29",
+    "commit": "27b258a",
+    "base_link": "https://github.com/RoxaneGall/audit-05-piscine/blob/27b258a3daf1f6840b40080934cf1983cc44e8e6",
+    "log": "runs/audit-05-piscine/20261204-162957/prompts.jsonl",
+    "axes": [
+      "accessibility",
+      "security",
+      "green"
+    ],
+    "engine": "claude:opus",
+    "ecoindex": [
+      {
+        "page": "public/index.html",
+        "dom": 70,
+        "requests": 6,
+        "size_kb": 7.7,
+        "external": 0,
+        "dynamic": 0,
+        "parts": [],
+        "score": 92,
+        "grade": "A",
+        "ghg_g": 1.16,
+        "water_cl": 1.74
+      },
+      {
+        "page": "public/mentions.html",
+        "dom": 13,
+        "requests": 2,
+        "size_kb": 2.2,
+        "external": 0,
+        "dynamic": 0,
+        "parts": [],
+        "score": 97,
+        "grade": "A",
+        "ghg_g": 1.06,
+        "water_cl": 1.59
+      }
+    ],
+    "threat_model": {
+      "kind": "web application with server code",
+      "routes": 4,
+      "authentication": true,
+      "personal_fields": [],
+      "personal_data": true,
+      "adjusted": {
+        "raised": 0,
+        "lowered": 0
+      },
+      "text": "web application with server code; 4 server routes; authentication in the code. No severity adjusted; secrets are never adjusted."
+    },
+    "tools": {
+      "built-in rules": "4 finding(s)",
+      "gitleaks": "0 finding(s)",
+      "osv-scanner": "7 finding(s)",
+      "semgrep": "0 finding(s)",
+      "html-validate": "2 finding(s)",
+      "eslint": "0 finding(s)"
+    },
+    "coverage": {
+      "files_total": 19,
+      "code_files": 13,
+      "read_by_rules": 13,
+      "skipped_minified": [],
+      "skipped_too_big": [],
+      "languages_without_rules": [],
+      "skipped_dirs": [],
+      "tools": {
+        "built-in rules": "4 finding(s)",
+        "gitleaks": "0 finding(s)",
+        "osv-scanner": "7 finding(s)",
+        "semgrep": "0 finding(s)",
+        "html-validate": "2 finding(s)",
+        "eslint": "0 finding(s)"
+      },
+      "llm": {
+        "tasks_possible": 22,
+        "tasks_done": 22,
+        "files_eligible": 11,
+        "files_read": 11,
+        "files_partly_read": {},
+        "truncated_files": [],
+        "files_unread": [],
+        "stopped": "",
+        "chunk_size": 150,
+        "chunks_with_context": 4,
+        "context_requested": 0,
+        "routed_out": {},
+        "questions": {
+          "security": [
+            40,
+            66
+          ],
+          "green": [
+            23,
+            63
+          ],
+          "accessibility": [
+            8,
+            14
+          ]
+        },
+        "axes_read": [
+          "accessibility",
+          "green",
+          "security"
+        ],
+        "wide_angle": {
+          "accessibility": "done",
+          "security": "done",
+          "green": "done"
+        }
+      },
+      "elements": {
+        "HTML pages": 2,
+        "images": 3,
+        "form fields": 1,
+        "links": 8,
+        "server routes": 4,
+        "CSS files": 1,
+        "image files": 3,
+        "dependency manifests": 1
+      },
+      "axes": [
+        "accessibility",
+        "security",
+        "green"
+      ],
+      "test_files": 1,
+      "tests": {
+        "test_findings_dropped": 0,
+        "test_findings_grouped": 0,
+        "test_files": 0
+      },
+      "facts": {
+        "images": true,
+        "css": true,
+        "tables": true,
+        "pages": true,
+        "iframes": false,
+        "fields": true,
+        "scripts_or_pages": true,
+        "code": true,
+        "server": true,
+        "deps": true,
+        "external_scripts": false,
+        "server_or_conf": true,
+        "docker_or_ci": false,
+        "image_files": true,
+        "deps_or_pages": true
+      }
+    },
+    "good_practices": [
+      {
+        "axis": "security",
+        "practice": "Security headers set with helmet",
+        "where": "src/server.js:17",
+        "contradicted_by": [
+          "sec.headers"
+        ]
+      },
+      {
+        "axis": "security",
+        "practice": "Login attempts limited (rate limiting)",
+        "where": "src/routes/auth.js:4",
+        "contradicted_by": [
+          "sec.rate-limit"
+        ]
+      },
+      {
+        "axis": "security",
+        "practice": "Passwords hashed with a slow, salted algorithm (bcrypt, Argon2, scrypt)",
+        "where": "src/routes/auth.js:18",
+        "contradicted_by": [
+          "sec.weak-hash"
+        ]
+      },
+      {
+        "axis": "security",
+        "practice": "Tokens verified with a fixed algorithm (JWT)",
+        "where": "src/middleware/authentification.js:8",
+        "contradicted_by": []
+      },
+      {
+        "axis": "security",
+        "practice": "CORS limited to a list of origins",
+        "where": "src/server.js:22",
+        "contradicted_by": [
+          "sec.cors"
+        ]
+      },
+      {
+        "axis": "security",
+        "practice": "Request body size limited",
+        "where": "src/server.js:19",
+        "contradicted_by": []
+      },
+      {
+        "axis": "accessibility",
+        "practice": "Skip link to the main content",
+        "where": "public/index.html:11",
+        "contradicted_by": [
+          "a11y.skip"
+        ]
+      },
+      {
+        "axis": "accessibility",
+        "practice": "Visible focus style (:focus-visible)",
+        "where": "public/css/style.css:19",
+        "contradicted_by": [
+          "a11y.focus-visible"
+        ]
+      },
+      {
+        "axis": "accessibility",
+        "practice": "Live region announces updates (aria-live)",
+        "where": "public/index.html:47",
+        "contradicted_by": []
+      },
+      {
+        "axis": "accessibility",
+        "practice": "Data tables with header cells or a caption",
+        "where": "public/index.html:31",
+        "contradicted_by": [
+          "a11y.table-headers"
+        ]
+      },
+      {
+        "axis": "accessibility",
+        "practice": "Form fields with associated labels",
+        "where": "public/index.html:55",
+        "contradicted_by": [
+          "a11y.input-label"
+        ]
+      },
+      {
+        "axis": "green",
+        "practice": "Responses compressed (compression middleware or gzip)",
+        "where": "src/server.js:18",
+        "contradicted_by": [
+          "green.compression"
+        ]
+      },
+      {
+        "axis": "green",
+        "practice": "Static files cached by the browser",
+        "where": "src/server.js:29",
+        "contradicted_by": [
+          "green.cache"
+        ]
+      },
+      {
+        "axis": "green",
+        "practice": "Scripts loaded without blocking the page (defer, async, module)",
+        "where": "public/index.html:8",
+        "contradicted_by": []
+      },
+      {
+        "axis": "green",
+        "practice": "Queries limited to the rows needed (LIMIT, pagination)",
+        "where": "src/routes/creneaux.js:14",
+        "contradicted_by": []
+      },
+      {
+        "axis": "security",
+        "practice": "Secrets kept out of the repository (only an example .env file)",
+        "where": ".env.example",
+        "contradicted_by": [
+          "sec.secret",
+          "sec.secret-file",
+          "sec.env-not-ignored"
+        ]
+      },
+      {
+        "axis": "accessibility",
+        "practice": "Every page declares its language (2 page(s))",
+        "where": "public/index.html",
+        "contradicted_by": [
+          "a11y.lang"
+        ]
+      }
+    ],
+    "summary": "Piscine des Tilleuls is a small Node.js (>=20) web app for a swimming pool. It shows opening hours and how busy the pool is (affluence), and lets swimmers book time slots (créneaux). It runs on Express 4 with a SQLite database through better-sqlite3. It uses helmet, compression, a CORS allow-list read from ORIGINES_AUTORISEES, and JWT authentication with bcrypt-hashed passwords. The server entry point is src/server.js, which listens on 127.0.0.1 and serves the static front end in public/ (index.html, mentions.html, js/app.js, css/style.css). It mounts the API routes from src/routes/auth.js (rate-limited POST /connexion) and src/routes/creneaux.js (GET listing with sorting and pagination, GET /affluence, and an authenticated POST booking that runs in a transaction). Configuration comes from .env (see .env.example), and the database is initialised by scripts/initialiser.js.",
+    "exploration": {
+      "summary": "Piscine des Tilleuls is a small Node.js (>=20) web app for a swimming pool. It shows opening hours and how busy the pool is (affluence), and lets swimmers book time slots (créneaux). It runs on Express 4 with a SQLite database through better-sqlite3. It uses helmet, compression, a CORS allow-list read from ORIGINES_AUTORISEES, and JWT authentication with bcrypt-hashed passwords. The server entry point is src/server.js, which listens on 127.0.0.1 and serves the static front end in public/ (index.html, mentions.html, js/app.js, css/style.css). It mounts the API routes from src/routes/auth.js (rate-limited POST /connexion) and src/routes/creneaux.js (GET listing with sorting and pagination, GET /affluence, and an authenticated POST booking that runs in a transaction). Configuration comes from .env (see .env.example), and the database is initialised by scripts/initialiser.js.",
+      "technologies": [
+        "Node.js >=20 (CommonJS)",
+        "Express 4.21",
+        "SQLite via better-sqlite3",
+        "jsonwebtoken (JWT HS256)",
+        "bcrypt",
+        "helmet",
+        "express-rate-limit",
+        "compression",
+        "Vanilla HTML/CSS/JS front end",
+        "node:test and ESLint 9"
+      ],
+      "priority_files": [
+        "src/server.js",
+        "src/routes/creneaux.js",
+        "src/routes/auth.js",
+        "src/middleware/authentification.js",
+        "src/db.js",
+        "scripts/initialiser.js",
+        "public/index.html",
+        "public/js/app.js",
+        "public/mentions.html",
+        "public/css/style.css",
+        "package.json",
+        "public/img/plan.svg",
+        "tests/creneaux.test.js",
+        ".env.example"
+      ],
+      "risk_areas": [
+        "JWT handling: 30-day token lifetime with no revocation; check how authentification.js verifies the token (it should pin the algorithm) and where app.js stores it (localStorage vs cookie)",
+        "SQL: ORDER BY uses template interpolation (currently limited by the TRI allow-list); check all queries in db.js and initialiser.js use parameters and that the schema has constraints, e.g. a unique constraint on reservations",
+        "Authentication: rate limiting only on /connexion, login timing differs when the email does not exist, and seed or default credentials may exist in initialiser.js",
+        "Configuration and secrets: required content of .env.example, JWT_SECRET strength, CORS allow-list behaviour, and the default helmet CSP compared with the front-end scripts",
+        "Accessibility of public/index.html and app.js: form labels, error messages, live updates for the affluence figure, keyboard access, contrast, and text alternatives for the SVG images (plan, logo, vague)",
+        "Eco-design: SVG weight and optimisation, polling frequency for the affluence endpoint in app.js, cache headers (7-day static maxAge with no file-name hashing), and pagination size",
+        "Legal and privacy: GDPR content and personal data on mentions.html (email addresses, bookings), and server logs printing full error objects",
+        "Test coverage: only the créneaux routes have tests; auth and the booking race condition are not covered"
+      ],
+      "steps": [
+        {
+          "action": "read_file",
+          "argument": "package.json",
+          "goal": "Identify the technology stack, dependencies, and start scripts to locate the server entry point"
+        },
+        {
+          "action": "read_file",
+          "argument": "src/server.js",
+          "goal": "Read the Express server entry point. I want to see how routes, middleware (helmet, compression, rate limiting) and static files are set up."
+        },
+        {
+          "action": "read_file",
+          "argument": "src/routes/creneaux.js",
+          "goal": "Read the main booking routes to see how user input is validated and how SQL queries are built (security), plus how authentication is applied"
+        },
+        {
+          "action": "read_file",
+          "argument": "src/routes/auth.js",
+          "goal": "Read the authentication routes (login/registration forms, password hashing with bcrypt, JWT issuance, rate limiting) to check how user input and data access are handled in security-sensitive areas"
+        }
+      ],
+      "source": "agent (claude:opus)"
+    },
+    "patches": {
+      "proven": 1,
+      "proposed": 7,
+      "combined": {
+        "left_out": [],
+        "proven": 1,
+        "all": 2
+      }
+    },
+    "step": "final",
+    "duration_s": 404.0,
+    "llm": {
+      "engine": "claude:opus",
+      "calls": 52,
+      "cache": 0,
+      "failures": 0,
+      "seconds": 372.9,
+      "tokens_in": 167800,
+      "tokens_out": 31067,
+      "tokens_cached": 0,
+      "api_cost_usd": 1.6618,
+      "remote_calls": 52,
+      "by_engine": [
+        {
+          "engine": "claude:opus",
+          "calls": 52,
+          "cache": 0,
+          "failures": 0,
+          "seconds": 372.9,
+          "tokens_in": 167800,
+          "tokens_out": 31067,
+          "tokens_cached": 0,
+          "api_cost_usd": 1.6618,
+          "remote_calls": 52
+        }
+      ],
+      "switch": null
+    },
+    "footprint": {
+      "duration_s": 404.0,
+      "llm_calls": 52,
+      "calls_cached": 0,
+      "tokens_in": 167800,
+      "tokens_out": 31067,
+      "tokens_cached": 0,
+      "api_cost_usd": 1.6618,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "gpu_samples": 376,
+      "gpu_avg_watts": 1.7,
+      "gpu_wh": 0.194,
+      "machine_wh": 3.928,
+      "remote_wh": 12.48,
+      "total_wh": 16.602,
+      "gco2e": 1.75,
+      "led_10w_minutes": 99.6,
+      "wh_per_finding": 0.8301,
+      "findings_without_llm": 11,
+      "findings_total": 20,
+      "assumptions": {
+        "machine_watts": 35.0,
+        "grid_gco2_kwh": 46.1,
+        "grid_source": "ADEME Base Empreinte, France electricity 2025, average consumption mix",
+        "remote_wh_per_call": 0.24,
+        "remote_gco2_per_call": 0.03,
+        "remote_source": "median Gemini Apps prompt, Google, Aug 2025 (no figure published for Claude)"
+      }
+    }
+  },
+  "findings": [
+    {
+      "axis": "security",
+      "rule": "sec.dependency",
+      "title": "Vulnerable dependency: tar 6.2.1",
+      "file": "package.json",
+      "line": 1,
+      "snippet": "tar@6.2.1",
+      "severity": "critical",
+      "fix": "Upgrade bcrypt to a version that uses tar 8.0.2 or later, or force that version with an \"overrides\" entry in package.json; then commit the lock file and run the tests again.",
+      "references": [
+        "OWASP A03:2025 Software Supply Chain Failures",
+        "GHSA-23hp-3jrh-7fpw",
+        "GHSA-34x7-hfp2-rc4v",
+        "GHSA-7c32-79xj-j3jp"
+      ],
+      "source": "osv-scanner",
+      "confidence": "high",
+      "detail": "tar 6.2.1: 22 known vulnerabilities, max CVSS 9.2 (GHSA-23hp-3jrh-7fpw, GHSA-34x7-hfp2-rc4v, GHSA-7c32-79xj-j3jp, GHSA-83g3-92jg-28cx, GHSA-8qq5-rm4j-mr97...). Version 8.0.2 fixes all of them. Transitive dependency, brought in by bcrypt. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server.",
+      "patch": "  \"engines\": {\n    \"node\": \">=20\"\n  },\n  \"overrides\": {\n    \"tar\": \"^8.0.2\"\n  },",
+      "patch_explanation": "Adds an npm \"overrides\" entry so the tar package that bcrypt pulls in resolves to 8.0.2 or later, which fixes all 22 reported vulnerabilities. Also recommended in the \"dependencies\" section (not shown here): raise bcrypt to \"^6.0.0\", which ships prebuilt binaries and no longer depends on tar or @mapbox/node-pre-gyp. The bcrypt hash/compare API is the same, so callers need no changes. Then run \"npm install\" to generate package-lock.json and commit it, so the deployed server installs the same versions. Run the test suite afterwards and confirm with \"npm ls tar\" that no tar older than 8.0.2 is left.",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "proposed: the rule cannot be re-run on this file alone",
+      "patch_file": "patches/f34d7c5895.diff",
+      "patch_diff": "--- a/package.json\n+++ b/package.json\n@@ -7,4 +7,7 @@\n   \"engines\": {\n     \"node\": \">=20\"\n+  },\n+  \"overrides\": {\n+    \"tar\": \"^8.0.2\"\n   },\n   \"scripts\": {\n",
+      "patch_checks": [],
+      "approval": [
+        "it changes the dependencies: packages must be installed, the lock file regenerated and the tests run"
+      ],
+      "id": "f34d7c5895"
+    },
+    {
+      "axis": "accessibility",
+      "rule": "a11y.img-alt",
+      "title": "Image without a text alternative",
+      "file": "public/index.html",
+      "line": 68,
+      "snippet": "<img src=\"img/plan.svg\" width=\"480\" height=\"300\">",
+      "severity": "major",
+      "fix": "Add an alt attribute that conveys what the image means, or alt=\"\" if it is decorative.",
+      "references": [
+        "RGAA 1.1",
+        "WCAG 1.1.1 (A)"
+      ],
+      "source": "rule+html-validate",
+      "confidence": "high",
+      "detail": "Image \"img/plan.svg\" has no alt attribute.",
+      "patch": "      <img src=\"img/plan.svg\" width=\"480\" height=\"300\" alt=\"Plan d'accès à la piscine, 12 avenue des Tilleuls, près de l'arrêt « Piscine » des bus 21 et 64\">Ce plan d'accès donne une information, donc il a besoin d'un texte alternatif qui décrit ce qu'il montre.",
+      "patch_explanation": "Adds an alt attribute in French to the access map image, matching the page language. The map carries information, so alt=\"\" would be wrong. The alt text restates where the pool is and the nearby bus stop. If the SVG shows more detail, such as parking or entrances, extend the alt text or add a text description next to the image. No changes are needed outside this line.",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "proven: the rule no longer fires on the patched copy, and no other check fails",
+      "patch_file": "patches/e6dcbb1fee.diff",
+      "patch_diff": "--- a/public/index.html\n+++ b/public/index.html\n@@ -66,5 +66,5 @@\n       <h2 id=\"titre-acces\">Accès</h2>\n       <p>12 avenue des Tilleuls · bus 21 et 64, arrêt « Piscine ».</p>\n-      <img src=\"img/plan.svg\" width=\"480\" height=\"300\">\n+      <img src=\"img/plan.svg\" width=\"480\" height=\"300\" alt=\"Plan d'accès à la piscine, 12 avenue des Tilleuls, près de l'arrêt « Piscine » des bus 21 et 64\">Ce plan d'accès donne une information, donc il a besoin d'un texte alternatif qui décrit ce qu'il montre.\n       <p>\n         <a href=\"https://www.transports.example/lignes/21\" rel=\"noopener noreferrer\" target=\"_blank\">\n",
+      "patch_checks": [],
+      "approval": [],
+      "id": "e6dcbb1fee"
+    },
+    {
+      "axis": "security",
+      "rule": "sec.dependency",
+      "title": "Vulnerable dependency: body-parser 1.20.3",
+      "file": "package.json",
+      "line": 1,
+      "snippet": "body-parser@1.20.3",
+      "severity": "major",
+      "fix": "Upgrade express to a version that uses body-parser 1.20.9 or later, or force that version with an \"overrides\" entry in package.json; then commit the lock file and run the tests again.",
+      "references": [
+        "OWASP A03:2025 Software Supply Chain Failures",
+        "GHSA-27r3-jxmh-p828",
+        "GHSA-v422-hmwv-36x6"
+      ],
+      "source": "osv-scanner",
+      "confidence": "high",
+      "detail": "body-parser 1.20.3: 2 known vulnerabilities, max CVSS 7.5 (GHSA-27r3-jxmh-p828, GHSA-v422-hmwv-36x6). Version 1.20.9 fixes all of them. Transitive dependency, brought in by express. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server.",
+      "patch": "  \"engines\": {\n    \"node\": \">=20\"\n  },\n  \"overrides\": {\n    \"body-parser\": \"^1.20.9\"\n  },",
+      "patch_explanation": "Adds an \"overrides\" entry in package.json so that express uses body-parser 1.20.9 or a later 1.x version. This fixes GHSA-27r3-jxmh-p828 and GHSA-v422-hmwv-36x6 and keeps the express 4 API the same. If body-parser is also listed under \"dependencies\", its range there must also be raised to ^1.20.9, or npm will report a conflict with the override. After that, run npm install, commit the new package-lock.json so the server installs the same versions, and run the tests again. Upgrading express to a version that already depends on body-parser 1.20.9 or later is another option, and the override can then be removed.",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "proposed: the rule cannot be re-run on this file alone",
+      "patch_file": "patches/0f2cb9b568.diff",
+      "patch_diff": "--- a/package.json\n+++ b/package.json\n@@ -7,4 +7,7 @@\n   \"engines\": {\n     \"node\": \">=20\"\n+  },\n+  \"overrides\": {\n+    \"body-parser\": \"^1.20.9\"\n   },\n   \"scripts\": {\n",
+      "patch_checks": [],
+      "approval": [
+        "it changes the dependencies: packages must be installed, the lock file regenerated and the tests run"
+      ],
+      "id": "0f2cb9b568"
+    },
+    {
+      "axis": "security",
+      "rule": "sec.dependency",
+      "title": "Vulnerable dependency: path-to-regexp 0.1.12",
+      "file": "package.json",
+      "line": 1,
+      "snippet": "path-to-regexp@0.1.12",
+      "severity": "major",
+      "fix": "Upgrade express to a version that uses path-to-regexp 0.1.13 or later, or force that version with an \"overrides\" entry in package.json; then commit the lock file and run the tests again.",
+      "references": [
+        "OWASP A03:2025 Software Supply Chain Failures",
+        "GHSA-37ch-88jc-xwx2"
+      ],
+      "source": "osv-scanner",
+      "confidence": "high",
+      "detail": "path-to-regexp 0.1.12: 1 known vulnerability, max CVSS 7.5 (GHSA-37ch-88jc-xwx2). Version 0.1.13 fixes all of them. Transitive dependency, brought in by express. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server.",
+      "patch": "  \"engines\": {\n    \"node\": \">=20\"\n  },\n  \"overrides\": {\n    \"express\": {\n      \"path-to-regexp\": \"~0.1.13\"\n    }\n  },",
+      "patch_explanation": "Adds an \"overrides\" entry so npm installs path-to-regexp 0.1.13 or a later 0.1.x release under express, which fixes GHSA-37ch-88jc-xwx2. Staying on the 0.1.x line keeps the Express 4 routing API working. Upgrading express to a 4.x release that already depends on path-to-regexp >= 0.1.13 is also a valid fix, and the override can be removed once that is done. Run `npm install`, commit the new package-lock.json so the deployed server resolves the same versions, and run the tests again.",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "proposed: the rule cannot be re-run on this file alone",
+      "patch_file": "patches/b6de2d603c.diff",
+      "patch_diff": "--- a/package.json\n+++ b/package.json\n@@ -7,4 +7,9 @@\n   \"engines\": {\n     \"node\": \">=20\"\n+  },\n+  \"overrides\": {\n+    \"express\": {\n+      \"path-to-regexp\": \"~0.1.13\"\n+    }\n   },\n   \"scripts\": {\n",
+      "patch_checks": [],
+      "approval": [
+        "it changes the dependencies: packages must be installed, the lock file regenerated and the tests run"
+      ],
+      "id": "b6de2d603c"
+    },
+    {
+      "axis": "security",
+      "rule": "sec.dependency",
+      "title": "Vulnerable dependency: qs 6.13.0",
+      "file": "package.json",
+      "line": 1,
+      "snippet": "qs@6.13.0",
+      "severity": "major",
+      "fix": "Upgrade express to a version that uses qs 6.16.1 or later, or force that version with an \"overrides\" entry in package.json; then commit the lock file and run the tests again.",
+      "references": [
+        "OWASP A03:2025 Software Supply Chain Failures",
+        "GHSA-4mjr-xmp4-gh2g",
+        "GHSA-6pq8-jhm2-2vcw",
+        "GHSA-6rw7-vpxm-498p"
+      ],
+      "source": "osv-scanner",
+      "confidence": "high",
+      "detail": "qs 6.13.0: 5 known vulnerabilities, max CVSS 6.3 (GHSA-4mjr-xmp4-gh2g, GHSA-6pq8-jhm2-2vcw, GHSA-6rw7-vpxm-498p, GHSA-q8mj-m7cp-5q26, GHSA-w7fw-mjwx-w883). Version 6.16.1 fixes all of them. Transitive dependency, brought in by express. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server.",
+      "patch": "  \"engines\": {\n    \"node\": \">=20\"\n  },\n  \"overrides\": {\n    \"qs\": \"^6.16.1\"\n  },",
+      "patch_explanation": "Adds an npm \"overrides\" entry so every copy of qs, including the one pulled in through express, resolves to 6.16.1 or later. This fixes all five listed advisories. If package.json already has an \"overrides\" block further down, merge the qs entry into it so the key isn't duplicated. Run \"npm install\" to create package-lock.json, then commit the lock file. Check the result with \"npm ls qs\" and run the test suite again.",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "proposed: the rule cannot be re-run on this file alone",
+      "patch_file": "patches/d0cc630fad.diff",
+      "patch_diff": "--- a/package.json\n+++ b/package.json\n@@ -7,4 +7,7 @@\n   \"engines\": {\n     \"node\": \">=20\"\n+  },\n+  \"overrides\": {\n+    \"qs\": \"^6.16.1\"\n   },\n   \"scripts\": {\n",
+      "patch_checks": [],
+      "approval": [
+        "it changes the dependencies: packages must be installed, the lock file regenerated and the tests run"
+      ],
+      "id": "d0cc630fad"
+    },
+    {
+      "axis": "security",
+      "rule": "sec.dependency",
+      "title": "Vulnerable dependency: compression 1.7.5",
+      "file": "package.json",
+      "line": 18,
+      "snippet": "compression@1.7.5",
+      "severity": "major",
+      "fix": "Upgrade compression to 1.8.2 or later (npm install compression@^1.8.2), then run the tests again.",
+      "references": [
+        "OWASP A03:2025 Software Supply Chain Failures",
+        "GHSA-vc2v-76pw-4v95"
+      ],
+      "source": "osv-scanner",
+      "confidence": "high",
+      "detail": "compression 1.7.5: 1 known vulnerability, max CVSS 7.5 (GHSA-vc2v-76pw-4v95). Version 1.8.2 fixes all of them. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server.",
+      "patch": "    \"compression\": \"1.8.2\",",
+      "patch_explanation": "Pins compression to 1.8.2, which fixes GHSA-vc2v-76pw-4v95. Keeps the exact-version style used by the other dependencies, so the deployed server gets the same version. The 1.x API is unchanged, so the existing app.use(compression()) call keeps working. Run npm install to update node_modules, then npm test. Commit the generated package-lock.json so builds resolve the same versions everywhere.",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "proposed: the rule cannot be re-run on this file alone",
+      "patch_file": "patches/a65d34e3e1.diff",
+      "patch_diff": "--- a/package.json\n+++ b/package.json\n@@ -16,5 +16,5 @@\n     \"bcrypt\": \"5.1.1\",\n     \"better-sqlite3\": \"11.7.0\",\n-    \"compression\": \"1.7.5\",\n+    \"compression\": \"1.8.2\",\n     \"express\": \"4.21.2\",\n     \"express-rate-limit\": \"7.4.1\",\n",
+      "patch_checks": [],
+      "approval": [
+        "it changes the dependencies: packages must be installed, the lock file regenerated and the tests run"
+      ],
+      "id": "a65d34e3e1"
+    },
+    {
+      "axis": "security",
+      "rule": "sec.secret",
+      "title": "Demo account with default password always created",
+      "file": "scripts/initialiser.js",
+      "line": 13,
+      "snippet": "  .run(\"demo@tilleuls.example\", \"$2b$12$Q9Zx0n0pM2s7mJbq3b3C1eS1wGq7l0JxWvZ7uS0kq5fJ3o9bX7H2u\");",
+      "severity": "major",
+      "fix": "Only create the demo account in development or test, for example behind an explicit flag or a NODE_ENV check. Otherwise, read the demo password from an environment variable or generate a random one at setup time and hash it then. Also remove the hard-coded hash from the code and the password hint from the comment.",
+      "references": [
+        "CWE-798"
+      ],
+      "source": "llm:opus",
+      "confidence": "high",
+      "detail": "The init script always inserts a demo account. Its bcrypt hash is hard-coded, and line 1 says the password is a known default (\"demo...\", \"à changer\"). Nothing checks which environment the script runs in, so if it runs against a production database, anyone who knows or guesses the default password can log in as demo@tilleuls.example. The hash itself is also in the source code, which allows offline cracking.",
+      "patch": "",
+      "patch_explanation": "",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "",
+      "patch_file": "",
+      "patch_diff": "",
+      "patch_checks": [],
+      "approval": [],
+      "id": "442d70fb64"
+    },
+    {
+      "axis": "security",
+      "rule": "sec.llm",
+      "title": "One swimmer can book all the places",
+      "file": "src/routes/creneaux.js",
+      "line": 30,
+      "snippet": "  db.prepare(\"INSERT INTO reservations (creneau_id, nageur_id) VALUES (?, ?)\").run(creneauId, nageurId);",
+      "severity": "major",
+      "fix": "Add UNIQUE(creneau_id, nageur_id) to the reservations schema and return 409 when that rule is broken. You can also limit bookings per user and per day, and put a rate limiter on this route.",
+      "references": [
+        "OWASP A01:2025 Broken Access Control",
+        "CWE-862"
+      ],
+      "source": "llm:opus",
+      "confidence": "high",
+      "detail": "The reservations table in scripts/initialiser.js has no UNIQUE(creneau_id, nageur_id) rule. The booking transaction also never checks whether this swimmer already holds the slot. The booking route has no rate limit, unlike the login route in auth.js. So one logged-in account can call POST /api/creneaux/:id/reservation over and over until places_restantes reaches 0, which blocks every other swimmer. (found by the whole-repo pass)",
+      "patch": "const reserver = db.transaction(function (creneauId, nageurId) {\n  const existe = db.prepare(\"SELECT 1 FROM reservations WHERE creneau_id = ? AND nageur_id = ?\").get(creneauId, nageurId);\n  if (existe) return \"deja\";\n  const maj = db.prepare(\"UPDATE creneaux SET places_restantes = places_restantes - 1 WHERE id = ? AND places_restantes > 0\")\n    .run(creneauId);\n  if (maj.changes === 0) return \"complet\";\n  db.prepare(\"INSERT INTO reservations (creneau_id, nageur_id) VALUES (?, ?)\").run(creneauId, nageurId);\n  return \"ok\";\n});\n\nrouter.post(\"/:id************\", authentifier, function (req, res) {\n  const id = Number(req.params.id);\n  if (!Number.isInteger(id)) return res.status(400).json({ erreur: \"Créneau invalide\" });\n  let resultat;\n  try {\n    resultat = reserver(id, req.utilisateur.id);\n  } catch (err) {\n    if (err && err.code === \"SQLITE_CONSTRAINT_UNIQUE\") return res.status(409).json({ erreur: \"Créneau déjà réservé\" });\n    throw err;\n  }\n  if (resultat === \"deja\") return res.status(409).json({ erreur: \"Créneau déjà réservé\" });\n  if (resultat === \"complet\") return res.status(409).json({ erreur: \"Créneau complet\" });\n  res.status(201).json({ ok: true });\n});",
+      "patch_explanation": "The booking transaction now checks whether the swimmer already holds the slot before it lowers places_restantes. If so it returns 409 \"Créneau déjà réservé\", and the route keeps its URL and its 201/409 responses. A UNIQUE constraint violation is also caught and turned into the same 409, so the database constraint can back up the check. Outside these lines: add UNIQUE(creneau_id, nageur_id) to the reservations table in scripts/initialiser.js. Existing databases need a migration that removes duplicate rows and then creates a UNIQUE index on (creneau_id, nageur_id). Optionally, add an express-rate-limit limiter to this route, set up like the one in src/routes/auth.js.",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "proposed: model finding, no rule to run again; review it",
+      "patch_file": "patches/e63e1194d4.diff",
+      "patch_diff": "--- a/src/routes/creneaux.js\n+++ b/src/routes/creneaux.js\n@@ -25,15 +25,25 @@\n \n const reserver = db.transaction(function (creneauId, nageurId) {\n+  const existe = db.prepare(\"SELECT 1 FROM reservations WHERE creneau_id = ? AND nageur_id = ?\").get(creneauId, nageurId);\n+  if (existe) return \"deja\";\n   const maj = db.prepare(\"UPDATE creneaux SET places_restantes = places_restantes - 1 WHERE id = ? AND places_restantes > 0\")\n     .run(creneauId);\n-  if (maj.changes === 0) return false;\n+  if (maj.changes === 0) return \"complet\";\n   db.prepare(\"INSERT INTO reservations (creneau_id, nageur_id) VALUES (?, ?)\").run(creneauId, nageurId);\n-  return true;\n+  return \"ok\";\n });\n \n-router.post(\"/:id/reservation\", authentifier, function (req, res) {\n+router.post(\"/:id************\", authentifier, function (req, res) {\n   const id = Number(req.params.id);\n   if (!Number.isInteger(id)) return res.status(400).json({ erreur: \"Créneau invalide\" });\n-  if (!reserver(id, req.utilisateur.id)) return res.status(409).json({ erreur: \"Créneau complet\" });\n+  let resultat;\n+  try {\n+    resultat = reserver(id, req.utilisateur.id);\n+  } catch (err) {\n+    if (err && err.code === \"SQLITE_CONSTRAINT_UNIQUE\") return res.status(409).json({ erreur: \"Créneau déjà réservé\" });\n+    throw err;\n+  }\n+  if (resultat === \"deja\") return res.status(409).json({ erreur: \"Créneau déjà réservé\" });\n+  if (resultat === \"complet\") return res.status(409).json({ erreur: \"Créneau complet\" });\n   res.status(201).json({ ok: true });\n });\n",
+      "patch_checks": [],
+      "approval": [],
+      "id": "e63e1194d4"
+    },
+    {
+      "axis": "green",
+      "rule": "green.llm",
+      "title": "Post-booking refetch hits stale public cache",
+      "file": "public/js/app.js",
+      "line": 52,
+      "snippet": "  chargerCreneaux();",
+      "severity": "major",
+      "fix": "Have the POST return the updated slot (id, places_restantes) and update only that <li> in the page. Don't reload the full list. Give the list a short private cache or `no-cache` with an ETag so a refresh revalidates instead of returning stale data.",
+      "references": [
+        "RWEB 0072",
+        "RGESN 6.2"
+      ],
+      "source": "llm:opus",
+      "confidence": "high",
+      "detail": "After a booking, the client fetches the whole slot list again to update the remaining places. The server sends that list with `Cache-Control: public, max-age=60` (creneaux.js line 16), so the browser can answer the refetch from its cache with the old counts. The request and the DOM rebuild then cost resources and the user still sees stale data. The POST also returns only `{ ok: true }` (creneaux.js line 38), so the client has nothing it can use to update just the one slot it booked. (found by the whole-repo pass)",
+      "patch": "  const reponse = await fetch(API + \"/\" + id + \"/reservation\", {\n    method: \"POST\",\n    headers: { Authorization: \"Bearer \" + jeton },\n  });\n  document.getElementById(\"texte-affluence\").textContent =\n    reponse.ok ? \"Créneau réservé.\" : \"Ce créneau n'est plus disponible.\";\n  const donnees = await reponse.json().catch(function () { return null; });\n  const creneau = donnees && donnees.creneau;\n  const li = document.querySelector('#liste-creneaux li[data-id=\"' + CSS.escape(String(id)) + '\"]');\n  if (creneau && li) {\n    const texte = li.querySelector(\"span\");\n    texte.textContent = texte.textContent.replace(/\\d+ places $/, creneau.places_restantes + \" places \");\n  }\n}",
+      "patch_explanation": "After a booking, the page now updates only the booked slot's place count from the POST response instead of reloading the whole slot list. In chargerCreneaux (public/js/app.js), add `li.dataset.id = c.id;` after `li.className = \"creneau\";` so the slot's <li> can be found. In creneaux.js line 38, return `{ ok: true, creneau: { id, places_restantes } }` with the updated count (also send `creneau` on the \"no longer available\" error if possible). In creneaux.js line 16, replace `public, max-age=60` with `private, no-cache` and send an ETag (Express's default ETag on res.json is enough), so a refresh checks with the server instead of showing old counts. The `{ ok: true }` field stays, so other callers keep working.",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "proposed: the patched file does not parse (JavaScript syntax error: Node.js v22.23.5)",
+      "patch_file": "patches/dc6c184821.diff",
+      "patch_diff": "--- a/public/js/app.js\n+++ b/public/js/app.js\n@@ -50,5 +50,12 @@\n   document.getElementById(\"texte-affluence\").textContent =\n     reponse.ok ? \"Créneau réservé.\" : \"Ce créneau n'est plus disponible.\";\n-  chargerCreneaux();\n+  const donnees = await reponse.json().catch(function () { return null; });\n+  const creneau = donnees && donnees.creneau;\n+  const li = document.querySelector('#liste-creneaux li[data-id=\"' + CSS.escape(String(id)) + '\"]');\n+  if (creneau && li) {\n+    const texte = li.querySelector(\"span\");\n+    texte.textContent = texte.textContent.replace(/\\d+ places $/, creneau.places_restantes + \" places \");\n+  }\n+}\n }\n \n",
+      "patch_checks": [],
+      "approval": [],
+      "id": "dc6c184821"
+    },
+    {
+      "axis": "accessibility",
+      "rule": "a11y.html-validate",
+      "title": "Accessibility issue reported by html-validate",
+      "file": "public/index.html",
+      "line": 53,
+      "snippet": "<form id=\"form-creneau\">",
+      "severity": "minor",
+      "fix": "Fix the markup according to the html-validate rule.",
+      "references": [
+        "RGAA 8.2"
+      ],
+      "source": "html-validate",
+      "confidence": "high",
+      "detail": "html-validate wcag/h32: <form> element must have a submit button",
+      "patch": "",
+      "patch_explanation": "",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "",
+      "patch_file": "",
+      "patch_diff": "",
+      "patch_checks": [],
+      "approval": [],
+      "id": "722ec95194"
+    },
+    {
+      "axis": "accessibility",
+      "rule": "a11y.llm",
+      "title": "Legal page drops shared header, navigation and footer",
+      "file": "public/mentions.html",
+      "line": 10,
+      "snippet": "  <main id=\"contenu\">",
+      "severity": "minor",
+      "fix": "Put the same header (logo and <nav aria-label=\"Navigation principale\"> with links pointing to index.html#horaires and the other sections), the same skip link and the same footer on mentions.html, ideally from a shared template so both pages stay identical.",
+      "references": [],
+      "source": "llm:opus",
+      "confidence": "high",
+      "detail": "public/index.html has a header with the logo, a main navigation menu, a skip link and a footer. public/mentions.html goes straight into <main> and has none of them: no banner, no navigation landmark, no footer. People using assistive technology lose the landmarks and menu they found on the home page. The only way to reach other sections is the 'Retour à l'accueil' link, so the two pages are not built the same way and the navigation is inconsistent (WCAG 3.2.3 / 2.4.5). (found by the whole-repo pass)",
+      "patch": "",
+      "patch_explanation": "",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "",
+      "patch_file": "",
+      "patch_diff": "",
+      "patch_checks": [],
+      "approval": [],
+      "id": "42d040b94c"
+    },
+    {
+      "axis": "security",
+      "rule": "sec.no-lockfile",
+      "title": "No dependency lock file",
+      "file": "package.json",
+      "line": 1,
+      "snippet": "{",
+      "severity": "minor",
+      "fix": "Commit package-lock.json, poetry.lock or pinned requirements for reproducible builds.",
+      "references": [
+        "OWASP A03:2025 Software Supply Chain Failures"
+      ],
+      "source": "rule",
+      "confidence": "high",
+      "detail": "package.json without a lock file.",
+      "patch": "",
+      "patch_explanation": "",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "",
+      "patch_file": "",
+      "patch_diff": "",
+      "patch_checks": [],
+      "approval": [],
+      "id": "14fb6ec7aa"
+    },
+    {
+      "axis": "security",
+      "rule": "sec.dependency",
+      "title": "Vulnerable dependency: @eslint/plugin-kit 0.2.8",
+      "file": "package.json",
+      "line": 1,
+      "snippet": "@eslint/plugin-kit@0.2.8",
+      "severity": "minor",
+      "fix": "Upgrade eslint to a version that uses @eslint/plugin-kit 0.3.4 or later, or force that version with an \"overrides\" entry in package.json; then commit the lock file and run the tests again.",
+      "references": [
+        "OWASP A03:2025 Software Supply Chain Failures",
+        "GHSA-xffm-g5w8-qvg7"
+      ],
+      "source": "osv-scanner",
+      "confidence": "high",
+      "detail": "@eslint/plugin-kit 0.2.8: 1 known vulnerability, max CVSS 2.3 (GHSA-xffm-g5w8-qvg7). Version 0.3.4 fixes all of them. Transitive dependency, brought in by eslint. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server.",
+      "patch": "",
+      "patch_explanation": "",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "",
+      "patch_file": "",
+      "patch_diff": "",
+      "patch_checks": [],
+      "approval": [],
+      "id": "52001506d2"
+    },
+    {
+      "axis": "security",
+      "rule": "sec.dependency",
+      "title": "Vulnerable dependency: on-headers 1.0.2",
+      "file": "package.json",
+      "line": 1,
+      "snippet": "on-headers@1.0.2",
+      "severity": "minor",
+      "fix": "Upgrade compression to a version that uses on-headers 1.1.0 or later, or force that version with an \"overrides\" entry in package.json; then commit the lock file and run the tests again.",
+      "references": [
+        "OWASP A03:2025 Software Supply Chain Failures",
+        "GHSA-76c9-3jph-rj3q"
+      ],
+      "source": "osv-scanner",
+      "confidence": "high",
+      "detail": "on-headers 1.0.2: 1 known vulnerability, max CVSS 3.4 (GHSA-76c9-3jph-rj3q). Version 1.1.0 fixes all of them. Transitive dependency, brought in by compression. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server.",
+      "patch": "",
+      "patch_explanation": "",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "",
+      "patch_file": "",
+      "patch_diff": "",
+      "patch_checks": [],
+      "approval": [],
+      "id": "65c02f6ea8"
+    },
+    {
+      "axis": "security",
+      "rule": "sec.llm",
+      "title": "Token trusted without checking the account",
+      "file": "src/middleware/authentification.js",
+      "line": 8,
+      "snippet": "    req.utilisateur = jwt.verify(jeton, process.env.JWT_SECRET, { algorithms: [\"HS256\"] });",
+      "severity": "minor",
+      "fix": "In authentifier, check that req.utilisateur.id still exists in nageurs. Use a shorter token lifetime, or a token version or revocation field, and add the deletion job that the legal notice promises.",
+      "references": [
+        "OWASP A01:2025 Broken Access Control",
+        "CWE-862"
+      ],
+      "source": "llm:opus",
+      "confidence": "high",
+      "detail": "auth.js issues tokens that last 30 days. The middleware only checks the signature and never looks up the swimmer in the nageurs table. mentions.html promises that accounts are deleted after one year of inactivity, but nothing in the code does this. Even if an account is deleted or blocked, its token keeps working, and bookings can be made for a nageur_id that no longer exists. (found by the whole-repo pass)",
+      "patch": "",
+      "patch_explanation": "",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "",
+      "patch_file": "",
+      "patch_diff": "",
+      "patch_checks": [],
+      "approval": [],
+      "id": "7425e72ecd"
+    },
+    {
+      "axis": "green",
+      "rule": "green.llm",
+      "title": "Below-the-fold map image not lazy-loaded",
+      "file": "public/index.html",
+      "line": 68,
+      "snippet": "      <img src=\"img/plan.svg\" width=\"480\" height=\"300\">",
+      "severity": "minor",
+      "fix": "Add loading=\"lazy\" and decoding=\"async\" to the img tag, so it is only fetched when it comes close to the viewport.",
+      "references": [
+        "RWEB 0046",
+        "RGESN 6.5"
+      ],
+      "source": "llm:opus",
+      "confidence": "high",
+      "detail": "The access map sits in the last section of the page, so the first screen doesn't need it. Without loading=\"lazy\", the browser downloads it immediately on every visit, even when the visitor never scrolls down to it.",
+      "patch": "",
+      "patch_explanation": "",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "",
+      "patch_file": "",
+      "patch_diff": "",
+      "patch_checks": [],
+      "approval": [],
+      "id": "a605da364c"
+    },
+    {
+      "axis": "green",
+      "rule": "green.llm",
+      "title": "Date formatter rebuilt on every call",
+      "file": "public/js/app.js",
+      "line": 4,
+      "snippet": "  return new Intl.DateTimeFormat(\"fr-FR\", { weekday: \"long\", hour: \"2-digit\", minute: \"2-digit\" }).format(new Date(iso));",
+      "severity": "minor",
+      "fix": "Create the formatter once at module level (const FORMAT_HEURE = new Intl.DateTimeFormat(...)) and reuse it. In the loop, format c.debut once into a local variable and use it for both the text and the aria-label.",
+      "references": [
+        "RWEB 0016",
+        "RGESN 6.2"
+      ],
+      "source": "llm:opus",
+      "confidence": "high",
+      "detail": "Every call to formaterHeure creates a new Intl.DateTimeFormat object, and creating one is costly. The loop in chargerCreneaux calls it twice for each slot (lines 28 and 32), so the same formatter is built 2×N times and each date is formatted twice.",
+      "patch": "",
+      "patch_explanation": "",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "",
+      "patch_file": "",
+      "patch_diff": "",
+      "patch_checks": [],
+      "approval": [],
+      "id": "80461b3a6e"
+    },
+    {
+      "axis": "green",
+      "rule": "green.dom-access",
+      "title": "Same DOM element looked up repeatedly",
+      "file": "public/js/app.js",
+      "line": 11,
+      "snippet": "document.getElementById(\"texte-affluence\").textContent = presents + \" nageurs sur \" + capacite + \" places\";",
+      "severity": "minor",
+      "fix": "Keep the element in a variable instead of querying it every time.",
+      "references": [
+        "creedengo GCI11",
+        "RWEB 0057"
+      ],
+      "source": "rule",
+      "confidence": "high",
+      "detail": "\"texte-affluence\" is looked up 3 times in the DOM.",
+      "patch": "",
+      "patch_explanation": "",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "",
+      "patch_file": "",
+      "patch_diff": "",
+      "patch_checks": [],
+      "approval": [],
+      "id": "cd5fe742fb"
+    },
+    {
+      "axis": "green",
+      "rule": "green.polling",
+      "title": "Polling continues while the tab is hidden",
+      "file": "public/js/app.js",
+      "line": 58,
+      "snippet": "setInterval(chargerAffluence, 60 * 1000);",
+      "severity": "minor",
+      "fix": "Pause the polling when document.visibilityState is 'hidden' (listen for the visibilitychange event), and refresh once when the tab becomes visible again. You could also use server-sent events, or a longer interval with an ETag/304 response.",
+      "references": [
+        "RWEB 0021",
+        "RGESN 6.2"
+      ],
+      "source": "llm:opus",
+      "confidence": "high",
+      "detail": "The page asks the server for the attendance count every minute, forever, even when the tab is in the background or nobody is looking at it. This causes network requests and server load for nothing.",
+      "patch": "",
+      "patch_explanation": "",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "",
+      "patch_file": "",
+      "patch_diff": "",
+      "patch_checks": [],
+      "approval": [],
+      "id": "52ad7af8bf"
+    },
+    {
+      "axis": "green",
+      "rule": "green.llm",
+      "title": "SQL statements recompiled on every request",
+      "file": "src/routes/creneaux.js",
+      "line": 21,
+      "snippet": "  const { presents, capacite } = db.prepare(\"SELECT presents, capacite FROM affluence WHERE id = 1\").get();",
+      "severity": "minor",
+      "fix": "Follow the pattern in auth.js: prepare the occupancy, UPDATE and INSERT statements once at module level. For the list, prepare one statement per allowed sort column ahead of time (TRI has only 3 values) and choose the right one at request time.",
+      "references": [
+        "RWEB 0016",
+        "RGESN 6.2"
+      ],
+      "source": "llm:opus",
+      "confidence": "high",
+      "detail": "src/routes/auth.js prepares its statement once when the module loads (line 9, `parEmail`). creneaux.js doesn't do this. It calls db.prepare() inside every handler: the slot list (lines 12-14), the occupancy query here, and both statements in the reservation transaction (lines 27 and 30). So SQLite parses and plans the same SQL again on every call. The occupancy endpoint is polled every minute by every open tab (app.js line 58), so this extra CPU work adds up. (found by the whole-repo pass)",
+      "patch": "",
+      "patch_explanation": "",
+      "status": "kept",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "",
+      "patch_file": "",
+      "patch_diff": "",
+      "patch_checks": [],
+      "approval": [],
+      "id": "e1ae65d402"
+    }
+  ],
+  "to_confirm": [
+    {
+      "axis": "security",
+      "rule": "sec.missing-endpoint",
+      "title": "Call to a route or page that does not exist",
+      "file": "public/js/app.js",
+      "line": 42,
+      "snippet": "window.location.href = \"connexion.html?retour=\" + encodeURIComponent(\"#creneaux\");",
+      "severity": "major",
+      "fix": "Declare the route the client calls (or fix the URL in the client), and add a test that requests it.",
+      "references": [
+        "CWE-1164",
+        "OWASP A06:2025 Insecure Design"
+      ],
+      "source": "rule",
+      "confidence": "medium",
+      "detail": "The code sends the user to connexion.html, and no such page exists in the repository. The feature is broken for every user; check whether the route is built in a way Prisme does not follow.",
+      "patch": "",
+      "patch_explanation": "",
+      "status": "to_confirm",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "",
+      "patch_file": "",
+      "patch_diff": "",
+      "patch_checks": [],
+      "approval": [],
+      "id": "8ef179945d"
+    },
+    {
+      "axis": "security",
+      "rule": "sec.llm",
+      "title": "Login rate limit is shared by all users",
+      "file": "src/routes/auth.js",
+      "line": 8,
+      "snippet": "const limiteur = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: \"draft-7\", legacyHeaders: false });",
+      "severity": "major",
+      "fix": "In server.js, set app.set('trust proxy', 1), or the exact number of proxy hops, so the limiter sees the real client IP. You can also add a second limit keyed on the email address.",
+      "references": [
+        "OWASP A02:2025 Security Misconfiguration"
+      ],
+      "source": "llm:opus",
+      "confidence": "low",
+      "detail": "src/server.js only listens on 127.0.0.1, so the app runs behind a reverse proxy, but it never sets 'trust proxy'. Every request then shows up with req.ip = 127.0.0.1, so the 10 tries per 15 minutes in auth.js are counted for everyone together. Any visitor can block logins for the whole town, and you cannot limit a single attacker by IP. (found by the whole-repo pass) To confirm: The limiter on line 8 uses the default key, which is req.ip. So if the app really sits behind a local reverse proxy and 'trust proxy' is not set, every visitor",
+      "patch": "",
+      "patch_explanation": "",
+      "status": "to_confirm",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "",
+      "patch_file": "",
+      "patch_diff": "",
+      "patch_checks": [],
+      "approval": [],
+      "id": "09bbc2274e"
+    },
+    {
+      "axis": "security",
+      "rule": "sec.llm",
+      "title": "Past slots can still be booked",
+      "file": "src/routes/creneaux.js",
+      "line": 36,
+      "snippet": "  if (!Number.isInteger(id)) return res.status(400).json({ erreur: \"Créneau invalide\" });",
+      "severity": "minor",
+      "fix": "Add `AND debut >= datetime('now')` (or check that the slot exists and is in the future) to the UPDATE in the reserver transaction.",
+      "references": [],
+      "source": "llm:opus",
+      "confidence": "low",
+      "detail": "The list route only shows slots where debut >= datetime('now'), and app.js only offers those. The booking route trusts any whole-number id and does not check the date again. A request made by hand can therefore book a slot that has already started or ended. (found by the whole-repo pass) To confirm: The route really does check nothing but Number.isInteger. The time check, if there is one, would be in the body of reserver(), and that is cut off in this excer",
+      "patch": "",
+      "patch_explanation": "",
+      "status": "to_confirm",
+      "reject_reason": "",
+      "severity_note": "",
+      "patch_status": "",
+      "patch_file": "",
+      "patch_diff": "",
+      "patch_checks": [],
+      "approval": [],
+      "id": "7cd09bb5d3"
+    }
+  ],
+  "rejected": []
+}

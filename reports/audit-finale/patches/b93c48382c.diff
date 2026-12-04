@@ -1,0 +1,21 @@
+--- a/routes/trajets.js
++++ b/routes/trajets.js
+@@ -16,10 +16,14 @@
+   const ville = req.query.ville || "";
+   const sql = "SELECT t.*, m.prenom, m.telephone, m.email, m.avatar FROM trajets t JOIN membres m ON m.id = t.conducteur_id " +
+-    "WHERE t.depart LIKE '%" + ville + "%' ORDER BY t.date";
+-  db.all(sql, async function (err, lignes) {
++    "WHERE t.depart LIKE ? ORDER BY t.date";
++  db.all(sql, ["%" + String(ville) + "%"], async function (err, lignes) {
+     if (err) return next(err);
+     let liste = lignes;
+-    if (req.query.filtre) {
+-      liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });
++    const filtres = {
++      "trajet.prix <= 3": function (trajet) { return trajet.prix <= 3; },
++      "trajet.places >= 2": function (trajet) { return trajet.places >= 2; },
++    };
++    if (req.query.filtre && Object.prototype.hasOwnProperty.call(filtres, req.query.filtre)) {
++      liste = lignes.filter(filtres[req.query.filtre]);
+     }
+     for (const trajet of liste) {

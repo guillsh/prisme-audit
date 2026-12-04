@@ -1,0 +1,41 @@
+--- a/public/index.html
++++ b/public/index.html
+@@ -66,5 +66,5 @@
+       <h2 id="titre-acces">Accès</h2>
+       <p>12 avenue des Tilleuls · bus 21 et 64, arrêt « Piscine ».</p>
+-      <img src="img/plan.svg" width="480" height="300">
++      <img src="img/plan.svg" width="480" height="300" alt="Plan d'accès à la piscine, 12 avenue des Tilleuls, près de l'arrêt « Piscine » des bus 21 et 64">Ce plan d'accès donne une information, donc il a besoin d'un texte alternatif qui décrit ce qu'il montre.
+       <p>
+         <a href="https://www.transports.example/lignes/21" rel="noopener noreferrer" target="_blank">
+--- a/src/routes/creneaux.js
++++ b/src/routes/creneaux.js
+@@ -25,15 +25,25 @@
+ 
+ const reserver = db.transaction(function (creneauId, nageurId) {
++  const existe = db.prepare("SELECT 1 FROM reservations WHERE creneau_id = ? AND nageur_id = ?").get(creneauId, nageurId);
++  if (existe) return "deja";
+   const maj = db.prepare("UPDATE creneaux SET places_restantes = places_restantes - 1 WHERE id = ? AND places_restantes > 0")
+     .run(creneauId);
+-  if (maj.changes === 0) return false;
++  if (maj.changes === 0) return "complet";
+   db.prepare("INSERT INTO reservations (creneau_id, nageur_id) VALUES (?, ?)").run(creneauId, nageurId);
+-  return true;
++  return "ok";
+ });
+ 
+-router.post("/:id/reservation", authentifier, function (req, res) {
++router.post("/:id************", authentifier, function (req, res) {
+   const id = Number(req.params.id);
+   if (!Number.isInteger(id)) return res.status(400).json({ erreur: "Créneau invalide" });
+-  if (!reserver(id, req.utilisateur.id)) return res.status(409).json({ erreur: "Créneau complet" });
++  let resultat;
++  try {
++    resultat = reserver(id, req.utilisateur.id);
++  } catch (err) {
++    if (err && err.code === "SQLITE_CONSTRAINT_UNIQUE") return res.status(409).json({ erreur: "Créneau déjà réservé" });
++    throw err;
++  }
++  if (resultat === "deja") return res.status(409).json({ erreur: "Créneau déjà réservé" });
++  if (resultat === "complet") return res.status(409).json({ erreur: "Créneau complet" });
+   res.status(201).json({ ok: true });
+ });

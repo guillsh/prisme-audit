@@ -1,0 +1,638 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "prisme",
+          "informationUri": "",
+          "rules": [
+            {
+              "id": "sec.dependency",
+              "name": "sec.dependency",
+              "shortDescription": {
+                "text": "Vulnerable dependency"
+              },
+              "properties": {
+                "axis": "security",
+                "references": [
+                  "OWASP A03:2025 Software Supply Chain Failures",
+                  "GHSA-23hp-3jrh-7fpw",
+                  "GHSA-34x7-hfp2-rc4v",
+                  "GHSA-7c32-79xj-j3jp"
+                ]
+              },
+              "helpUri": "https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html"
+            },
+            {
+              "id": "a11y.img-alt",
+              "name": "a11y.img-alt",
+              "shortDescription": {
+                "text": "Image without a text alternative"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": [
+                  "RGAA 1.1",
+                  "WCAG 1.1.1 (A)"
+                ]
+              }
+            },
+            {
+              "id": "sec.secret",
+              "name": "sec.secret",
+              "shortDescription": {
+                "text": "Secret or API key committed"
+              },
+              "properties": {
+                "axis": "security",
+                "references": [
+                  "CWE-798"
+                ]
+              },
+              "helpUri": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+            },
+            {
+              "id": "sec.llm",
+              "name": "sec.llm",
+              "shortDescription": {
+                "text": "Security issue (LLM review)"
+              },
+              "properties": {
+                "axis": "security",
+                "references": [
+                  "OWASP A01:2025 Broken Access Control",
+                  "CWE-862"
+                ]
+              },
+              "helpUri": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+            },
+            {
+              "id": "green.llm",
+              "name": "green.llm",
+              "shortDescription": {
+                "text": "Eco-design issue (LLM review)"
+              },
+              "properties": {
+                "axis": "green",
+                "references": [
+                  "RWEB 0072",
+                  "RGESN 6.2"
+                ]
+              }
+            },
+            {
+              "id": "a11y.html-validate",
+              "name": "a11y.html-validate",
+              "shortDescription": {
+                "text": "Accessibility issue reported by html-validate"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": [
+                  "RGAA 8.2"
+                ]
+              }
+            },
+            {
+              "id": "a11y.llm",
+              "name": "a11y.llm",
+              "shortDescription": {
+                "text": "Accessibility issue (LLM review)"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": []
+              }
+            },
+            {
+              "id": "sec.no-lockfile",
+              "name": "sec.no-lockfile",
+              "shortDescription": {
+                "text": "No dependency lock file"
+              },
+              "properties": {
+                "axis": "security",
+                "references": [
+                  "OWASP A03:2025 Software Supply Chain Failures"
+                ]
+              },
+              "helpUri": "https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html"
+            },
+            {
+              "id": "green.dom-access",
+              "name": "green.dom-access",
+              "shortDescription": {
+                "text": "Same DOM element looked up repeatedly"
+              },
+              "properties": {
+                "axis": "green",
+                "references": [
+                  "creedengo GCI11",
+                  "RWEB 0057"
+                ]
+              }
+            },
+            {
+              "id": "green.polling",
+              "name": "green.polling",
+              "shortDescription": {
+                "text": "Frequent polling"
+              },
+              "properties": {
+                "axis": "green",
+                "references": [
+                  "RWEB 0021",
+                  "RGESN 6.2"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "sec.dependency",
+          "level": "error",
+          "message": {
+            "text": "Vulnerable dependency: tar 6.2.1. tar 6.2.1: 22 known vulnerabilities, max CVSS 9.2 (GHSA-23hp-3jrh-7fpw, GHSA-34x7-hfp2-rc4v, GHSA-7c32-79xj-j3jp, GHSA-83g3-92jg-28cx, GHSA-8qq5-rm4j-mr97...). Version 8.0.2 fixes all of them. Transitive dependency, brought in by bcrypt. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server. Fix: Upgrade bcrypt to a version that uses tar 8.0.2 or later, or force that version with an \"overrides\" entry in package.json; then commit the lock file and run the tests again."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "source": "osv-scanner",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.img-alt",
+          "level": "warning",
+          "message": {
+            "text": "Image without a text alternative. Image \"img/plan.svg\" has no alt attribute. Fix: Add an alt attribute that conveys what the image means, or alt=\"\" if it is decorative."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/index.html"
+                },
+                "region": {
+                  "startLine": 68
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule+html-validate",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.dependency",
+          "level": "warning",
+          "message": {
+            "text": "Vulnerable dependency: body-parser 1.20.3. body-parser 1.20.3: 2 known vulnerabilities, max CVSS 7.5 (GHSA-27r3-jxmh-p828, GHSA-v422-hmwv-36x6). Version 1.20.9 fixes all of them. Transitive dependency, brought in by express. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server. Fix: Upgrade express to a version that uses body-parser 1.20.9 or later, or force that version with an \"overrides\" entry in package.json; then commit the lock file and run the tests again."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "osv-scanner",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.dependency",
+          "level": "warning",
+          "message": {
+            "text": "Vulnerable dependency: path-to-regexp 0.1.12. path-to-regexp 0.1.12: 1 known vulnerability, max CVSS 7.5 (GHSA-37ch-88jc-xwx2). Version 0.1.13 fixes all of them. Transitive dependency, brought in by express. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server. Fix: Upgrade express to a version that uses path-to-regexp 0.1.13 or later, or force that version with an \"overrides\" entry in package.json; then commit the lock file and run the tests again."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "osv-scanner",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.dependency",
+          "level": "warning",
+          "message": {
+            "text": "Vulnerable dependency: qs 6.13.0. qs 6.13.0: 5 known vulnerabilities, max CVSS 6.3 (GHSA-4mjr-xmp4-gh2g, GHSA-6pq8-jhm2-2vcw, GHSA-6rw7-vpxm-498p, GHSA-q8mj-m7cp-5q26, GHSA-w7fw-mjwx-w883). Version 6.16.1 fixes all of them. Transitive dependency, brought in by express. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server. Fix: Upgrade express to a version that uses qs 6.16.1 or later, or force that version with an \"overrides\" entry in package.json; then commit the lock file and run the tests again."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "osv-scanner",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.dependency",
+          "level": "warning",
+          "message": {
+            "text": "Vulnerable dependency: compression 1.7.5. compression 1.7.5: 1 known vulnerability, max CVSS 7.5 (GHSA-vc2v-76pw-4v95). Version 1.8.2 fixes all of them. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server. Fix: Upgrade compression to 1.8.2 or later (npm install compression@^1.8.2), then run the tests again."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "osv-scanner",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.secret",
+          "level": "warning",
+          "message": {
+            "text": "Demo account with default password always created. The init script always inserts a demo account. Its bcrypt hash is hard-coded, and line 1 says the password is a known default (\"demo...\", \"à changer\"). Nothing checks which environment the script runs in, so if it runs against a production database, anyone who knows or guesses the default password can log in as demo@tilleuls.example. The hash itself is also in the source code, which allows offline cracking. Fix: Only create the demo account in development or test, for example behind an explicit flag or a NODE_ENV check. Otherwise, read the demo password from an environment variable or generate a random one at setup time and hash it then. Also remove the hard-coded hash from the code and the password hint from the comment."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/initialiser.js"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.llm",
+          "level": "warning",
+          "message": {
+            "text": "One swimmer can book all the places. The reservations table in scripts/initialiser.js has no UNIQUE(creneau_id, nageur_id) rule. The booking transaction also never checks whether this swimmer already holds the slot. The booking route has no rate limit, unlike the login route in auth.js. So one logged-in account can call POST /api/creneaux/:id/reservation over and over until places_restantes reaches 0, which blocks every other swimmer. (found by the whole-repo pass) Fix: Add UNIQUE(creneau_id, nageur_id) to the reservations schema and return 409 when that rule is broken. You can also limit bookings per user and per day, and put a rate limiter on this route."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/routes/creneaux.js"
+                },
+                "region": {
+                  "startLine": 30
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.llm",
+          "level": "warning",
+          "message": {
+            "text": "Post-booking refetch hits stale public cache. After a booking, the client fetches the whole slot list again to update the remaining places. The server sends that list with `Cache-Control: public, max-age=60` (creneaux.js line 16), so the browser can answer the refetch from its cache with the old counts. The request and the DOM rebuild then cost resources and the user still sees stale data. The POST also returns only `{ ok: true }` (creneaux.js line 38), so the client has nothing it can use to update just the one slot it booked. (found by the whole-repo pass) Fix: Have the POST return the updated slot (id, places_restantes) and update only that <li> in the page. Don't reload the full list. Give the list a short private cache or `no-cache` with an ETag so a refresh revalidates instead of returning stale data."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/js/app.js"
+                },
+                "region": {
+                  "startLine": 52
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.html-validate",
+          "level": "note",
+          "message": {
+            "text": "Accessibility issue reported by html-validate. html-validate wcag/h32: <form> element must have a submit button Fix: Fix the markup according to the html-validate rule."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/index.html"
+                },
+                "region": {
+                  "startLine": 53
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "html-validate",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.llm",
+          "level": "note",
+          "message": {
+            "text": "Legal page drops shared header, navigation and footer. public/index.html has a header with the logo, a main navigation menu, a skip link and a footer. public/mentions.html goes straight into <main> and has none of them: no banner, no navigation landmark, no footer. People using assistive technology lose the landmarks and menu they found on the home page. The only way to reach other sections is the 'Retour à l'accueil' link, so the two pages are not built the same way and the navigation is inconsistent (WCAG 3.2.3 / 2.4.5). (found by the whole-repo pass) Fix: Put the same header (logo and <nav aria-label=\"Navigation principale\"> with links pointing to index.html#horaires and the other sections), the same skip link and the same footer on mentions.html, ideally from a shared template so both pages stay identical."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/mentions.html"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.no-lockfile",
+          "level": "note",
+          "message": {
+            "text": "No dependency lock file. package.json without a lock file. Fix: Commit package-lock.json, poetry.lock or pinned requirements for reproducible builds."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.dependency",
+          "level": "note",
+          "message": {
+            "text": "Vulnerable dependency: @eslint/plugin-kit 0.2.8. @eslint/plugin-kit 0.2.8: 1 known vulnerability, max CVSS 2.3 (GHSA-xffm-g5w8-qvg7). Version 0.3.4 fixes all of them. Transitive dependency, brought in by eslint. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server. Fix: Upgrade eslint to a version that uses @eslint/plugin-kit 0.3.4 or later, or force that version with an \"overrides\" entry in package.json; then commit the lock file and run the tests again."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "osv-scanner",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.dependency",
+          "level": "note",
+          "message": {
+            "text": "Vulnerable dependency: on-headers 1.0.2. on-headers 1.0.2: 1 known vulnerability, max CVSS 3.4 (GHSA-76c9-3jph-rj3q). Version 1.1.0 fixes all of them. Transitive dependency, brought in by compression. Versions resolved by npm from package.json on the audit date, as the repo has no lock file: a version range may resolve to another version on the deployed server. Fix: Upgrade compression to a version that uses on-headers 1.1.0 or later, or force that version with an \"overrides\" entry in package.json; then commit the lock file and run the tests again."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "osv-scanner",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.llm",
+          "level": "note",
+          "message": {
+            "text": "Token trusted without checking the account. auth.js issues tokens that last 30 days. The middleware only checks the signature and never looks up the swimmer in the nageurs table. mentions.html promises that accounts are deleted after one year of inactivity, but nothing in the code does this. Even if an account is deleted or blocked, its token keeps working, and bookings can be made for a nageur_id that no longer exists. (found by the whole-repo pass) Fix: In authentifier, check that req.utilisateur.id still exists in nageurs. Use a shorter token lifetime, or a token version or revocation field, and add the deletion job that the legal notice promises."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/middleware/authentification.js"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.llm",
+          "level": "note",
+          "message": {
+            "text": "Below-the-fold map image not lazy-loaded. The access map sits in the last section of the page, so the first screen doesn't need it. Without loading=\"lazy\", the browser downloads it immediately on every visit, even when the visitor never scrolls down to it. Fix: Add loading=\"lazy\" and decoding=\"async\" to the img tag, so it is only fetched when it comes close to the viewport."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/index.html"
+                },
+                "region": {
+                  "startLine": 68
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.llm",
+          "level": "note",
+          "message": {
+            "text": "Date formatter rebuilt on every call. Every call to formaterHeure creates a new Intl.DateTimeFormat object, and creating one is costly. The loop in chargerCreneaux calls it twice for each slot (lines 28 and 32), so the same formatter is built 2×N times and each date is formatted twice. Fix: Create the formatter once at module level (const FORMAT_HEURE = new Intl.DateTimeFormat(...)) and reuse it. In the loop, format c.debut once into a local variable and use it for both the text and the aria-label."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/js/app.js"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.dom-access",
+          "level": "note",
+          "message": {
+            "text": "Same DOM element looked up repeatedly. \"texte-affluence\" is looked up 3 times in the DOM. Fix: Keep the element in a variable instead of querying it every time."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/js/app.js"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.polling",
+          "level": "note",
+          "message": {
+            "text": "Polling continues while the tab is hidden. The page asks the server for the attendance count every minute, forever, even when the tab is in the background or nobody is looking at it. This causes network requests and server load for nothing. Fix: Pause the polling when document.visibilityState is 'hidden' (listen for the visibilitychange event), and refresh once when the tab becomes visible again. You could also use server-sent events, or a longer interval with an ETag/304 response."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/js/app.js"
+                },
+                "region": {
+                  "startLine": 58
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.llm",
+          "level": "note",
+          "message": {
+            "text": "SQL statements recompiled on every request. src/routes/auth.js prepares its statement once when the module loads (line 9, `parEmail`). creneaux.js doesn't do this. It calls db.prepare() inside every handler: the slot list (lines 12-14), the occupancy query here, and both statements in the reservation transaction (lines 27 and 30). So SQLite parses and plans the same SQL again on every call. The occupancy endpoint is polled every minute by every open tab (app.js line 58), so this extra CPU work adds up. (found by the whole-repo pass) Fix: Follow the pattern in auth.js: prepare the occupancy, UPDATE and INSERT statements once at module level. For the list, prepare one statement per allowed sort column ahead of time (TRI has only 3 values) and choose the right one at request time."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/routes/creneaux.js"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        }
+      ]
+    }
+  ]
+}

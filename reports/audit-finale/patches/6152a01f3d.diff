@@ -1,0 +1,24 @@
+--- a/routes/trajets.js
++++ b/routes/trajets.js
+@@ -23,6 +23,20 @@
+       liste = lignes.filter(function (trajet) { return eval(req.query.filtre); });
+     }
++    const cache = coordonnees.cache || (coordonnees.cache = new Map());
++    const positions = new Map();
++    for (const adresse of new Set(liste.map(function (t) { return t.depart; }))) {
++      if (!cache.has(adresse)) {
++        if (cache.size >= 1000) cache.delete(cache.keys().next().value);
++        cache.set(adresse, coordonnees(adresse).catch(function (e) { cache.delete(adresse); throw e; }));
++      }
++      positions.set(adresse, cache.get(adresse));
++    }
++    try {
++      await Promise.all(positions.values());
++    } catch (e) {
++      return next(e);
++    }
+     for (const trajet of liste) {
+-      trajet.position = await coordonnees(trajet.depart);
++      trajet.position = await positions.get(trajet.depart);
+       trajet.dateLisible = moment(trajet.date).format("dddd D MMMM [à] HH[h]mm");
+     }
