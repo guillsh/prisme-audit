@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 
+from . import templates
 from .inventory import Inventory
 from .rules.markup import scan_tags
 from .zones import is_test
@@ -27,6 +28,7 @@ def compute(inv: Inventory, ai: dict, tools: dict, axes: list[str], tests: dict 
 
     elems = {"HTML pages": 0, "images": 0, "form fields": 0, "links": 0, "buttons": 0, "iframes": 0,
              "server routes": 0, "CSS files": 0, "image files": 0, "dependency manifests": 0}
+    elems["HTML pages"] = len(templates.pages(inv))
     for f in inv.by_kind("markup", "jsx"):
         if f.minified or not f.text():
             continue
@@ -34,7 +36,7 @@ def compute(inv: Inventory, ai: dict, tools: dict, axes: list[str], tests: dict 
             if t.closing:
                 continue
             if t.name == "html":
-                elems["HTML pages"] += 1
+                continue  # pages are counted below, templates assembled (a header partial is not a page)
             elif t.name == "img":
                 elems["images"] += 1
             elif t.name in ("input", "select", "textarea") and t.attrs.get("type", "").lower() not in ("hidden", "submit", "button"):

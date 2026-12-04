@@ -51,6 +51,9 @@ def mask(value: str) -> str:
 
 _QUOTED = re.compile(r"""(['"`])([^'"`\s]{6,})\1""")
 _ASSIGN = re.compile(r"""(?i)((?:pass(?:word|wd)?|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|auth)\w*\s*[:=]\s*)([^\s'"`,;]{6,})""")
+# a reference to an environment variable is where a secret should be read from, not a secret: keep it readable
+_ENV_REF = re.compile(r"(?:process\.env\b|import\.meta\.env\b|os\.environ\b|os\.getenv\(|getenv\(|System\.getenv\(|"
+                      r"\$_ENV\b|ENV\[|env\()")
 _URLCRED = re.compile(r"(\w+://[^:/\s]+:)([^@\s]+)(@)")
 _TOKENS = re.compile(r"\b(AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk_(?:live|test)_[A-Za-z0-9]{10,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_\-]{30,}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,})")
 
@@ -61,7 +64,7 @@ def redact_line(line: str) -> str:
     out = _URLCRED.sub(lambda m: m.group(1) + "****" + m.group(3), out)
     if SECRET_HINT.search(out):
         out = _QUOTED.sub(lambda m: m.group(1) + mask(m.group(2)) + m.group(1), out)
-        out = _ASSIGN.sub(lambda m: m.group(1) + mask(m.group(2)), out)
+        out = _ASSIGN.sub(lambda m: m.group(0) if _ENV_REF.match(m.group(2)) else m.group(1) + mask(m.group(2)), out)
     if "PRIVATE KEY" in out:
         out = re.sub(r"[A-Za-z0-9+/=]{20,}", "****", out)
     return out
@@ -75,6 +78,28 @@ def numbered(lines: list[str], start: int, end: int) -> str:
     """Lines start..end (1-based, inclusive), each prefixed with its number."""
     width = len(str(end))
     return "\n".join(f"{i:>{width}}| {redact_line(lines[i - 1])}" for i in range(start, min(end, len(lines)) + 1))
+
+
+_ANNOUNCE = re.compile(r"(?:[:\-–]|\b(?:following|these|below|as follows)[^.!?]*[.!?]|"
+                       r"\b(?:also|other|two|three|several)\b[^.!?]*\b(?:things?|points?|steps?|changes?|notes?)\b"
+                       r"[^.!?]*[.!?]|\s\d+[.)])\s*$", re.I)
+
+
+def clip_sentences(text: str, n: int) -> str:
+    """At most n characters, cut after a whole sentence. A last sentence that announces what was cut
+    ("Two other things I noticed.", "...outside this line: 1.") is dropped too, and the cut is marked."""
+    t = " ".join(str(text).split())
+    if len(t) <= n:
+        return t
+    cut = t[:n]
+    ends = [m.end() for m in re.finditer(r"[.!?](?=\s)", cut)]
+    if not ends:
+        return cut.rsplit(" ", 1)[0] + " [...]"
+    keep = cut[:ends[-1]]
+    while _ANNOUNCE.search(keep) and len(ends) > 1:
+        ends.pop()
+        keep = cut[:ends[-1]]
+    return keep + " [...]"
 
 
 def norm_ws(s: str) -> str:

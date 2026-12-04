@@ -6,7 +6,7 @@ import re
 from ..findings import Finding
 from ..inventory import FileInfo, Inventory
 from . import css as csslib
-from .cascade import Cascade
+from .cascade import DEFAULT_WHERE, WHITE, Cascade
 from . import mk
 from .markup import inner_html, scan_tags, style_blocks, text_content
 
@@ -296,7 +296,9 @@ def page_background(inv: Inventory):
 
 def run(inv: Inventory) -> list[Finding]:
     out: list[Finding] = []
-    cascade = Cascade(inv, page_background(inv))
+    bg = page_background(inv)
+    # nothing declared on html/body: the browser paints the page white
+    cascade = Cascade(inv, bg, "page background from html/body") if bg else Cascade(inv, WHITE, DEFAULT_WHERE)
     for fi in inv.by_kind("markup", "jsx"):
         if fi.minified:
             continue

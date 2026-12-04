@@ -60,9 +60,17 @@ def _matches(c, n: Node) -> bool:
     return (tag == "*" or tag == n.tag) and classes <= n.classes and (not ident or ident == n.id)
 
 
+WHITE = (255, 255, 255)
+DEFAULT_WHERE = "browser default white background: no background is declared on the element, its ancestors, html or body"
+# classes that usually set a background from a CSS framework the repo does not contain (Bootstrap, Bulma, themes)
+_FRAMEWORK_BG = re.compile(r"^(?:bg-|has-background|text-bg-|navbar-dark|theme-)|(?:^|-)dark(?:$|-)", re.I)
+
+
 class Cascade:
-    def __init__(self, inv, page_bg=None):
+    def __init__(self, inv, page_bg=None, page_bg_where: str = "page background from html/body"):
+        """page_bg: background behind text when no ancestor has one (html/body, or the browser's white)."""
         self.page_bg = page_bg
+        self.page_bg_where = page_bg_where
         self.vars: dict[str, str] = {}
         self.nodes: list[Node] = []
         self.bg_rules: list[tuple[list, object]] = []   # (compounds, rgb or UNKNOWN)
@@ -202,7 +210,9 @@ class Cascade:
                 continue
             for i in self.match(comps)[:200]:
                 bg, where, j = None, "", i
+                hidden_bg = False  # a framework class on the way up may set a background we cannot see
                 while j != -1:
+                    hidden_bg = hidden_bg or any(_FRAMEWORK_BG.search(c) for c in self.nodes[j].classes)
                     own = self._own_background(j)
                     if own is not None:
                         if own != UNKNOWN:
@@ -214,8 +224,8 @@ class Cascade:
                         bg = UNKNOWN
                         break
                     j = self.nodes[j].parent
-                if bg is None and self.page_bg:
-                    bg, where = self.page_bg, "page background from html/body"
+                if bg is None and self.page_bg and not hidden_bg:
+                    bg, where = self.page_bg, self.page_bg_where
                 if bg is None or bg == UNKNOWN:
                     continue
                 if worst is None or csslib.contrast(fg, bg) < csslib.contrast(fg, worst[0]):

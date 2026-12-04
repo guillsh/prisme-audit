@@ -10,7 +10,8 @@ from __future__ import annotations
 from collections import Counter
 from html import escape
 
-from .findings import AXES, AXIS_LABEL, Finding
+from . import references
+from .findings import AXES, AXIS_LABEL, SEVERITIES, Finding
 
 CSS = """
 :root{--bg:#fff;--fg:#1a1a1a;--muted:#4a4a4a;--line:#c8c8c8;--accent:#0b4f9c;--crit:#9b1c1c;--maj:#7a4b00;--min:#2f4f2f;--code:#f3f3f3}
@@ -88,12 +89,13 @@ def render(kept: list[Finding], tbc: list[Finding], meta: dict, grade, grade_txt
         for f in items:
             groups.setdefault(f.id if f.source.startswith("llm") else f.rule, []).append(f)
         for fs in groups.values():
-            f0 = fs[0]
-            w(f"<details><summary>{_sev(f0.severity)} {escape(f0.title)} <span class=\"muted\">({len(fs)})</span>"
+            title, refs, fix = references.group_summary(fs)
+            worst = min((f.severity for f in fs), key=SEVERITIES.index)
+            w(f"<details><summary>{_sev(worst)} {escape(title)} <span class=\"muted\">({len(fs)})</span>"
               "</summary>")
-            w(f"<p><strong>Fix</strong>: {escape(f0.fix)}</p>")
-            if f0.references:
-                w(f"<p class=\"muted\">References: {escape(', '.join(dict.fromkeys(r for f in fs for r in f.references)))}</p>")
+            w(f"<p><strong>Fix</strong>: {escape(fix)}</p>")
+            if refs:
+                w(f"<p class=\"muted\">References: {escape(refs)}</p>")
             w("<ul>")
             for f in fs[:40]:
                 extra = f" <em>{escape(f.severity_note)}</em>" if f.severity_note else ""
@@ -101,6 +103,8 @@ def render(kept: list[Finding], tbc: list[Finding], meta: dict, grade, grade_txt
                 if f.patch_file:
                     patch = (f' <a href="{escape(f.patch_file)}">'
                              f'{"proven patch" if f.patch_status.startswith("proven") else "suggested patch"}</a>')
+                    if f.patch_checks:
+                        patch += " (before applying it: " + escape("; ".join(f.patch_checks))[:400] + ")"
                 w(f"<li>{_loc(f, meta)}: {escape(f.detail or f.snippet)[:300]}{patch}{extra}</li>")
             if len(fs) > 40:
                 w(f"<li>and {len(fs) - 40} more in findings.json</li>")

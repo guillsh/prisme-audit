@@ -344,3 +344,26 @@ def get(rid: str) -> dict:
 
 def rules_for_axis(axis: str) -> list[str]:
     return [k for k, v in R.items() if v["axis"] == axis and not k.endswith(".llm")]
+
+
+def group_summary(fs: list) -> tuple[str, str, str]:
+    """(title, references, fix) for a row of the report that stands for several findings of one rule.
+
+    One title for the group: the finding's own one when they all share it, the rule's otherwise (five vulnerable
+    packages are not "Vulnerable dependency: express 4.17.1"). References: those common to the rule first, then
+    the identifiers of each finding next to what it is about ("express: CVE-2024-29041"), so that an advisory is
+    never shown on the wrong package.
+    """
+    f0 = fs[0]
+    titles = {f.title for f in fs}
+    if len(titles) == 1:
+        return f0.title, ", ".join(dict.fromkeys(r for f in fs for r in f.references)), f0.fix
+    base = get(f0.rule)
+    common = [r for r in dict.fromkeys(r for f in fs for r in f.references) if all(r in f.references for f in fs)]
+    own = []
+    for f in fs:
+        ids = [r for r in f.references if r not in common]
+        if ids:
+            what = f.title.split(":", 1)[1].strip().split(" ")[0] if ":" in f.title else f.file
+            own.append(f"{what}: {' '.join(ids[:2])}")
+    return base["title"], "; ".join([", ".join(common)] + own if common else own), base["fix"]

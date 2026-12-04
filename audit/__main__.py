@@ -24,7 +24,7 @@ except ModuleNotFoundError:  # Python < 3.11
 
 from . import coverage, footprint, proof, report, threat, tools_ext, zones
 from .agents import auditor, explorer, variants, verifier
-from .findings import dedupe
+from .findings import dedupe, merge_related, prefer_osv
 from .inventory import build_inventory
 from .llm import backend_names, get_backend, load_dotenv
 from .rules import a11y, ecoindex, green, security
@@ -227,7 +227,7 @@ def main(argv=None) -> int:
     n_rules = len(found)
     ext, status = tools_ext.run_all(inv, cfg)
     found += [f for f in ext if f.axis in axes]
-    found = dedupe(found)
+    found = dedupe(prefer_osv(found))
     found, zst = zones.apply(found)  # test code: dropped, or lowered one level and grouped
     tm = threat.model(inv)
     adj = threat.adjust(found, tm)
@@ -279,6 +279,7 @@ def main(argv=None) -> int:
                     llm_found.extend(var)
                     meta["variants"] = {"candidates": len(var), "kept": sum(1 for v in var if v.status == "kept")}
             merged = dedupe(found + [f for f in llm_found if f.status != "rejected"]) + [f for f in llm_found if f.status == "rejected"]
+            merged = merge_related(merged)  # one problem reported twice by the model (or confirmed and to confirm)
             more = threat.adjust(merged, tm)
             adj = {k: adj[k] + more[k] for k in adj}
             meta["threat_model"] = tm | {"adjusted": adj, "text": threat.summary(tm, adj)}

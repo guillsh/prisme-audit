@@ -8,13 +8,17 @@
 """
 from __future__ import annotations
 
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from .. import context, proof, prompts, references
+from .. import context, contracts, proof, prompts, references
 from ..findings import SEV_RANK, SEVERITIES, Finding
 from ..inventory import Inventory
-from ..util import log, norm_ws, numbered
+from ..util import clip_sentences, log, norm_ws, numbered, redact_line
+
+FIX_RADIUS = 10  # lines shown to the fixer on each side of the finding
+EXPLANATION_MAX = 2000  # characters of the fixer's explanation kept (and shown whole in the report)
 
 
 def anchor(f: Finding, inv: Inventory) -> bool:
@@ -28,9 +32,15 @@ def anchor(f: Finding, inv: Inventory) -> bool:
         f.status, f.reject_reason = "rejected", "snippet missing or too short"
         return False
 
+    # the model saw the lines with their secrets masked (util.numbered), so it may quote the masked form:
+    # "covo************" stands for any value starting with "covo"
+    masked = re.compile(r"\S*".join(re.escape(p) for p in re.split(r"\*{4,}", target))) if "****" in target else None
+
     def match(line: str) -> bool:
-        l = norm_ws(line)
-        return bool(l) and (target in l or (len(l) >= 12 and l in target))
+        for l in dict.fromkeys((norm_ws(line), norm_ws(redact_line(line)))):
+            if l and (target in l or (len(l) >= 12 and l in target) or (masked and masked.search(l))):
+                return True
+        return False
 
     n = f.line or 0
     for cand in [n, n - 1, n + 1, n - 2, n + 2, n - 3, n + 3]:
@@ -147,17 +157,24 @@ def add_fixes(findings: list[Finding], inv: Inventory, llm, cfg: dict) -> None:
         if fi and fi.is_text:
             todo.append(f)
 
+    idx = context.Index(inv) if todo and cfg.get("context", True) else None
+
     def fix(f: Finding) -> None:
         if stop_at and time.time() > stop_at:
             return
         fi = inv.get(f.file)
-        window = (max(1, f.line - 4), min(len(fi.lines()), f.line + 4))
+        # wide enough to hold a function and the lines that call it, so the fix can change both
+        window = (max(1, f.line - FIX_RADIUS), min(len(fi.lines()), f.line + FIX_RADIUS))
         ctx = numbered(fi.lines(), *window)
-        d = llm.complete_json(prompts.SYSTEM_FIX, prompts.fix_user(f, ctx), prompts.FIX_SCHEMA,
+        # what the patch must keep working (callers, values sent by the pages, URLs, template values),
+        # then the definitions the excerpt calls in other files
+        keep = contracts.for_fix(inv, fi, *window)
+        defs = context.for_chunk(idx, fi, window[0], window[1], f.axis, budget=1200)[0] if idx else ""
+        d = llm.complete_json(prompts.SYSTEM_FIX, prompts.fix_user(f, ctx, keep, defs), prompts.FIX_SCHEMA,
                               task=f"fixer/{f.file}:{f.line}")
         if d and d["fixed_code"].strip() and norm_ws(d["fixed_code"]) != norm_ws(f.snippet):
             f.patch = d["fixed_code"].rstrip()[:1500]
-            f.patch_explanation = str(d.get("explanation", ""))[:1200]
+            f.patch_explanation = clip_sentences(d.get("explanation", ""), EXPLANATION_MAX)
             if not proof.attach_diff(f, fi, int(d.get("first_line") or 0), int(d.get("last_line") or 0),
                                      d["fixed_code"], window):
                 f.patch_status = "proposed: the line range given by the fixer does not fit, no diff"

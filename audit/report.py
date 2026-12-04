@@ -7,7 +7,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-from . import coverage, footprint, html_report, references, statements
+from . import coverage, footprint, html_report, proof, references, statements
 from .findings import AXIS_LABEL, AXES, Finding, sort_key
 
 GRADE_TXT = {"A": "very good", "B": "good", "C": "needs work", "D": "poor", "E": "critical"}
@@ -90,7 +90,11 @@ def write_all(findings: list[Finding], meta: dict, out_dir: Path) -> dict:
         if f.patch_diff:
             (out_dir / "patches").mkdir(exist_ok=True)
             f.patch_file = f"patches/{f.id}.diff"
-            (out_dir / f.patch_file).write_text(f.patch_diff, encoding="utf-8")
+            # bytes as computed: in text mode Windows would turn every \n into \r\n and `git apply` would refuse
+            (out_dir / f.patch_file).write_bytes(f.patch_diff.encode("utf-8"))
+    combined = proof.write_combined(kept + tbc, out_dir)  # before findings.json: it notes overlapping patches
+    if combined:
+        meta = dict(meta, patches=dict(meta.get("patches") or {}, combined=combined))
     (out_dir / "findings.json").write_text(json.dumps({
         "meta": meta,
         "findings": [f.to_dict() for f in kept],
@@ -147,9 +151,19 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
     pt = meta.get("patches") or {}
     if pt.get("proven") or pt.get("proposed"):
         w(f"**Patches**: {pt.get('proven', 0) + pt.get('proposed', 0)} written as diffs in `patches/`; "
-          f"{pt.get('proven', 0)} proven (the rule ran again on a patched copy and no longer fires), "
+          f"{pt.get('proven', 0)} proven (on a patched copy, the rule no longer fires, no other rule fires, and the "
+          f"callers, form values, URLs and template values of the changed code still fit), "
           f"{pt.get('proposed', 0)} to review.")
         w("")
+        cb = pt.get("combined") or {}
+        if cb.get("all"):
+            w("**Apply them together** (each `<id>.diff` is computed on the original file, so two of them on the same "
+              "lines do not apply one after the other): "
+              + (f"`git apply patches/proven.diff` holds the {cb['proven']} proven patch(es); " if cb.get("proven") else "")
+              + f"`patches/all.diff` holds {cb['all']} patch(es), proven or to review, that parse and passed the checks"
+              + (f"; {len(cb['left_out'])} left out because they change the same lines as another one"
+                 if cb.get("left_out") else "") + ".")
+            w("")
     if meta.get("variants"):
         v = meta["variants"]
         w(f"**Variant hunt**: {v.get('candidates', 0)} places in other files repeat the code of a confirmed model "
@@ -197,15 +211,24 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
     pages = meta.get("ecoindex") or []
     if pages:
         w("**Estimated EcoIndex per page** (GreenIT.fr / CNUMR method applied to the source code, no browser; "
-          "a lower bound, since JavaScript and external resources are not weighed):")
+          "a lower bound, since JavaScript, external resources and files chosen at run time are not weighed, and "
+          "a loop in a template counts once):")
         w("")
         w("| Page | EcoIndex | Grade | DOM elements | Requests | Size | g CO2e / visit | cl water / visit |")
         w("|---|---:|:---:|---:|---:|---:|---:|---:|")
         for p in pages[:15]:
             ext = f" + {p['external']} ext." if p["external"] else ""
-            w(f"| `{p['page']}` | {p['score']} | **{p['grade']}** | {p['dom']} | {p['requests']} | "
-              f"{p['size_kb']:.0f} KB{ext} | {p['ghg_g']} | {p['water_cl']} |")
+            dyn = f" + {p['dynamic']} dyn." if p.get("dynamic") else ""
+            with_parts = (" with " + ", ".join(f"`{x.rsplit('/', 1)[-1]}`" for x in p["parts"][:3])
+                          + (" ..." if len(p["parts"]) > 3 else "")) if p.get("parts") else ""
+            w(f"| `{p['page']}`{with_parts} | {p['score']} | **{p['grade']}** | {p['dom']} | {p['requests']} | "
+              f"{p['size_kb']:.0f} KB{ext}{dyn} | {p['ghg_g']} | {p['water_cl']} |")
         w("")
+        if any(p.get("parts") for p in pages) or any(p.get("dynamic") for p in pages):
+            w("Templates are assembled with the files they include or extend (\"with ...\"). \"ext.\": resources "
+              "from another site, counted as requests but not weighed; \"dyn.\": paths built at run time "
+              "(e.g. one avatar per row), counted once.")
+            w("")
     c = meta.get("coverage")
     if c:
         llm = c.get("llm") or {}
@@ -238,8 +261,10 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
         for key, cnt in rows.most_common():
             fs = [f for f in items if group(f) == key]
             worst = min(fs, key=sort_key).severity
-            refs = ", ".join(dict.fromkeys(r for f in fs for r in f.references))[:160]
-            w(f"| {_md(fs[0].title)} | {cnt} | {worst} | {_md(refs)} |")
+            title, refs, _ = references.group_summary(fs)
+            if len(refs) > 300:
+                refs = refs[:300].rsplit(";", 1)[0] + "; ... (each finding below)"
+            w(f"| {_md(title)} | {cnt} | {worst} | {_md(refs)} |")
         w("")
         w("<details open><summary><b>Findings</b></summary>")
         w("")
@@ -297,6 +322,12 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
                 w(f"  {label}" + (f" ({why})" if why else "")
                   + (f", [{f.patch_file}]({f.patch_file})" if f.patch_file else "") + ":")
                 w("")
+                if f.patch_checks:
+                    w("  **Before applying it**:")
+                    w("")
+                    for c in f.patch_checks:
+                        w(f"  - {_md(c)}")
+                    w("")
                 w("  ```diff" if f.patch_diff else "  ```")
                 body = [x for x in f.patch_diff.splitlines()[2:]] if f.patch_diff else f.patch.splitlines()
                 for line in body[:30]:
@@ -304,7 +335,7 @@ def markdown(kept: list[Finding], tbc: list[Finding], rejected: list[Finding], m
                 w("  ```")
                 if f.patch_explanation:
                     w("")
-                    w(f"  {_md(_first_sentences(f.patch_explanation, 600))}")
+                    w(f"  {_md(f.patch_explanation)}")  # whole: a cut text drops the steps it announces
             w("")
         w("</details>")
         w("")

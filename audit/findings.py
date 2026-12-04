@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import asdict, dataclass, field
+from pathlib import PurePosixPath
 
 AXES = ("accessibility", "security", "green")
 AXIS_LABEL = {
@@ -37,6 +39,7 @@ class Finding:
     patch_status: str = ""    # proven (the rule no longer fires on the patched copy) | proposed
     patch_file: str = ""      # patches/<id>.diff, relative to the report folder
     patch_diff: str = ""      # unified diff of the patch against the audited file
+    patch_checks: list[str] = field(default_factory=list)  # what the patch breaks or leaves out elsewhere
 
     @property
     def id(self) -> str:
@@ -46,6 +49,8 @@ class Finding:
     def key(self) -> tuple:
         """Same axis, same rule family, same place."""
         family = self.rule.split(".")[1] if "." in self.rule else self.rule
+        if family == "dependency":  # one per package: transitive ones share a line of package.json
+            return (self.axis, family, self.file, dependency_name(self))
         return (self.axis, family, self.file, self.line)
 
     def to_dict(self) -> dict:
@@ -60,6 +65,20 @@ class Finding:
         return Finding(**d)
 
 
+def dependency_name(f: Finding) -> str:
+    """'Vulnerable dependency: express 4.17.1' -> 'express' (title written by osv-scanner and known_vulns)."""
+    rest = f.title.split(":", 1)[-1].split()
+    return rest[0] if rest else f.snippet
+
+
+def prefer_osv(findings: list[Finding]) -> list[Finding]:
+    """osv-scanner knows every advisory; the offline table only a few. When both report a package in the same
+    manifest, the table's finding is dropped (its fix version can be too low, e.g. express 4.19.2)."""
+    covered = {(f.file, dependency_name(f)) for f in findings if f.source == "osv-scanner"}
+    return [f for f in findings if not (f.rule == "sec.dependency" and f.source == "rule"
+                                        and (f.file, dependency_name(f)) in covered)]
+
+
 def sort_key(f: Finding):
     return (SEV_RANK.get(f.severity, 9), AXES.index(f.axis) if f.axis in AXES else 9, f.file, f.line or 0)
 
@@ -67,6 +86,90 @@ def sort_key(f: Finding):
 # Rule pairs describing the same problem at the same place: keep the first one.
 EQUIVALENT = [("a11y.heading-h1", "a11y.heading-order"), ("a11y.link-name", "a11y.img-alt"),
               ("a11y.button-name", "a11y.img-alt")]
+
+
+def _absorb(keep: Finding, other: Finding) -> None:
+    """keep takes over other: sources, references and patch."""
+    if other.source not in keep.source:
+        keep.source = f"{keep.source}+{other.source}"
+    if not keep.patch and other.patch:
+        keep.patch = other.patch
+        keep.patch_explanation = other.patch_explanation
+    for r in other.references:
+        if r not in keep.references:
+            keep.references.append(r)
+
+
+_STOP = {"without", "missing", "loaded", "loading", "every", "always", "should", "inside", "through", "before",
+         "after", "other", "others", "instead", "between", "across", "unneeded", "useless", "possible", "unused",
+         "insecure", "unsafe", "potential", "multiple", "enabled", "disabled", "allowed", "exposed", "exposes"}
+
+
+def _cwes(f: Finding) -> set[str]:
+    return {r for r in f.references if r.startswith("CWE-")}
+
+
+def _stems(f: Finding) -> set[str]:
+    return {w[:6] for w in re.findall(r"[a-z]{6,}", f.title.lower()) if w not in _STOP}
+
+
+def _mentions(a: Finding, b: Finding) -> bool:
+    """a's text names b's file ("routes/trajets.js" or "trajets.js")."""
+    txt = f"{a.title} {a.detail}"
+    return b.file in txt or re.search(r"(?<![\w/.-])" + re.escape(PurePosixPath(b.file).name) + r"\b", txt) is not None
+
+
+def same_problem(a: Finding, b: Finding, loose: bool = False) -> bool:
+    """Two findings of the same axis that describe one problem.
+
+    Strict (two confirmed findings): same file within 3 lines, and the same weakness (CWE) or the same rule.
+    Loose (a finding to confirm against a confirmed one): also when one names the other's file and they share a
+    weakness or a key word of the title ("geocoding", "pagination"...).
+    """
+    if a.axis != b.axis:
+        return False
+    ca, cb = _cwes(a), _cwes(b)
+    if ca and cb and not ca & cb:
+        return False  # two different weaknesses, even side by side
+    near = a.file == b.file and a.line and b.line and abs(a.line - b.line) <= 3
+    if near and (ca & cb or a.rule == b.rule):
+        return True
+    if not loose:
+        return False
+    linked = a.file == b.file or _mentions(a, b) or _mentions(b, a)
+    if not linked:
+        return False
+    if ca & cb:
+        return True
+    words = _stems(a)
+    return any(w in x or x in w for w in words for x in _stems(b))
+
+
+def merge_related(findings: list[Finding]) -> list[Finding]:
+    """Second pass after the verifier, for model findings only (the rules are deduplicated by dedupe()).
+
+    - Two confirmed findings on the same problem (e.g. one IDOR reported on line 29 and on line 30): the most
+      severe is kept and takes over the other's sources, references and patch.
+    - A finding to confirm that repeats a confirmed one: it is rejected as a duplicate, with the id of the
+      confirmed finding, so it stays traceable in findings.json.
+    """
+    kept = sorted((f for f in findings if f.status == "kept"), key=sort_key)
+    out: list[Finding] = []
+    for f in kept:
+        twin = next((k for k in out if ("llm" in f.source or "llm" in k.source) and same_problem(k, f)), None)
+        if twin is None:
+            out.append(f)
+        else:
+            _absorb(twin, f)  # sorted by severity: the twin already kept is at least as severe
+    for f in findings:
+        if f.status == "to_confirm" and "llm" in f.source:
+            twin = next((k for k in out if same_problem(k, f, loose=True)), None)
+            if twin is not None:
+                f.status = "rejected"
+                f.reject_reason = f"duplicate: same problem as {twin.id} ({twin.file}:{twin.line}, {twin.title})"
+        if f.status != "kept":
+            out.append(f)
+    return out
 
 
 def dedupe(findings: list[Finding]) -> list[Finding]:

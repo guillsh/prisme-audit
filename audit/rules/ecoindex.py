@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import re
 
+from .. import templates
 from ..findings import Finding
 from ..inventory import FileInfo, Inventory
 from . import mk
@@ -71,9 +72,13 @@ def _refs(tags) -> list[str]:
     return [r for r in refs if r and not r.startswith(("data:", "#", "{", "$"))]
 
 
-def page(inv: Inventory, fi: FileInfo) -> dict | None:
+_DYNAMIC = re.compile(r"<%|\{\{|\{%|\$\{|<\?")
+
+
+def page(inv: Inventory, fi: FileInfo, text: str | None = None, parts: list[str] | None = None) -> dict | None:
+    """EcoIndex of one page. text: the page with its includes expanded (templates.py), parts: the files used."""
     from .green import _resolve  # same path resolution as the other green rules
-    text = fi.text()
+    text = fi.text() if text is None else text
     tags = scan_tags(text)
     if not any(t.name == "html" and not t.closing for t in tags):
         return None  # fragment or partial template, not a full page
@@ -87,10 +92,13 @@ def page(inv: Inventory, fi: FileInfo) -> dict | None:
         if not t.closing and depth_svg == 0:
             dom += 1
     refs = list(dict.fromkeys(_refs(tags)))
-    size = fi.size
-    external = 0
-    seen = {fi.path}
+    size = len(text.encode("utf-8"))
+    external = dynamic = 0
+    seen = {fi.path, *(parts or [])}
     for r in refs:
+        if _DYNAMIC.search(r):  # "/img/avatars/<%= t.avatar %>": one request per page, file unknown
+            dynamic += 1
+            continue
         hit = _resolve(inv, fi, r)
         if hit and hit.path not in seen:
             seen.add(hit.path)
@@ -108,16 +116,15 @@ def page(inv: Inventory, fi: FileInfo) -> dict | None:
     size_kb = size / 1024
     s = score(dom, requests, size_kb)
     return {"page": fi.path, "dom": dom, "requests": requests, "size_kb": round(size_kb, 1),
-            "external": external, "score": s, "grade": grade(s),
+            "external": external, "dynamic": dynamic, "parts": list(parts or []), "score": s, "grade": grade(s),
             "ghg_g": ghg(s), "water_cl": water(s)}
 
 
 def run(inv: Inventory) -> tuple[list[dict], list[Finding]]:
     pages, out = [], []
-    for fi in inv.by_kind("markup"):
-        if fi.minified or not fi.text():
-            continue
-        p = page(inv, fi)
+    for pg in templates.pages(inv):
+        fi = pg.file
+        p = page(inv, fi, pg.text, pg.parts)
         if not p:
             continue
         pages.append(p)

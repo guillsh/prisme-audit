@@ -80,6 +80,8 @@ exclusions = ["denial of service", "rate limit"]
 gitleaks = true
 osv_scanner = true
 osv_offline = true      # use the local vulnerability database (see README); false = query the OSV API
+npm_lock = true         # package.json without a lock file: npm resolves one in a temporary copy (reads the public
+                        # registry, installs nothing, runs no script) so that osv-scanner can check it
 semgrep = true
 html_validate = true
 eslint = true
