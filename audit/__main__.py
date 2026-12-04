@@ -22,7 +22,7 @@ try:
 except ModuleNotFoundError:  # Python < 3.11
     tomllib = None
 
-from . import coverage, footprint, good_practices, proof, report, threat, tools_ext, zones
+from . import coverage, footprint, good_practices, history, proof, report, threat, tools_ext, zones
 from .agents import auditor, explorer, variants, verifier
 from .findings import AXIS_LABEL, dedupe, merge_related, prefer_osv
 from .inventory import build_inventory
@@ -326,6 +326,12 @@ def main(argv=None) -> int:
         report.write_index(out_dir.parent)
     except OSError:
         pass
+    try:  # keep this report when the next audit of the same repo overwrites it
+        snap = history.snapshot(out_dir)
+        if snap:
+            log(f"   History: {out_dir.parent / history.HISTORY / out_dir.name / snap}")
+    except OSError as e:
+        log(f"   History: not saved ({e})")
     return 0
 
 

@@ -1,0 +1,9 @@
+# Prisme web API (audit/webapi.py): report list, history, deletion. Standard library only.
+# Build context: the repository root (docker build -f frontend/Dockerfile.api .).
+FROM python:3.12-alpine
+WORKDIR /app
+COPY audit/ audit/
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PRISME_REPORTS=/srv/reports
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -q -O /dev/null http://127.0.0.1:8000/api/health || exit 1
+CMD ["python", "-m", "audit.webapi"]

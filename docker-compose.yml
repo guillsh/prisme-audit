@@ -1,0 +1,36 @@
+# Prisme UI: React dashboard (nginx, under /prisme/) and its small API (history, deletion).
+#   cp .env.example .env      # set PRISME_ADMIN_TOKEN to allow deletion from the UI
+#   docker compose up -d --build      then open http://<host>:8080/prisme/
+services:
+  prisme-ui:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    image: prisme-ui:latest
+    container_name: prisme-ui
+    restart: unless-stopped
+    depends_on: [prisme-api]
+    ports:
+      - "${PRISME_BIND:-127.0.0.1}:${PRISME_PORT:-8080}:80"
+    volumes:
+      - ./reports:/srv/reports:ro
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+
+  prisme-api:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile.api
+    image: prisme-api:latest
+    container_name: prisme-api
+    restart: unless-stopped
+    # Same owner as the files `python -m audit` writes, so both can update reports/.
+    user: "${PRISME_UID:-1000}:${PRISME_GID:-1000}"
+    environment:
+      PRISME_ADMIN_TOKEN: ${PRISME_ADMIN_TOKEN:-}
+    volumes:
+      - ./reports:/srv/reports
+    read_only: true
+    # Not published: only nginx reaches it, on the compose network.

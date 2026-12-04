@@ -71,3 +71,21 @@ jobs:
           PY
       - name: Report summary
         run: sed -n '1,/^## 2\./p' "$RUNNER_TEMP/reports/fixture/REPORT.md" >> "$GITHUB_STEP_SUMMARY"
+
+  web-ui:
+    name: Web UI images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build the UI and API images
+        run: docker compose build
+      - name: Start them and check the app, the API and a report
+        run: |
+          docker compose up -d
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/prisme/healthz && break; sleep 1; done
+          curl -fs http://127.0.0.1:8080/prisme/ | grep -q '<div id="root">'
+          curl -fs http://127.0.0.1:8080/prisme/api/projects | python3 -c "import json,sys; assert json.load(sys.stdin)"
+          curl -fs http://127.0.0.1:8080/prisme/reports/audit-finale/findings.json > /dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X DELETE http://127.0.0.1:8080/prisme/api/projects/audit-finale)" = 403
+      - if: always()
+        run: docker compose logs

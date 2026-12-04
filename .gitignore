@@ -10,3 +10,11 @@ bin/osv-scanner
 .env
 .env.local
 .pytest_cache/
+
+# Report history written by the CLI and the web API (audit/history.py)
+reports/.history/
+frontend/node_modules/
+frontend/dist/
+
+# Local deployment script (run on the VPS, not versioned)
+frontend/deploy/deploy.sh

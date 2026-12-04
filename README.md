@@ -236,6 +236,7 @@ A git URL is cloned into `targets/` (not versioned). Output:
 - `reports/<repo>/statements/`: drafts of the accessibility (RGAA) and eco-design (RGESN) statements.
 - `reports/<repo>/findings.json` and `findings.sarif`: the same findings for machines. The SARIF file can be uploaded to GitHub code scanning.
 - `reports/README.md`: one table with every audited repo.
+- `reports/.history/<repo>/<date>/`: a copy of each final report, so the next audit of the same repo does not erase it (not versioned). The web UI lists them.
 - `runs/<repo>/<timestamp>/prompts.jsonl`: every prompt and answer of the agents.
 
 ### Deadline, partial reports and resume
@@ -248,6 +249,17 @@ All settings (model, chunk size, budgets, exclusions) are in `config.toml`.
 
 An OpenCode setup with the same audit (one main agent that runs `python -m audit` and three read-only subagents, one per axis) is in [.opencode/](.opencode/README.md).
 
+## Web UI
+
+A SonarQube-style dashboard for the reports, in React, served by nginx in Docker at `http://<server>/prisme/`: project list with quality gate and grades, overview per project, filterable issues with their patch, EcoIndex and coverage measures, downloads, and the history of past audits with deletion protected by an admin token.
+
+```
+cp .env.example .env          # PRISME_ADMIN_TOKEN to allow deletion, PRISME_BIND / PRISME_PORT
+docker compose up -d --build  # then http://127.0.0.1:8080/prisme/
+```
+
+Pages, history, API, VPS deployment behind nginx (`frontend/deploy/nginx-vps.conf`) and development setup: [frontend/README.md](frontend/README.md).
+
 ## Tests
 
 ```
@@ -257,7 +269,7 @@ python -m pytest
 
 The tests run in a few seconds with no model and no network. They use two small sites in `tests/fixtures/`: `site` has one planted problem per rule, `clean` is the same site fixed, where no rule may fire. The LLM layer is tested against a local fake OpenAI-compatible server (structured output fallback, circuit breaker, pool, fallback chain). The rules on invisible characters build their test files on the fly, so that no file with bidi characters is committed. The fixture's `package.json` is stored as `package.fixture.json` so that GitHub does not flag its deliberately outdated versions.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs pyflakes, the tests on Python 3.10 and 3.12, and a tools-only audit of the fixture site whose summary appears on the run page.
+GitHub Actions (`.github/workflows/ci.yml`) runs pyflakes, the tests on Python 3.10 and 3.12, a tools-only audit of the fixture site whose summary appears on the run page, and the build of the two web UI images.
 
 ## Severity scale
 
@@ -286,6 +298,8 @@ audit/                 the agent
   footprint.py         footprint of the audit (GPU samples, tokens, estimates)
   prompts.py           prompts and JSON schemas
   report.py            REPORT.md, findings.json, findings.sarif, index
+  history.py           archived reports (reports/.history/), listing and deletion
+  webapi.py            API for the web UI (projects, history, deletion)
   html_report.py       AUDIT.html
   statements.py        accessibility and eco-design statement drafts
   proof.py             patches as diffs, re-checked on a copy of the repo
@@ -293,6 +307,8 @@ audit/                 the agent
   threat.py            threat model and severity adjustments
   data/                offline table of vulnerable versions, RGAA criteria
 reports/  runs/        generated reports and prompt logs
+frontend/              web UI: React app, nginx config, Dockerfiles, VPS config (see frontend/README.md)
+docker-compose.yml     web UI and its API
 tests/                 pytest suite and fixture sites
 .github/workflows/     CI: pyflakes, tests, tools-only audit
 .opencode/             OpenCode mode
@@ -317,4 +333,5 @@ config.toml            settings (.env for provider keys, see .env.example)
 - RGESN 2024 (ARCEP, ARCOM, DINUM, ADEME).
 - The offline table of vulnerable versions (`audit/data/vulnerable_versions.json`) is adapted from HoussemJEGUIRIM/Hakathon-Tuto-One-Point (MIT).
 - Pillow (MIT-CMU licence), optional, is imported only to measure the WebP saving.
+- Web UI: React, React DOM and React Router (MIT), built with Vite (MIT), served by nginx (BSD-2-Clause). Its layout is inspired by SonarQube's project dashboard; no SonarQube code or asset is used.
 - External tools are called as is and not redistributed: gitleaks (MIT), osv-scanner (Apache 2.0), semgrep CE (LGPL 2.1), html-validate (MIT), ESLint (MIT), creedengo (GPL 3.0).
