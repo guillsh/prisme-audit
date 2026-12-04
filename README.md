@@ -84,6 +84,12 @@ The final reports are [reports/audit-finale](reports/audit-finale/REPORT.md) and
 | audit-finale (48 defects) | 47: accessibility 14/14, security 23/23, green IT 10/11 | 0 | 10, plus 71 answered from the cache of an earlier audit |
 | audit-05-piscine (4 defects, an almost clean repo) | 3, plus 2 of the optional ones | 1 (a documented demo account) | 17 |
 
+**How these two reports were made**, for the organisers:
+- Command: `python -m audit https://github.com/RoxaneGall/<repo> --backend claude --model opus --fallback none --name <repo> --deadline 16:30`, started at 15:41 on the final code. The agents ran alone, with no human step during the audit.
+- Model answer cache: Prisme keeps every model answer in `.cache/llm/`, keyed by the prompt. Our 14:10 test audits had sent the same prompts, so on audit-finale 71 answers came from the cache and only 10 calls reached Opus. The footprint table of the report says so ("10 measured; 71 served from the cache", 220,703 tokens saved). To measure a run without the cache, delete `.cache/llm/` first.
+- Wording re-render: after the runs, we changed the wording of the "Changes that need a person's approval" cards. REPORT.md, AUDIT.html and the statement drafts were written again from each run's own `findings.json`, with no model call. The findings, the severities and the patches are those of the run; `runs/<repo>/` holds every prompt and answer.
+- The defect lists in `bench/` were written by us, reading the code, before these final runs. They are our reading, not an official answer key.
+
 On audit-finale, at 14:10 and before the last precision fixes, the rules and tools alone found 29 of the 48, qwen3.5:4b on a laptop 32, and Opus 44 (test reports `reports/audit-finale-qwen` and `reports/audit-finale-opus`).
 
 ## On real vulnerable projects
