@@ -1,0 +1,9 @@
+--- a/galerie.html
++++ b/galerie.html
+@@ -26,5 +26,5 @@
+ 
+     <div class="galerie">
+-      <img src="img/galerie-1.png">
++      <img src="img/galerie-1.png" alt="Temps fort de la saison passée : [décrire ce que montre la photo]">
+       <img src="img/galerie-2.png">
+       <img src="img/galerie-3.png">

@@ -1,0 +1,3259 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "prisme",
+          "informationUri": "",
+          "rules": [
+            {
+              "id": "a11y.keyboard",
+              "name": "a11y.keyboard",
+              "shortDescription": {
+                "text": "Clickable element not usable with a keyboard"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": [
+                  "RGAA 7.3",
+                  "WCAG 2.1.1 (A)"
+                ]
+              }
+            },
+            {
+              "id": "sec.secret",
+              "name": "sec.secret",
+              "shortDescription": {
+                "text": "Secret or API key committed"
+              },
+              "properties": {
+                "axis": "security",
+                "references": [
+                  "CWE-798"
+                ]
+              },
+              "helpUri": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+            },
+            {
+              "id": "sec.llm",
+              "name": "sec.llm",
+              "shortDescription": {
+                "text": "Security issue (LLM review)"
+              },
+              "properties": {
+                "axis": "security",
+                "references": [
+                  "OWASP A01:2025 Broken Access Control",
+                  "CWE-862"
+                ]
+              },
+              "helpUri": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+            },
+            {
+              "id": "sec.no-https",
+              "name": "sec.no-https",
+              "shortDescription": {
+                "text": "Site served over plain HTTP"
+              },
+              "properties": {
+                "axis": "security",
+                "references": [
+                  "CWE-319",
+                  "OWASP A04:2025 Cryptographic Failures"
+                ]
+              },
+              "helpUri": "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html"
+            },
+            {
+              "id": "a11y.focus-visible",
+              "name": "a11y.focus-visible",
+              "shortDescription": {
+                "text": "Focus indicator removed"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": [
+                  "RGAA 10.7",
+                  "WCAG 2.4.7 (AA)"
+                ]
+              }
+            },
+            {
+              "id": "a11y.contrast",
+              "name": "a11y.contrast",
+              "shortDescription": {
+                "text": "Insufficient text contrast"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": [
+                  "RGAA 3.2",
+                  "WCAG 1.4.3 (AA)"
+                ]
+              }
+            },
+            {
+              "id": "a11y.img-alt",
+              "name": "a11y.img-alt",
+              "shortDescription": {
+                "text": "Image without a text alternative"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": [
+                  "RGAA 1.1",
+                  "WCAG 1.1.1 (A)"
+                ]
+              }
+            },
+            {
+              "id": "a11y.lang",
+              "name": "a11y.lang",
+              "shortDescription": {
+                "text": "Page language not declared"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": [
+                  "RGAA 8.3",
+                  "WCAG 3.1.1 (A)"
+                ]
+              }
+            },
+            {
+              "id": "a11y.zoom",
+              "name": "a11y.zoom",
+              "shortDescription": {
+                "text": "Zoom disabled by the viewport meta tag"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": [
+                  "RGAA 10.4",
+                  "WCAG 1.4.4 (AA)"
+                ]
+              }
+            },
+            {
+              "id": "a11y.link-name",
+              "name": "a11y.link-name",
+              "shortDescription": {
+                "text": "Link without an accessible name"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": [
+                  "RGAA 6.2",
+                  "WCAG 2.4.4 (A)"
+                ]
+              }
+            },
+            {
+              "id": "a11y.llm",
+              "name": "a11y.llm",
+              "shortDescription": {
+                "text": "Accessibility issue (LLM review)"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": [
+                  "RGAA 7.1",
+                  "WCAG 4.1.2 (A)"
+                ]
+              }
+            },
+            {
+              "id": "a11y.autoplay",
+              "name": "a11y.autoplay",
+              "shortDescription": {
+                "text": "Media playing automatically without controls"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": [
+                  "RGAA 4.10",
+                  "RGAA 13.8",
+                  "WCAG 1.4.2 (A), 2.2.2 (A)"
+                ]
+              }
+            },
+            {
+              "id": "a11y.button-name",
+              "name": "a11y.button-name",
+              "shortDescription": {
+                "text": "Button without an accessible name"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": [
+                  "RGAA 11.9",
+                  "WCAG 4.1.2 (A)"
+                ]
+              }
+            },
+            {
+              "id": "a11y.table-headers",
+              "name": "a11y.table-headers",
+              "shortDescription": {
+                "text": "Data table without header cells"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": [
+                  "RGAA 5.6",
+                  "WCAG 1.3.1 (A)"
+                ]
+              }
+            },
+            {
+              "id": "a11y.input-label",
+              "name": "a11y.input-label",
+              "shortDescription": {
+                "text": "Form field without a label"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": [
+                  "RGAA 11.1",
+                  "WCAG 1.3.1, 3.3.2, 4.1.2 (A)"
+                ]
+              }
+            },
+            {
+              "id": "sec.sri",
+              "name": "sec.sri",
+              "shortDescription": {
+                "text": "CDN file loaded without integrity check (SRI)"
+              },
+              "properties": {
+                "axis": "security",
+                "references": [
+                  "CWE-353",
+                  "OWASP A08:2025 Software or Data Integrity Failures"
+                ]
+              },
+              "helpUri": "https://cheatsheetseries.owasp.org/cheatsheets/Third_Party_Javascript_Management_Cheat_Sheet.html"
+            },
+            {
+              "id": "sec.dependency",
+              "name": "sec.dependency",
+              "shortDescription": {
+                "text": "Vulnerable dependency"
+              },
+              "properties": {
+                "axis": "security",
+                "references": [
+                  "OWASP A03:2025 Software Supply Chain Failures",
+                  "CVE-2020-11022"
+                ]
+              },
+              "helpUri": "https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html"
+            },
+            {
+              "id": "sec.xss",
+              "name": "sec.xss",
+              "shortDescription": {
+                "text": "HTML injection / XSS"
+              },
+              "properties": {
+                "axis": "security",
+                "references": [
+                  "CWE-79",
+                  "OWASP A05:2025 Injection"
+                ]
+              },
+              "helpUri": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"
+            },
+            {
+              "id": "sec.dir-listing",
+              "name": "sec.dir-listing",
+              "shortDescription": {
+                "text": "Directory listing enabled"
+              },
+              "properties": {
+                "axis": "security",
+                "references": [
+                  "CWE-548",
+                  "OWASP A02:2025 Security Misconfiguration"
+                ]
+              },
+              "helpUri": "https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html"
+            },
+            {
+              "id": "green.image-heavy",
+              "name": "green.image-heavy",
+              "shortDescription": {
+                "text": "Heavy image"
+              },
+              "properties": {
+                "axis": "green",
+                "references": [
+                  "RWEB 0049",
+                  "RGESN 5.1",
+                  "RGESN 5.2"
+                ]
+              }
+            },
+            {
+              "id": "green.llm",
+              "name": "green.llm",
+              "shortDescription": {
+                "text": "Eco-design issue (LLM review)"
+              },
+              "properties": {
+                "axis": "green",
+                "references": [
+                  "RWEB 0046",
+                  "RGESN 6.5"
+                ]
+              }
+            },
+            {
+              "id": "green.heavy-dep",
+              "name": "green.heavy-dep",
+              "shortDescription": {
+                "text": "Heavy dependency for little use"
+              },
+              "properties": {
+                "axis": "green",
+                "references": [
+                  "RWEB 0015",
+                  "RGESN 6.5"
+                ]
+              }
+            },
+            {
+              "id": "green.autoplay",
+              "name": "green.autoplay",
+              "shortDescription": {
+                "text": "Video or audio playing automatically"
+              },
+              "properties": {
+                "axis": "green",
+                "references": [
+                  "RWEB 0106",
+                  "RGESN 4.1"
+                ]
+              }
+            },
+            {
+              "id": "green.request-loop",
+              "name": "green.request-loop",
+              "shortDescription": {
+                "text": "Network request inside a loop"
+              },
+              "properties": {
+                "axis": "green",
+                "references": [
+                  "RWEB 0021",
+                  "RGESN 6.2",
+                  "RGESN 7.1"
+                ]
+              }
+            },
+            {
+              "id": "green.polling",
+              "name": "green.polling",
+              "shortDescription": {
+                "text": "Frequent polling"
+              },
+              "properties": {
+                "axis": "green",
+                "references": [
+                  "RWEB 0021",
+                  "RGESN 6.2"
+                ]
+              }
+            },
+            {
+              "id": "a11y.iframe-title",
+              "name": "a11y.iframe-title",
+              "shortDescription": {
+                "text": "Iframe without a title"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": [
+                  "RGAA 2.1",
+                  "WCAG 4.1.2 (A)"
+                ]
+              }
+            },
+            {
+              "id": "a11y.autocomplete",
+              "name": "a11y.autocomplete",
+              "shortDescription": {
+                "text": "Personal data field without autocomplete"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": [
+                  "RGAA 11.13",
+                  "WCAG 1.3.5 (AA)"
+                ]
+              }
+            },
+            {
+              "id": "a11y.heading-order",
+              "name": "a11y.heading-order",
+              "shortDescription": {
+                "text": "Skipped heading level"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": [
+                  "RGAA 9.1",
+                  "WCAG 1.3.1 (A), 2.4.6 (AA)"
+                ]
+              }
+            },
+            {
+              "id": "a11y.link-generic",
+              "name": "a11y.link-generic",
+              "shortDescription": {
+                "text": "Vague link text"
+              },
+              "properties": {
+                "axis": "accessibility",
+                "references": [
+                  "RGAA 6.1",
+                  "WCAG 2.4.4 (A)"
+                ]
+              }
+            },
+            {
+              "id": "sec.http",
+              "name": "sec.http",
+              "shortDescription": {
+                "text": "Unencrypted HTTP resource"
+              },
+              "properties": {
+                "axis": "security",
+                "references": [
+                  "CWE-319",
+                  "OWASP A04:2025 Cryptographic Failures"
+                ]
+              },
+              "helpUri": "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html"
+            },
+            {
+              "id": "sec.headers",
+              "name": "sec.headers",
+              "shortDescription": {
+                "text": "Security headers missing"
+              },
+              "properties": {
+                "axis": "security",
+                "references": [
+                  "CWE-693",
+                  "OWASP A02:2025 Security Misconfiguration"
+                ]
+              },
+              "helpUri": "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html"
+            },
+            {
+              "id": "sec.server-tokens",
+              "name": "sec.server-tokens",
+              "shortDescription": {
+                "text": "Server version disclosed"
+              },
+              "properties": {
+                "axis": "security",
+                "references": [
+                  "CWE-200",
+                  "OWASP A02:2025 Security Misconfiguration"
+                ]
+              },
+              "helpUri": "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html"
+            },
+            {
+              "id": "sec.cors",
+              "name": "sec.cors",
+              "shortDescription": {
+                "text": "CORS open to every origin"
+              },
+              "properties": {
+                "axis": "security",
+                "references": [
+                  "CWE-942",
+                  "OWASP A02:2025 Security Misconfiguration"
+                ]
+              },
+              "helpUri": "https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html"
+            },
+            {
+              "id": "sec.no-lockfile",
+              "name": "sec.no-lockfile",
+              "shortDescription": {
+                "text": "No dependency lock file"
+              },
+              "properties": {
+                "axis": "security",
+                "references": [
+                  "OWASP A03:2025 Software Supply Chain Failures"
+                ]
+              },
+              "helpUri": "https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html"
+            },
+            {
+              "id": "green.fonts",
+              "name": "green.fonts",
+              "shortDescription": {
+                "text": "Too many downloaded fonts"
+              },
+              "properties": {
+                "axis": "green",
+                "references": [
+                  "RWEB 0032 (threshold: 2 fonts)",
+                  "RGESN 4.8"
+                ]
+              }
+            },
+            {
+              "id": "green.lazy",
+              "name": "green.lazy",
+              "shortDescription": {
+                "text": "Image loaded without lazy loading"
+              },
+              "properties": {
+                "axis": "green",
+                "references": [
+                  "RWEB 0051",
+                  "RGESN 6.5"
+                ]
+              }
+            },
+            {
+              "id": "green.cache",
+              "name": "green.cache",
+              "shortDescription": {
+                "text": "Static assets served without HTTP caching"
+              },
+              "properties": {
+                "axis": "green",
+                "references": [
+                  "RWEB 0074",
+                  "RGESN 6.2"
+                ]
+              }
+            },
+            {
+              "id": "green.compression",
+              "name": "green.compression",
+              "shortDescription": {
+                "text": "Text resources served without compression"
+              },
+              "properties": {
+                "axis": "green",
+                "references": [
+                  "RWEB 0108"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "a11y.keyboard",
+          "level": "error",
+          "message": {
+            "text": "Clickable element not usable with a keyboard. <div> handles clicks but is not a native button or link (missing: tabindex, role, key handler). Fix: Replace it with a native <button type=\"button\">, or <a href> if it navigates: focus, Enter and Space and the role then come for free, with no ARIA or tabindex to add."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.keyboard",
+          "level": "error",
+          "message": {
+            "text": "Clickable element not usable with a keyboard. <div> handles clicks but is not a native button or link (missing: tabindex, role, key handler). Fix: Replace it with a native <button type=\"button\">, or <a href> if it navigates: focus, Enter and Space and the role then come for free, with no ARIA or tabindex to add."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 50
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.keyboard",
+          "level": "error",
+          "message": {
+            "text": "Clickable element not usable with a keyboard. <div> handles clicks but is not a native button or link (missing: tabindex, role, key handler). Fix: Replace it with a native <button type=\"button\">, or <a href> if it navigates: focus, Enter and Space and the role then come for free, with no ARIA or tabindex to add."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 52
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.secret",
+          "level": "error",
+          "message": {
+            "text": "Secret or API key committed. Google API key in plain text (value masked in this report). Fix: Revoke the secret now, remove it from the code and the git history, and load it from an environment variable or a vault."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "contact.html"
+                },
+                "region": {
+                  "startLine": 33
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.secret",
+          "level": "error",
+          "message": {
+            "text": "Volunteer password shipped in client-side code. The volunteer password is checked in the browser against CONFIG.motDePasseBenevoles. To do that check, the password has to be sent to every visitor as part of the page's JavaScript. Anyone can read it in the page source, the dev tools, or by typing CONFIG.motDePasseBenevoles in the console. Being able to read it makes the password useless. The check can also be skipped entirely by running localStorage.setItem('benevole','oui'). Fix: Remove the password from all client-side config and change it, because it should be treated as already exposed. Check the password on the server, comparing it against a stored hash. After a successful login, give the browser a session that the server checks (an HttpOnly cookie or a token). The server should only send the volunteer dashboard data to authenticated sessions, instead of the page showing or hiding it based on a localStorage flag."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/admin.js"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.llm",
+          "level": "error",
+          "message": {
+            "text": "Volunteer area protected only by client-side check. The password check runs in the browser. It compares the input with CONFIG.motDePasseBenevoles from js/config.js, a file that index.html and inscription.html also load, so anyone can read the password. Access is then remembered with localStorage 'benevole'='oui' (line 14), so typing localStorage.setItem('benevole','oui') in the console opens the dashboard without a password. (found by the whole-repo pass) Fix: Move authentication to the server (session or token issued after a server-side password check). Remove the password from config.js and stop using a localStorage flag to grant access."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/admin.js"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.secret",
+          "level": "error",
+          "message": {
+            "text": "Secret or API key committed. Google API key in plain text (value masked in this report). Fix: Revoke the secret now, remove it from the code and the git history, and load it from an environment variable or a vault."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/config.js"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "source": "rule+gitleaks",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.secret",
+          "level": "error",
+          "message": {
+            "text": "Secret or API key committed. Secret value assigned to \"brevoApiKey\" in plain text (value masked in this report). Fix: Revoke the secret now, remove it from the code and the git history, and load it from an environment variable or a vault."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/config.js"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "source": "rule+gitleaks",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.secret",
+          "level": "error",
+          "message": {
+            "text": "Secret or API key committed. Secret value assigned to \"motDePasseBenevoles\" in plain text (value masked in this report). Fix: Revoke the secret now, remove it from the code and the git history, and load it from an environment variable or a vault."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/config.js"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.llm",
+          "level": "error",
+          "message": {
+            "text": "Health form data logged to browser console. The FormData built from inscription.html includes the allergies/treatment field and personal contact data. Logging it puts sensitive health data in the console, where extensions, shared computers and debugging tools can read it. (found by the whole-repo pass) Fix: Remove the console.log, or log only non-sensitive status information."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/inscription.js"
+                },
+                "region": {
+                  "startLine": 23
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.no-https",
+          "level": "error",
+          "message": {
+            "text": "Site served over plain HTTP. The server only listens on 80, without TLS or a redirect to HTTPS. Fix: Listen on 443 with TLS, redirect port 80 to HTTPS (return 301 https://$host$request_uri) and add Strict-Transport-Security."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "nginx.conf"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.focus-visible",
+          "level": "warning",
+          "message": {
+            "text": "Focus indicator removed.  Fix: Do not remove the outline without providing a visible :focus-visible style."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "css/style.css"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.contrast",
+          "level": "warning",
+          "message": {
+            "text": "Insufficient text contrast. \".btn-secondaire\": text rgb(255, 255, 255) on rgb(245, 166, 35), ratio 2.03:1 (minimum 4.5:1). Fix: Reach a ratio of at least 4.5:1 (3:1 for large text)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "css/style.css"
+                },
+                "region": {
+                  "startLine": 101
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.contrast",
+          "level": "warning",
+          "message": {
+            "text": "Insufficient text contrast. \".scores\": text rgb(170, 170, 170) on rgb(255, 255, 255) (background of body), ratio 2.32:1 (minimum 4.5:1). Fix: Reach a ratio of at least 4.5:1 (3:1 for large text)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "css/style.css"
+                },
+                "region": {
+                  "startLine": 143
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "medium"
+          }
+        },
+        {
+          "ruleId": "a11y.contrast",
+          "level": "warning",
+          "message": {
+            "text": "Insufficient text contrast. \"input::placeholder\": text rgb(204, 204, 204) on rgb(255, 255, 255) (background of body), ratio 1.61:1 (minimum 4.5:1). Fix: Reach a ratio of at least 4.5:1 (3:1 for large text)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "css/style.css"
+                },
+                "region": {
+                  "startLine": 181
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "medium"
+          }
+        },
+        {
+          "ruleId": "a11y.contrast",
+          "level": "warning",
+          "message": {
+            "text": "Insufficient text contrast. \".mentions\": text rgb(85, 85, 85) on rgb(51, 51, 51) (background of footer.pied), ratio 1.69:1 (minimum 4.5:1). Fix: Reach a ratio of at least 4.5:1 (3:1 for large text)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "css/style.css"
+                },
+                "region": {
+                  "startLine": 239
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "medium"
+          }
+        },
+        {
+          "ruleId": "a11y.contrast",
+          "level": "warning",
+          "message": {
+            "text": "Insufficient text contrast. \".mentions a\": text rgb(102, 102, 102) on rgb(51, 51, 51) (background of footer.pied), ratio 2.20:1 (minimum 4.5:1). Fix: Reach a ratio of at least 4.5:1 (3:1 for large text)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "css/style.css"
+                },
+                "region": {
+                  "startLine": 243
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "medium"
+          }
+        },
+        {
+          "ruleId": "a11y.img-alt",
+          "level": "warning",
+          "message": {
+            "text": "Image without a text alternative. Image \"img/galerie-1.png\" has no alt attribute. Fix: Add an alt attribute that conveys what the image means, or alt=\"\" if it is decorative."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "galerie.html"
+                },
+                "region": {
+                  "startLine": 28
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule+html-validate",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.img-alt",
+          "level": "warning",
+          "message": {
+            "text": "Image without a text alternative. Image \"img/galerie-2.png\" has no alt attribute. Fix: Add an alt attribute that conveys what the image means, or alt=\"\" if it is decorative."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "galerie.html"
+                },
+                "region": {
+                  "startLine": 29
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule+html-validate",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.img-alt",
+          "level": "warning",
+          "message": {
+            "text": "Image without a text alternative. Image \"img/galerie-3.png\" has no alt attribute. Fix: Add an alt attribute that conveys what the image means, or alt=\"\" if it is decorative."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "galerie.html"
+                },
+                "region": {
+                  "startLine": 30
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule+html-validate",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.img-alt",
+          "level": "warning",
+          "message": {
+            "text": "Image without a text alternative. Image \"img/galerie-4.png\" has no alt attribute. Fix: Add an alt attribute that conveys what the image means, or alt=\"\" if it is decorative."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "galerie.html"
+                },
+                "region": {
+                  "startLine": 31
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule+html-validate",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.lang",
+          "level": "warning",
+          "message": {
+            "text": "Page language not declared.  Fix: Add a lang attribute on <html>, for example <html lang=\"en\">."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.zoom",
+          "level": "warning",
+          "message": {
+            "text": "Zoom disabled by the viewport meta tag.  Fix: Remove user-scalable=no and maximum-scale=1 from the viewport meta tag."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.link-name",
+          "level": "warning",
+          "message": {
+            "text": "Link without an accessible name.  Fix: Give the link some text (or an alt on the image inside it, or an aria-label)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule+html-validate",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.llm",
+          "level": "warning",
+          "message": {
+            "text": "Menu toggle lacks role, name and state. The burger control opens and closes the #menu navigation (basculerMenu toggles the class 'ouvert'). It has no role=\"button\" and no aria-expanded or aria-controls, so screen reader users don't know the menu's state. Its only text is the \"☰\" glyph, which doesn't give it a meaningful name. Fix: Use <button type=\"button\" class=\"burger\" aria-controls=\"menu\" aria-expanded=\"false\" aria-label=\"Menu\">☰</button>. Make basculerMenu() set aria-expanded to true or false to match the 'ouvert' class."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.autoplay",
+          "level": "warning",
+          "message": {
+            "text": "Media playing automatically without controls.  Fix: Remove autoplay, or add controls and start muted."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 31
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule+html-validate",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.button-name",
+          "level": "warning",
+          "message": {
+            "text": "Carousel previous control has no accessible name. The previous-slide control's only content is the \"‹\" glyph. Assistive technologies announce it as a meaningless character or skip it, so users can't tell what it does. Fix: Use <button type=\"button\" class=\"fleche gauche\" aria-label=\"Actualité précédente\" onclick=\"carrouselPrecedent()\"><span aria-hidden=\"true\">‹</span></button>."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 50
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.button-name",
+          "level": "warning",
+          "message": {
+            "text": "Carousel next control has no accessible name. The next-slide control's only content is the \"›\" glyph. It gives no meaningful accessible name, so users can't tell what it does. Fix: Use <button type=\"button\" class=\"fleche droite\" aria-label=\"Actualité suivante\" onclick=\"carrouselSuivant()\"><span aria-hidden=\"true\">›</span></button>."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 52
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.table-headers",
+          "level": "warning",
+          "message": {
+            "text": "Data table without header cells. The table has no <th>: screen readers cannot tell which column a cell belongs to. Fix: Mark the header row with <th scope=\"col\"> (row headers with <th scope=\"row\">) and add a <caption>."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 58
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.llm",
+          "level": "warning",
+          "message": {
+            "text": "Page language declared as English, not French. All the page content is in French, but the document says it is in English. Screen readers will read the French text with English pronunciation rules, which makes it very hard to understand. Fix: Change it to <html lang=\"fr\">."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.llm",
+          "level": "warning",
+          "message": {
+            "text": "Required fields shown by colour only. The page tells users that required fields are the ones shown in red. Only the colour (class \"obligatoire\") marks the required fields on lines 33, 34, 35 and 47. They have no text marker and no required or aria-required attribute. Colour-blind users and screen reader users cannot tell which fields they must fill in. Fix: Add a visible text marker (for example \"*\" explained as \"obligatoire\") to each required field's label, and add the required attribute (or aria-required=\"true\") to those inputs. Change the sentence so it no longer depends on colour."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 28
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.input-label",
+          "level": "warning",
+          "message": {
+            "text": "Form field without a label. A placeholder is not a label. Fix: Associate a <label for=\"id\"> with the field (or use aria-label / aria-labelledby). A placeholder is not a label."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 33
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule+html-validate",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.input-label",
+          "level": "warning",
+          "message": {
+            "text": "Form field without a label. A placeholder is not a label. Fix: Associate a <label for=\"id\"> with the field (or use aria-label / aria-labelledby). A placeholder is not a label."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 34
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule+html-validate",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.input-label",
+          "level": "warning",
+          "message": {
+            "text": "Form field without a label. A placeholder is not a label. Fix: Associate a <label for=\"id\"> with the field (or use aria-label / aria-labelledby). A placeholder is not a label."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 35
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule+html-validate",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.input-label",
+          "level": "warning",
+          "message": {
+            "text": "Form field without a label. A placeholder is not a label. Fix: Associate a <label for=\"id\"> with the field (or use aria-label / aria-labelledby). A placeholder is not a label."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 47
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule+html-validate",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.input-label",
+          "level": "warning",
+          "message": {
+            "text": "Form field without a label. A placeholder is not a label. Fix: Associate a <label for=\"id\"> with the field (or use aria-label / aria-labelledby). A placeholder is not a label."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 48
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule+html-validate",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.input-label",
+          "level": "warning",
+          "message": {
+            "text": "Form field without a label. A placeholder is not a label. Fix: Associate a <label for=\"id\"> with the field (or use aria-label / aria-labelledby). A placeholder is not a label."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 49
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule+html-validate",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.sri",
+          "level": "warning",
+          "message": {
+            "text": "CDN file loaded without integrity check (SRI). Script loaded from cdnjs.cloudflare.com without integrity: if the CDN or the file is compromised, the page runs whatever it serves. Fix: Add integrity=\"sha384-...\" and crossorigin=\"anonymous\" (the CDN gives the hash), or host the file yourself."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.dependency",
+          "level": "warning",
+          "message": {
+            "text": "Vulnerable dependency: jquery 3.4.1. jquery 3.4.1 is below 3.5.0: CVE-2020-11022, XSS in the DOM manipulation methods (html(), append()). Loaded by this page. Source: Prisme's offline table, not exhaustive. Fix: Load jquery 3.5.0 or later (with its integrity hash), or install it with npm so that updates are tracked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.sri",
+          "level": "warning",
+          "message": {
+            "text": "CDN file loaded without integrity check (SRI). Script loaded from cdnjs.cloudflare.com without integrity: if the CDN or the file is compromised, the page runs whatever it serves. Fix: Add integrity=\"sha384-...\" and crossorigin=\"anonymous\" (the CDN gives the hash), or host the file yourself."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.dependency",
+          "level": "warning",
+          "message": {
+            "text": "Vulnerable dependency: bootstrap 3.3.7. bootstrap 3.3.7 is below 3.4.1: CVE-2019-8331, XSS in the tooltip and popover data-template, data-content and data-title options. Loaded by this page. Source: Prisme's offline table, not exhaustive. Fix: Load bootstrap 3.4.1 or later (with its integrity hash), or install it with npm so that updates are tracked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.sri",
+          "level": "warning",
+          "message": {
+            "text": "CDN file loaded without integrity check (SRI). Script loaded from cdnjs.cloudflare.com without integrity: if the CDN or the file is compromised, the page runs whatever it serves. Fix: Add integrity=\"sha384-...\" and crossorigin=\"anonymous\" (the CDN gives the hash), or host the file yourself."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.dependency",
+          "level": "warning",
+          "message": {
+            "text": "Vulnerable dependency: lodash 4.17.15. lodash 4.17.15 is below 4.17.21: CVE-2021-23337, command injection through template(). Loaded by this page. Source: Prisme's offline table, not exhaustive. Fix: Load lodash 4.17.21 or later (with its integrity hash), or install it with npm so that updates are tracked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.sri",
+          "level": "warning",
+          "message": {
+            "text": "CDN file loaded without integrity check (SRI). Script loaded from cdnjs.cloudflare.com without integrity: if the CDN or the file is compromised, the page runs whatever it serves. Fix: Add integrity=\"sha384-...\" and crossorigin=\"anonymous\" (the CDN gives the hash), or host the file yourself."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.dependency",
+          "level": "warning",
+          "message": {
+            "text": "Vulnerable dependency: moment 2.29.1. moment 2.29.1 is below 2.29.4: CVE-2022-31129, denial of service (ReDoS) when parsing dates. Loaded by this page. Source: Prisme's offline table, not exhaustive. Fix: Load moment 2.29.4 or later (with its integrity hash), or install it with npm so that updates are tracked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.sri",
+          "level": "warning",
+          "message": {
+            "text": "CDN file loaded without integrity check (SRI). Script loaded from cdnjs.cloudflare.com without integrity: if the CDN or the file is compromised, the page runs whatever it serves. Fix: Add integrity=\"sha384-...\" and crossorigin=\"anonymous\" (the CDN gives the hash), or host the file yourself."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.dependency",
+          "level": "warning",
+          "message": {
+            "text": "Vulnerable dependency: jquery 3.4.1. jquery 3.4.1 is below 3.5.0: CVE-2020-11022, XSS in the DOM manipulation methods (html(), append()). Loaded by this page. Source: Prisme's offline table, not exhaustive. Fix: Load jquery 3.5.0 or later (with its integrity hash), or install it with npm so that updates are tracked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.sri",
+          "level": "warning",
+          "message": {
+            "text": "CDN file loaded without integrity check (SRI). Script loaded from cdnjs.cloudflare.com without integrity: if the CDN or the file is compromised, the page runs whatever it serves. Fix: Add integrity=\"sha384-...\" and crossorigin=\"anonymous\" (the CDN gives the hash), or host the file yourself."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.dependency",
+          "level": "warning",
+          "message": {
+            "text": "Vulnerable dependency: moment 2.29.1. moment 2.29.1 is below 2.29.4: CVE-2022-31129, denial of service (ReDoS) when parsing dates. Loaded by this page. Source: Prisme's offline table, not exhaustive. Fix: Load moment 2.29.4 or later (with its integrity hash), or install it with npm so that updates are tracked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.xss",
+          "level": "warning",
+          "message": {
+            "text": "HTML injection / XSS. semgrep js-dom-xss: Data from the URL written to the DOM through innerHTML. Fix: Use textContent (or the framework's escaping) instead of innerHTML / dangerouslySetInnerHTML / v-html; sanitise with DOMPurify if HTML is really needed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/main.js"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "semgrep",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.xss",
+          "level": "warning",
+          "message": {
+            "text": "HTML injection / XSS. Unescaped HTML inserted into the DOM. Check where the data comes from. Fix: Use textContent (or the framework's escaping) instead of innerHTML / dangerouslySetInnerHTML / v-html; sanitise with DOMPurify if HTML is really needed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/main.js"
+                },
+                "region": {
+                  "startLine": 27
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "medium"
+          }
+        },
+        {
+          "ruleId": "sec.xss",
+          "level": "warning",
+          "message": {
+            "text": "Carousel injects API data via jQuery html(). The carousel builds HTML by joining strings and passes it to jQuery .html(). The values a.image (inside the src attribute) and a.titre come from the /actualites API and are not escaped. If anyone can control a news title or image URL, they can inject markup or event handlers. For example, an image value like x\" onerror=\"alert(1) would run script on the home page (stored XSS). This is a different sink from the ones already reported on lines 21 and 27. Fix: Build the carousel elements with the DOM API instead of HTML strings: create an img element and set img.src = a.image, accepting only http(s) URLs. Create a p element and set p.textContent = a.titre + ' — ' + formaterDate(a.date). Then use .empty().append(...), or call .text() and .attr() in jQuery instead of .html()."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/main.js"
+                },
+                "region": {
+                  "startLine": 67
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.dir-listing",
+          "level": "warning",
+          "message": {
+            "text": "Directory listing enabled. autoindex on: anyone can list the files of the folder. Fix: Turn directory listing off (autoindex off in nginx, Options -Indexes in Apache)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "nginx.conf"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.dependency",
+          "level": "warning",
+          "message": {
+            "text": "Vulnerable dependency: bootstrap 3.3.7. bootstrap 3.3.7 is below 3.4.1: CVE-2019-8331, XSS in the tooltip and popover data-template, data-content and data-title options. The declared range excludes the fix. Source: Prisme's offline table, not exhaustive. Fix: Upgrade bootstrap to 3.4.1 or later, then commit the lock file."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.dependency",
+          "level": "warning",
+          "message": {
+            "text": "Vulnerable dependency: jquery 3.4.1. jquery 3.4.1 is below 3.5.0: CVE-2020-11022, XSS in the DOM manipulation methods (html(), append()). The declared range excludes the fix. Source: Prisme's offline table, not exhaustive. Fix: Upgrade jquery to 3.5.0 or later, then commit the lock file."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.dependency",
+          "level": "warning",
+          "message": {
+            "text": "Vulnerable dependency: lodash 4.17.15. lodash 4.17.15 is below 4.17.21: CVE-2021-23337, command injection through template(). The declared range excludes the fix. Source: Prisme's offline table, not exhaustive. Fix: Upgrade lodash to 4.17.21 or later, then commit the lock file."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.dependency",
+          "level": "warning",
+          "message": {
+            "text": "Vulnerable dependency: moment 2.29.1. moment 2.29.1 is below 2.29.4: CVE-2022-31129, denial of service (ReDoS) when parsing dates. The declared range excludes the fix. Source: Prisme's offline table, not exhaustive. Fix: Upgrade moment to 2.29.4 or later, then commit the lock file."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.image-heavy",
+          "level": "warning",
+          "message": {
+            "text": "Heavy image. 2156 KB (1200x900 px). Measured: WebP at quality 80 weighs 305 KB, 86% less (1850 KB saved). Fix: Compress the image and convert it to WebP/AVIF at the size it is actually displayed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "img/galerie-1.png"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.image-heavy",
+          "level": "warning",
+          "message": {
+            "text": "Heavy image. 2847 KB (1200x900 px). Measured: WebP at quality 80 weighs 370 KB, 87% less (2476 KB saved). Fix: Compress the image and convert it to WebP/AVIF at the size it is actually displayed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "img/galerie-2.png"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.image-heavy",
+          "level": "warning",
+          "message": {
+            "text": "Heavy image. 2845 KB (1200x900 px). Measured: WebP at quality 80 weighs 388 KB, 87% less (2457 KB saved). Fix: Compress the image and convert it to WebP/AVIF at the size it is actually displayed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "img/galerie-3.png"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.image-heavy",
+          "level": "warning",
+          "message": {
+            "text": "Heavy image. 2485 KB (1200x900 px). Measured: WebP at quality 80 weighs 362 KB, 86% less (2123 KB saved). Fix: Compress the image and convert it to WebP/AVIF at the size it is actually displayed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "img/galerie-4.png"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.image-heavy",
+          "level": "warning",
+          "message": {
+            "text": "Heavy image. 858 KB (800x800 px). Measured: WebP at quality 80 weighs 103 KB, 89% less (755 KB saved). Fix: Compress the image and convert it to WebP/AVIF at the size it is actually displayed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "img/logo.png"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.llm",
+          "level": "warning",
+          "message": {
+            "text": "Render-blocking unminified scripts in head. jQuery and Bootstrap JS (lines 11-12) are loaded unminified, without defer or async, in <head>. They hold up the first display of the page. The menu already uses a native function (basculerMenu), so Bootstrap JS and jQuery may not be needed at all. Fix: Remove jQuery and bootstrap.js if no Bootstrap component uses them. Otherwise, use the .min.js versions with the defer attribute, or move them to the end of the body."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.llm",
+          "level": "warning",
+          "message": {
+            "text": "Bootstrap JS loaded but no component used. main.js uses its own toggle for the menu (basculerMenu) and its own carousel. No Bootstrap data-attributes or plugins are used in any page. Even so, index.html loads the full unminified bootstrap.js, and jQuery with it, as blocking scripts in the head. (found by the whole-repo pass) Fix: Remove bootstrap.js from index.html. Keep jQuery only if it is still needed after replacing $('#carrousel-contenu').html with native DOM code, or remove it too."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.heavy-dep",
+          "level": "warning",
+          "message": {
+            "text": "Full unminified lodash loaded in head. The whole lodash library (about 540 KB uncompressed, not minified) is downloaded, parsed and run before the first display. A small site like this one usually needs only a few of its helpers. Fix: Use native JavaScript (Array methods, Object.entries, etc.) or import only the lodash functions you need (lodash-es plus a bundler with tree-shaking). If you keep a CDN file, use the minified lodash.min.js with defer."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.heavy-dep",
+          "level": "warning",
+          "message": {
+            "text": "moment.js loaded with every locale. moment-with-locales.js, not minified, ships every locale (several hundred KB) when the site only needs French. moment.js is also a heavy library that is no longer maintained. Fix: Replace it with Intl.DateTimeFormat / Intl.RelativeTimeFormat (built in, 0 KB) or a light library such as day.js with only the 'fr' locale, loaded minified and with defer."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.autoplay",
+          "level": "warning",
+          "message": {
+            "text": "Video or audio playing automatically.  Fix: Remove autoplay and add preload=\"none\": playback should start on user action."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 31
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.heavy-dep",
+          "level": "warning",
+          "message": {
+            "text": "Full Moment.js with all locales loaded. The page loads the unminified Moment.js build that bundles every locale (several hundred KB) only to handle one date-of-birth field. It sits in <head> without defer, so it also blocks rendering. Fix: Use native Intl/Date or an <input type=\"date\">, or a small library such as date-fns or Day.js with only the 'fr' locale. If you keep it, load the minified moment.min.js plus the single locale needed, with defer."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.llm",
+          "level": "warning",
+          "message": {
+            "text": "Full moment with all locales for one call. inscription.js uses moment only once, to format the birth date after a successful submit (line 31). The same file already has formaterDate, and the browser's native Intl API could do the job. The page still downloads the uncompressed build with every locale, and it blocks rendering in the head. (found by the whole-repo pass) Fix: Drop moment from inscription.html. Parse DD/MM/YYYY by hand and format it with formaterDate or Intl.DateTimeFormat('fr-FR', {dateStyle:'long'})."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.request-loop",
+          "level": "warning",
+          "message": {
+            "text": "Network request inside a loop. Network call on every iteration of the loop at line 33. Fix: Batch the calls (bulk endpoint), cache them, or fetch the whole list in one request."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/main.js"
+                },
+                "region": {
+                  "startLine": 34
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.llm",
+          "level": "warning",
+          "message": {
+            "text": "Scroll handler re-queries DOM and forces layout. On every scroll event, which can fire dozens of times a second, the handler runs a new querySelectorAll. It then calls getBoundingClientRect on each card and writes to its style. Reading positions and writing styles in the same pass makes the browser redo the page layout again and again, which costs CPU and battery the whole time the user scrolls. Fix: Use an IntersectionObserver on the .section-carte elements so the browser reports when a card enters or leaves the viewport. If you keep the scroll listener, look up the cards once outside it, mark it { passive: true }, and throttle it with requestAnimationFrame."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/main.js"
+                },
+                "region": {
+                  "startLine": 97
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.polling",
+          "level": "warning",
+          "message": {
+            "text": "Frequent polling. Network request every 2000 ms (CONFIG.rafraichissementScores = 2000). Fix: Poll less often, cache, or switch to server push (SSE/WebSocket)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/main.js"
+                },
+                "region": {
+                  "startLine": 105
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "major",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.llm",
+          "level": "note",
+          "message": {
+            "text": "Access information hidden from sighted users. The step-free access information uses the shared 'sr-only' class, so it is hidden on screen. Sighted wheelchair users and other people with reduced mobility need this information but can't see it. Only screen reader users can get it. (found by the whole-repo pass) Fix: Remove the sr-only class so the information about the step-free side entrance is visible to everyone."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "contact.html"
+                },
+                "region": {
+                  "startLine": 27
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.iframe-title",
+          "level": "note",
+          "message": {
+            "text": "Iframe without a title.  Fix: Add a title attribute describing the frame content."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "contact.html"
+                },
+                "region": {
+                  "startLine": 32
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.autocomplete",
+          "level": "note",
+          "message": {
+            "text": "Personal data field without autocomplete. Fields without autocomplete: nom (name), email (email). Fix: Add the matching autocomplete value (name, given-name, family-name, email, tel, street-address, postal-code, bday...) so browsers and assistive tools can fill the field in."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "contact.html"
+                },
+                "region": {
+                  "startLine": 39
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.llm",
+          "level": "note",
+          "message": {
+            "text": "Home page menu doesn't mark the current page. On inscription.html, galerie.html and contact.html, the menu link to the current page has aria-current=\"page\". The home page's 'Accueil' link doesn't. Screen reader users get inconsistent information about where they are in the site. (found by the whole-repo pass) Fix: Add aria-current=\"page\" to the 'Accueil' link on index.html. Better still, generate the header from one shared template so the pattern stays the same on every page."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.heading-order",
+          "level": "note",
+          "message": {
+            "text": "Skipped heading level. html-validate heading-level: Multiple <h1> are not allowed Fix: Keep heading levels in order (h1, then h2, h3...) without skipping one."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 40
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "html-validate",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.heading-order",
+          "level": "note",
+          "message": {
+            "text": "Skipped heading level. Jumps from h1 to h3: level h2 is skipped. Fix: Keep heading levels in order (h1, then h2, h3...) without skipping one."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 57
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule+html-validate",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.heading-order",
+          "level": "note",
+          "message": {
+            "text": "Skipped heading level. Jumps from h3 to h5: level h4 is skipped. Fix: Keep heading levels in order (h1, then h2, h3...) without skipping one."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 74
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule+html-validate",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.link-generic",
+          "level": "note",
+          "message": {
+            "text": "Vague link text. Link text: \"En savoir plus\". Fix: Replace \"click here\" or \"read more\" with text that describes the destination."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 76
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.link-generic",
+          "level": "note",
+          "message": {
+            "text": "Vague link text. Link text: \"En savoir plus\". Fix: Replace \"click here\" or \"read more\" with text that describes the destination."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 81
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.link-generic",
+          "level": "note",
+          "message": {
+            "text": "Vague link text. Link text: \"En savoir plus\". Fix: Replace \"click here\" or \"read more\" with text that describes the destination."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 86
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "a11y.autocomplete",
+          "level": "note",
+          "message": {
+            "text": "Personal data field without autocomplete. Fields without autocomplete: nom (family-name), prenom (given-name), naissance (bday), email (email), telephone (tel), adresse (street-address). Fix: Add the matching autocomplete value (name, given-name, family-name, email, tel, street-address, postal-code, bday...) so browsers and assistive tools can fill the field in."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 33
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.http",
+          "level": "note",
+          "message": {
+            "text": "Unencrypted HTTP resource. Resource or API loaded over plain HTTP. Check where the data comes from. Fix: Use HTTPS for every external resource and API call."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "contact.html"
+                },
+                "region": {
+                  "startLine": 37
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "medium"
+          }
+        },
+        {
+          "ruleId": "sec.sri",
+          "level": "note",
+          "message": {
+            "text": "CDN file loaded without integrity check (SRI). Stylesheet loaded from cdnjs.cloudflare.com without integrity: if the CDN or the file is compromised, the page applies whatever it serves. Fix: Add integrity=\"sha384-...\" and crossorigin=\"anonymous\" (the CDN gives the hash), or host the file yourself."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.sri",
+          "level": "note",
+          "message": {
+            "text": "CDN file loaded without integrity check (SRI). Stylesheet loaded from cdnjs.cloudflare.com without integrity: if the CDN or the file is compromised, the page applies whatever it serves. Fix: Add integrity=\"sha384-...\" and crossorigin=\"anonymous\" (the CDN gives the hash), or host the file yourself."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.http",
+          "level": "note",
+          "message": {
+            "text": "Unencrypted HTTP resource. Resource or API loaded over plain HTTP. Check where the data comes from. Fix: Use HTTPS for every external resource and API call."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/config.js"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "medium"
+          }
+        },
+        {
+          "ruleId": "sec.headers",
+          "level": "note",
+          "message": {
+            "text": "Security headers missing. Not set in this configuration: Content-Security-Policy, X-Content-Type-Options, Referrer-Policy, X-Frame-Options or frame-ancestors. Fix: Add Content-Security-Policy, X-Content-Type-Options: nosniff, Referrer-Policy and frame-ancestors (or X-Frame-Options), plus Strict-Transport-Security once HTTPS is on."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "nginx.conf"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.server-tokens",
+          "level": "note",
+          "message": {
+            "text": "Server version disclosed. server_tokens on: the nginx version is sent in every response. Fix: Hide the version (server_tokens off in nginx, ServerTokens Prod in Apache)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "nginx.conf"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "sec.cors",
+          "level": "note",
+          "message": {
+            "text": "CORS open to every origin. Access-Control-Allow-Origin * on every response: any website can read what this server returns from a visitor's browser. Fix: Restrict Access-Control-Allow-Origin to a list of known origins."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "nginx.conf"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "medium"
+          }
+        },
+        {
+          "ruleId": "sec.no-lockfile",
+          "level": "note",
+          "message": {
+            "text": "No dependency lock file. package.json without a lock file. Fix: Commit package-lock.json, poetry.lock or pinned requirements for reproducible builds."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.fonts",
+          "level": "note",
+          "message": {
+            "text": "Too many downloaded fonts. 4 Google Fonts families: Bebas Neue, Montserrat, Open Sans, Pacifico (RWEB limit: 2). Fix: Limit to 2 fonts (ideally system fonts), as subsetted WOFF2."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "contact.html"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.lazy",
+          "level": "note",
+          "message": {
+            "text": "Image loaded without lazy loading. Iframe loaded eagerly. Fix: Add loading=\"lazy\" to images and iframes below the fold."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "contact.html"
+                },
+                "region": {
+                  "startLine": 32
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.fonts",
+          "level": "note",
+          "message": {
+            "text": "Too many downloaded fonts. 4 Google Fonts families: Bebas Neue, Montserrat, Open Sans, Pacifico (RWEB limit: 2). Fix: Limit to 2 fonts (ideally system fonts), as subsetted WOFF2."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "galerie.html"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.lazy",
+          "level": "note",
+          "message": {
+            "text": "Image loaded without lazy loading. Below-the-fold image loaded eagerly. Fix: Add loading=\"lazy\" to images and iframes below the fold."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "galerie.html"
+                },
+                "region": {
+                  "startLine": 28
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.lazy",
+          "level": "note",
+          "message": {
+            "text": "Image loaded without lazy loading. Below-the-fold image loaded eagerly. Fix: Add loading=\"lazy\" to images and iframes below the fold."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "galerie.html"
+                },
+                "region": {
+                  "startLine": 29
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.lazy",
+          "level": "note",
+          "message": {
+            "text": "Image loaded without lazy loading. Below-the-fold image loaded eagerly. Fix: Add loading=\"lazy\" to images and iframes below the fold."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "galerie.html"
+                },
+                "region": {
+                  "startLine": 30
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.lazy",
+          "level": "note",
+          "message": {
+            "text": "Image loaded without lazy loading. Below-the-fold image loaded eagerly. Fix: Add loading=\"lazy\" to images and iframes below the fold."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "galerie.html"
+                },
+                "region": {
+                  "startLine": 31
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.llm",
+          "level": "note",
+          "message": {
+            "text": "Decorative image below the gallery loads at once. This decorative separator sits after the gallery and the text section, so it is probably off screen when the page opens. It has no loading=\"lazy\", so the browser downloads it straight away, even though the first render doesn't need it and the visitor may never scroll that far. Fix: Add loading=\"lazy\" (and width/height) to the img. Or draw the separator in CSS (a border, or an inline SVG background in style.css) so it doesn't need its own request."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "galerie.html"
+                },
+                "region": {
+                  "startLine": 37
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.fonts",
+          "level": "note",
+          "message": {
+            "text": "Too many downloaded fonts. 4 Google Fonts families: Bebas Neue, Montserrat, Open Sans, Pacifico (RWEB limit: 2). Fix: Limit to 2 fonts (ideally system fonts), as subsetted WOFF2."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.heavy-dep",
+          "level": "note",
+          "message": {
+            "text": "Full unminified Bootstrap CSS stylesheet. The page loads the whole Bootstrap 3 stylesheet, not minified (about 145 KB), and it blocks rendering. The page probably uses only the grid/container plus its own styles from style.css. Fix: Use bootstrap.min.css at the very least. Better: build a custom Bootstrap with only the modules you use, or remove unused CSS (PurgeCSS)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.html"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.fonts",
+          "level": "note",
+          "message": {
+            "text": "Too many downloaded fonts. 4 Google Fonts families: Bebas Neue, Montserrat, Open Sans, Pacifico (RWEB limit: 2). Fix: Limit to 2 fonts (ideally system fonts), as subsetted WOFF2."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.heavy-dep",
+          "level": "note",
+          "message": {
+            "text": "Whole unminified Bootstrap CSS loaded. The full unminified Bootstrap 3 stylesheet (~145 KB) is downloaded and blocks rendering. This page appears to use little of it (mainly .container), and the site also has its own style.css. Fix: Use bootstrap.min.css, or better, a custom build with only the components you use. You can also drop it and keep the few rules you need in css/style.css."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.llm",
+          "level": "note",
+          "message": {
+            "text": "Unminified render-blocking jQuery in head. The full unminified jQuery build (~280 KB) is loaded synchronously in <head>. Rendering waits for it, even though the only script that uses it runs at the end of the body. Fix: Load jquery.min.js with defer, or move it to the end of the body. Better still, use native DOM APIs (querySelector, fetch, addEventListener) for a simple form."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inscription.html"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.llm",
+          "level": "note",
+          "message": {
+            "text": "All carousel images eagerly preloaded upfront. precharger() downloads every image in the list as soon as the carousel starts, even though only one is shown at a time and visitors may leave before they see the others. That wastes bandwidth and energy, especially on mobile. Fix: Load only the current image and the next one (lazy loading), creating each Image when it is about to be shown. Serve compressed or responsive formats (WebP/AVIF, srcset)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/ancien-carrousel.js"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.polling",
+          "level": "note",
+          "message": {
+            "text": "Carousel timer never pauses when not visible. Once started, the interval swaps an image in the DOM every 4 s until arreter() is called. It keeps running when the tab is hidden or the carousel is scrolled out of view, causing reflows and repaints for nothing. Calling demarrer() again also starts a second interval without clearing the first, so the old one keeps running. Fix: Call clearInterval(minuteur) before creating a new interval. Pause on document.visibilitychange (document.hidden) and with an IntersectionObserver when the carousel is off-screen. Consider not auto-rotating at all, or respecting prefers-reduced-motion."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/ancien-carrousel.js"
+                },
+                "region": {
+                  "startLine": 27
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.llm",
+          "level": "note",
+          "message": {
+            "text": "Search term lowercased again on every item. q.toLowerCase() always gives the same result, but it is recomputed for every news item inside the filter loop. Fix: Lowercase the search term once before the loop, for example var qMin = q.toLowerCase(); and compare against qMin inside the filter."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/main.js"
+                },
+                "region": {
+                  "startLine": 25
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "llm:opus",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.cache",
+          "level": "note",
+          "message": {
+            "text": "Static assets served without HTTP caching. Static files under /img/ are never cached: every visit downloads them again. Fix: Set Cache-Control / maxAge on static assets."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "nginx.conf"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.compression",
+          "level": "note",
+          "message": {
+            "text": "Text resources served without compression. gzip off: HTML, CSS and JS travel uncompressed. Fix: Turn on gzip or Brotli for HTML, CSS, JS, SVG and JSON (nginx: gzip on; gzip_types text/css application/javascript image/svg+xml application/json;)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "nginx.conf"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.heavy-dep",
+          "level": "note",
+          "message": {
+            "text": "Heavy dependency for little use. bootstrap: lighter option: import only the CSS/JS modules in use. Fix: Use a lighter alternative or native APIs, or import only the functions you use."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.heavy-dep",
+          "level": "note",
+          "message": {
+            "text": "Heavy dependency for little use. jquery: lighter option: native DOM APIs (querySelector, fetch, classList). Fix: Use a lighter alternative or native APIs, or import only the functions you use."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.heavy-dep",
+          "level": "note",
+          "message": {
+            "text": "Heavy dependency for little use. lodash: lighter option: native ES2020 functions or per-function imports (lodash-es, lodash/xxx). Fix: Use a lighter alternative or native APIs, or import only the functions you use."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        },
+        {
+          "ruleId": "green.heavy-dep",
+          "level": "note",
+          "message": {
+            "text": "Heavy dependency for little use. moment: lighter option: dayjs (2 KB) or native Intl.DateTimeFormat. Fix: Use a lighter alternative or native APIs, or import only the functions you use."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "minor",
+            "source": "rule",
+            "confidence": "high"
+          }
+        }
+      ]
+    }
+  ]
+}

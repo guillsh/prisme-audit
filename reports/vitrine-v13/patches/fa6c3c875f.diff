@@ -1,0 +1,9 @@
+--- a/index.html
++++ b/index.html
+@@ -17,5 +17,5 @@
+   <header class="entete">
+     <a href="index.html"><img src="img/logo.png" class="logo"></a>
+-    <div class="burger" onclick="basculerMenu()">☰</div>
++    <button type="button" class="burger" onclick="basculerMenu()" aria-controls="menu" aria-expanded="false" aria-label="Menu">☰</button>
+     <nav id="menu">
+       <ul>

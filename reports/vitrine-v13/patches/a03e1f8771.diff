@@ -1,0 +1,21 @@
+--- a/js/admin.js
++++ b/js/admin.js
+@@ -1,9 +1,14 @@
+ // Accès à l'espace bénévoles
+ 
+-document.getElementById("form-connexion").addEventListener("submit", function (e) {
++document.getElementById("form-connexion").addEventListener("submit", async function (e) {
+   e.preventDefault();
+-  var saisie = document.getElementById("mot-de-passe").value;
+-  if (saisie === CONFIG.motDePasseBenevoles) {
+-    localStorage.setItem("benevole", "oui");
++  var saisie = document.getElementById("mot-********").value;
++  var reponse = await fetch("/api/benevoles/connexion", {
++    method: "POST",
++    credentials: "same-origin",
++    headers: { "Content-Type": "application/json" },
++    body: JSON.stringify({ motDePasse: saisie })
++  });
++  if (reponse.ok) {
+     document.getElementById("tableau-bord").hidden = false;
+   } else {

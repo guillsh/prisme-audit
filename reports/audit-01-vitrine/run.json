@@ -1,0 +1,253 @@
+{
+  "repo": "audit-01-vitrine",
+  "date": "2026-12-04 10:28",
+  "commit": "a56095f",
+  "base_link": "https://github.com/RoxaneGall/audit-01-vitrine/blob/a56095fa67224949543b76de28c0deceb7744206",
+  "log": "runs/audit-01-vitrine/20261204-102823/prompts.jsonl",
+  "axes": [
+    "accessibility",
+    "security",
+    "green"
+  ],
+  "engine": "claude:opus",
+  "ecoindex": [
+    {
+      "page": "galerie.html",
+      "dom": 35,
+      "requests": 9,
+      "size_kb": 11194.6,
+      "external": 1,
+      "score": 80,
+      "grade": "B",
+      "ghg_g": 1.4,
+      "water_cl": 2.1
+    },
+    {
+      "page": "index.html",
+      "dom": 94,
+      "requests": 13,
+      "size_kb": 869.6,
+      "external": 7,
+      "score": 86,
+      "grade": "A",
+      "ghg_g": 1.28,
+      "water_cl": 1.92
+    },
+    {
+      "page": "inscription.html",
+      "dom": 58,
+      "requests": 9,
+      "size_kb": 865.7,
+      "external": 4,
+      "score": 89,
+      "grade": "A",
+      "ghg_g": 1.22,
+      "water_cl": 1.83
+    },
+    {
+      "page": "contact.html",
+      "dom": 40,
+      "requests": 5,
+      "size_kb": 863.1,
+      "external": 2,
+      "score": 90,
+      "grade": "A",
+      "ghg_g": 1.2,
+      "water_cl": 1.8
+    },
+    {
+      "page": "admin.html",
+      "dom": 21,
+      "requests": 4,
+      "size_kb": 5.1,
+      "external": 0,
+      "score": 96,
+      "grade": "A",
+      "ghg_g": 1.08,
+      "water_cl": 1.62
+    }
+  ],
+  "tools": {
+    "built-in rules": "58 finding(s)",
+    "gitleaks": "4 finding(s)",
+    "osv-scanner": "0 finding(s)",
+    "semgrep": "1 finding(s)",
+    "html-validate": "16 finding(s)",
+    "eslint": "0 finding(s)"
+  },
+  "coverage": {
+    "files_total": 21,
+    "code_files": 13,
+    "read_by_rules": 13,
+    "skipped_minified": [],
+    "skipped_too_big": [],
+    "languages_without_rules": [],
+    "skipped_dirs": [],
+    "tools": {
+      "built-in rules": "58 finding(s)",
+      "gitleaks": "4 finding(s)",
+      "osv-scanner": "0 finding(s)",
+      "semgrep": "1 finding(s)",
+      "html-validate": "16 finding(s)",
+      "eslint": "0 finding(s)"
+    },
+    "llm": {
+      "tasks_possible": 27,
+      "tasks_done": 27,
+      "files_eligible": 12,
+      "files_read": 12,
+      "files_partly_read": {},
+      "truncated_files": [],
+      "files_unread": [],
+      "stopped": "",
+      "chunk_size": 150,
+      "chunks_with_context": 3,
+      "context_requested": 0
+    },
+    "elements": {
+      "HTML pages": 5,
+      "images": 9,
+      "form fields": 14,
+      "links": 29,
+      "buttons": 4,
+      "iframes": 1,
+      "CSS files": 1,
+      "image files": 6,
+      "dependency manifests": 1
+    },
+    "axes": [
+      "accessibility",
+      "security",
+      "green"
+    ],
+    "test_files": 0,
+    "tests": {
+      "test_findings_dropped": 0,
+      "test_findings_grouped": 0,
+      "test_files": 0
+    }
+  },
+  "summary": "This is a static website for the Club Omnisport des Tilleuls, a multi-sport club (basketball, handball, volleyball, badminton). It has public pages (index.html, galerie.html, contact.html, inscription.html) and a volunteers' area (admin.html). It is built with plain HTML/CSS and client-side JavaScript using jQuery 3.4.1, Bootstrap 3.3.7, Lodash 4.17.15 and Moment 2.29.1, with shared settings in js/config.js. Locally it is served by http-server (npm start, port 8080), and nginx.conf holds the production web server setup. The registration form sends its data to an external REST API (CONFIG.apiUrl + \"/inscriptions\").",
+  "exploration": {
+    "summary": "This is a static website for the Club Omnisport des Tilleuls, a multi-sport club (basketball, handball, volleyball, badminton). It has public pages (index.html, galerie.html, contact.html, inscription.html) and a volunteers' area (admin.html). It is built with plain HTML/CSS and client-side JavaScript using jQuery 3.4.1, Bootstrap 3.3.7, Lodash 4.17.15 and Moment 2.29.1, with shared settings in js/config.js. Locally it is served by http-server (npm start, port 8080), and nginx.conf holds the production web server setup. The registration form sends its data to an external REST API (CONFIG.apiUrl + \"/inscriptions\").",
+    "technologies": [
+      "HTML5",
+      "CSS3",
+      "JavaScript (ES5, client-side)",
+      "jQuery 3.4.1",
+      "Bootstrap 3.3.7",
+      "Lodash 4.17.15",
+      "Moment.js 2.29.1",
+      "http-server",
+      "Nginx",
+      "npm"
+    ],
+    "priority_files": [
+      "js/config.js",
+      "js/admin.js",
+      "admin.html",
+      "js/inscription.js",
+      "inscription.html",
+      "nginx.conf",
+      "package.json",
+      "contact.html",
+      "index.html",
+      "js/main.js",
+      "galerie.html",
+      "css/style.css",
+      "js/ancien-carrousel.js",
+      "img/galerie-1.png",
+      "img/logo.png"
+    ],
+    "risk_areas": [
+      "Secrets in client-side code: js/config.js ships API keys (Google Maps, Brevo) and the volunteers' password to every visitor. These should be rotated and moved to the server side.",
+      "Login is checked only in the browser: admin.js compares the password in JavaScript and stores the access flag in localStorage. Anyone can bypass it by setting localStorage 'benevole'='oui'.",
+      "Personal data and transport: the registration form is logged to the console (console.log) and sent to an http:// API URL instead of HTTPS. The Analytics ID suggests tracking, which may need a consent check under GDPR.",
+      "Old dependencies with known vulnerabilities: Bootstrap 3.3.7 (XSS issues, end of life), jQuery 3.4.1 (CVE-2020-11022/11023), Lodash 4.17.15 (prototype pollution) and Moment 2.29.1 (ReDoS/path traversal, deprecated).",
+      "Form accessibility: missing fields are shown only by a red border colour, with no text message, no aria-invalid and no focus management. The result message should be checked for aria-live, and labels on inscription/contact/admin forms need checking. The blocking alert() on login is also an issue.",
+      "Date handling: the birth date is parsed as DD/MM/YYYY while an HTML date input sends ISO format. Moment and the hand-written formaterDate duplicate what Intl.DateTimeFormat already does.",
+      "Eco-design: heavy libraries loaded for small needs, gallery images in PNG (check their size and use WebP/AVIF with lazy loading), score refresh polling every 2 s (rafraichissementScores: 2000), and apparently dead code in js/ancien-carrousel.js.",
+      "Server config: check nginx.conf for security headers (CSP, HSTS, X-Content-Type-Options), HTTPS redirect, compression and cache rules, and make sure private files (README, package.json, .git) are not served."
+    ],
+    "steps": [
+      {
+        "action": "read_file",
+        "argument": "package.json",
+        "goal": "Identify the technology stack, scripts and dependencies (build tool, server or purely static site)"
+      },
+      {
+        "action": "read_file",
+        "argument": "js/config.js",
+        "goal": "Look at the client-side config file. It may expose API endpoints, keys or credentials, which is a security concern for a static site."
+      },
+      {
+        "action": "read_file",
+        "argument": "js/admin.js",
+        "goal": "Find out how the admin area handles authentication and data access. config.js holds a volunteer password and API keys on the client side, so I want to check whether admin.js checks this password in the browser and how it calls the API."
+      },
+      {
+        "action": "read_file",
+        "argument": "js/inscription.js",
+        "goal": "Read the registration form logic to see how user data is validated and sent to the API (data access, input handling, security and accessibility of the form)"
+      }
+    ],
+    "source": "agent (claude:opus)"
+  },
+  "step": "final",
+  "duration_s": 647.0,
+  "llm": {
+    "engine": "claude:opus",
+    "calls": 88,
+    "cache": 0,
+    "failures": 0,
+    "seconds": 625.3,
+    "tokens_in": 234200,
+    "tokens_out": 50901,
+    "tokens_cached": 0,
+    "api_cost_usd": 2.426,
+    "remote_calls": 88,
+    "by_engine": [
+      {
+        "engine": "claude:opus",
+        "calls": 88,
+        "cache": 0,
+        "failures": 0,
+        "seconds": 625.3,
+        "tokens_in": 234200,
+        "tokens_out": 50901,
+        "tokens_cached": 0,
+        "api_cost_usd": 2.426
+      }
+    ],
+    "switch": null
+  },
+  "footprint": {
+    "duration_s": 647.0,
+    "llm_calls": 88,
+    "calls_cached": 0,
+    "tokens_in": 234200,
+    "tokens_out": 50901,
+    "tokens_cached": 0,
+    "api_cost_usd": 2.426,
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "gpu_samples": 594,
+    "gpu_avg_watts": 2.1,
+    "gpu_wh": 0.374,
+    "machine_wh": 6.29,
+    "remote_wh": 21.12,
+    "total_wh": 27.785,
+    "gco2e": 2.947,
+    "led_10w_minutes": 166.7,
+    "wh_per_finding": 0.2956,
+    "findings_without_llm": 59,
+    "findings_total": 94,
+    "assumptions": {
+      "machine_watts": 35.0,
+      "grid_gco2_kwh": 46.1,
+      "grid_source": "ADEME Base Empreinte, France electricity 2025, average consumption mix",
+      "remote_wh_per_call": 0.24,
+      "remote_gco2_per_call": 0.03,
+      "remote_source": "median Gemini Apps prompt, Google, Aug 2025 (no figure published for Claude)"
+    }
+  }
+}
