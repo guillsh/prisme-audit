@@ -2,7 +2,51 @@
 
 4 décembre 2026
 
-10 corrections sont faites (voir « Déjà fait ») ; 9 lots restent (A à I), découpés pour qu'une personne ou une IA prenne chacun le sien sur des fichiers distincts. Pour confier un lot à une IA : lui donner le dépôt, la section « Mode d'emploi » et la section de son lot.
+10 corrections sont faites (voir « Déjà fait ») ; 10 lots restent (A à I, plus P), découpés pour qu'une personne ou une IA prenne chacun le sien sur des fichiers distincts. Pour confier un lot à une IA : lui donner le dépôt, la section « Mode d'emploi » et la section de son lot.
+
+## Objectif jury : ce qui compte avant 17h00
+
+Le jury lit le dépôt GitHub tel qu'il est au **dernier commit avant 17h00**, sans démo ni présentation. Il juge le code des agents et les rapports produits sur deux dépôts : **audit-finale** (lu en premier) et **audit-05-piscine**. Les autres lots servent ensuite ; ceux de cette section passent avant tout le reste.
+
+**Ce qu'on a appris en auditant la piscine sans IA (4 décembre, 13h40).** La piscine est un site presque propre : helmet, rate limit, bcrypt, requêtes préparées, liste blanche pour `ORDER BY`, JWT avec algorithme fixé, lien d'évitement, tableau accessible. C'est un test de **précision** : un rapport qui invente des problèmes y perd sa crédibilité. Or 4 des 15 findings sans IA sont faux :
+
+| Faux positif | Où | Cause |
+| --- | --- | --- |
+| « Secret committed », **critique** | `.env.example:4`, `JWT_SECRET=remplacer-par-une-valeur-aleatoire-de-32-octets` | gitleaks `generic-api-key` sur une valeur d'exemple |
+| « Secret committed », majeure | `tests/creneaux.test.js:4`, `motDePasse: "test-uniquement"` | donnée de test prise pour un secret |
+| « Insufficient text contrast », ratio 1.00:1 | `public/css/style.css:16` (`a { color: var(--bleu) }`) | la cascade ignore `.entete a { color: #fff }`, plus spécifique (`style.css:57`) |
+| « Static assets served without HTTP caching » | `src/server.js:29`, qui a pourtant `{ maxAge: "7d" }` | la regex de `green.cache` (`audit/rules/green.py:341`) s'arrête au premier `)` de `path.join(...)` |
+
+Vrais défauts de la piscine à retrouver : `img/plan.svg` sans `alt` (`index.html:68`, trouvé) ; redirection vers `connexion.html`, une page qui n'existe pas (`public/js/app.js:42`) ; pas de lockfile alors que le README demande `npm ci` (trouvé) ; même créneau réservable plusieurs fois par la même personne (pas de contrainte unique sur `reservations`) ; JWT valable 30 jours, stocké en `sessionStorage` ; dépendances transitives vulnérables (trouvées).
+
+**Étapes, dans l'ordre.**
+
+| Heure | Étape | Qui | Détail |
+| --- | --- | --- | --- |
+| tout de suite | **Livrables commitables** | 1 personne, 15 min | `reports/` est dans `.gitignore` : sans changement, aucun rapport n'arrive sur GitHub. Ajouter `!reports/audit-finale/` et `!reports/audit-05-piscine/` (et les fichiers qu'ils contiennent) à `.gitignore`. Fusionner `feat/patch-checks-and-pages` dans `main` et pousser. |
+| 13h45 – 15h30 | **Lot P, précision** (ci-dessous) | 1 personne ou IA | Les 4 faux positifs ci-dessus, avec un test chacun. C'est le gain le plus visible sur la piscine. |
+| 13h45 – 15h30 | **Lot B, version courte** | 1 personne ou IA | B1 (`express.static(__dirname)`), B2 (secret par défaut), B3 (CSRF), B6 (`Math.random`) : visibles dans le rapport d'audit-finale. |
+| 13h45 – 15h30 | **Lot F2, pages et routes absentes** | 1 personne ou IA | `fetch("/api/reserver/...")` sans route (audit-finale `carte.js:18`) et `connexion.html` absente (piscine `app.js:42`) : une trouvaille par dépôt évalué, qu'aucun outil classique ne fait. |
+| 13h45 – 15h30 | **Lot G1 et « Ce qui est bien fait »** | 1 personne ou IA | Top 10 avec au moins 2 findings par axe ; nouvelle section du rapport qui liste les bonnes pratiques détectées (helmet, rate limit, bcrypt, requêtes préparées, lien d'évitement…). Sur la piscine, c'est ce qui montre au jury que l'agent sait distinguer. |
+| 15h30 | **Gel du code** | tous | Fusionner dans `main`, `python -m pytest` vert, pyflakes vide. Plus de nouvelle fonction après ce point. |
+| 15h40 – 16h20 | **Rapports finaux avec Opus** | 1 personne | `python -m audit https://github.com/RoxaneGall/audit-finale --backend claude` et la même chose pour `audit-05-piscine`, lancés en parallèle (environ 15 min chacun). Garder `--deadline 16:30`. |
+| 16h20 – 16h45 | **Relecture humaine** | 2 personnes | Lire chaque finding des deux rapports : un faux positif restant se corrige en le retirant à la main avec une note, pas en relançant. Vérifier que `patches/all.diff` passe `git apply --check` sur un clone propre. |
+| 16h45 | **Commit final** | 1 personne | Rapports, `runs/.../prompts.jsonl` des deux audits (la preuve que les agents ont travaillé seuls), README à jour. Pousser, puis ouvrir GitHub pour vérifier que les fichiers y sont. |
+
+**Le README est notre seule présentation.** Le jury doit y trouver en 2 minutes : ce que fait Prisme, en quoi c'est un workflow d'agents (explorateur, auditeurs, vérificateur, correcteur), les liens vers les deux rapports évalués, les chiffres mesurés (rappel et faux positifs) et les limites. Remplacer les chiffres non vérifiables (« 80/80 ») par ceux qu'on peut reproduire.
+
+### Lot P — Précision : pas de faux positif sur un site propre
+
+**Fichiers.** `audit/tools_ext.py` (filtre des résultats gitleaks), `audit/rules/security.py` (`sec.secret`), `audit/rules/cascade.py` (spécificité), `audit/rules/green.py` (`green.cache`), `tests/test_rules.py`.
+
+**Approche.**
+
+- **Valeurs d'exemple.** Dans `*.example`, `*.sample`, `*.template`, `*.dist` et `.env.example`, ignorer une valeur qui ressemble à une consigne : elle contient remplacer, replace, changeme, change-me, your-, votre, example, xxx, `<...>`, ou elle est vide. Appliquer le même filtre aux résultats de gitleaks et de `sec.secret`.
+- **Données de test.** Dans `tests/`, `test/`, `__tests__` et `*.test.*`, ignorer une valeur qui contient test, fake, dummy, fixture ou example, au lieu de seulement baisser la sévérité d'un niveau.
+- **Spécificité CSS.** Quand deux règles s'appliquent au même élément, la couleur retenue est celle du sélecteur le plus spécifique (`.entete a` passe avant `a`), puis la dernière déclarée à égalité. Ajouter un test avec exactement la feuille de la piscine.
+- **`green.cache`.** Lire l'appel `express.static(...)` jusqu'à sa parenthèse fermante équilibrée, puis chercher `maxAge`, `setHeaders` ou `immutable`.
+
+**Critères d'acceptation.** Avec `--backend none` sur audit-05-piscine, ces 4 faux positifs ont disparu et `index.html:68` est toujours signalé. Sur audit-finale, aucun finding vrai n'est perdu : comparer les `findings.json` avant et après.
 
 ## Mode d'emploi pour une IA
 
@@ -50,19 +94,20 @@ Tests ajoutés : `tests/test_patch_checks.py` et `tests/test_pages_and_patches.p
 
 ## Vue d'ensemble des lots
 
-Chaque lot se traite seul, par une personne ou une IA, sur sa propre branche. Le lot A passe en premier : il fournit le banc de mesure dont les autres se servent pour prouver leur gain. Les lots B à G et le lot I démarrent ensuite en parallèle. Le lot H vient en dernier.
+Chaque lot se traite seul, par une personne ou une IA, sur sa propre branche. Aujourd'hui, suivre la section « Objectif jury » : lots P, B (version courte), F2 et G1 avant 15h30. Après le hackathon, le lot A passe en premier : il fournit le banc de mesure dont les autres se servent pour prouver leur gain. Les lots B à G et le lot I démarrent ensuite en parallèle, et le lot H vient en dernier.
 
 | Lot | Problème | Priorité | Statut | Fichiers principaux | Dépend de |
 | --- | --- | --- | --- | --- | --- |
-| A | Aucune mesure du rappel ni de la précision ; fins de ligne mélangées | P0 | à faire | `.gitattributes`, `audit/bench.py`, `bench/` | rien |
-| B | Failles Express évidentes non signalées : dossier statique, CSRF, en-têtes, fixation de session, crash asynchrone | P1 | à faire | `audit/rules/express.py` (nouveau) | A |
-| C | Accessibilité : liens-boutons, composants React, contrastes déclarés seulement en CSS | P1 | à faire | `audit/rules/a11y.py`, `audit/rules/cascade.py`, `audit/components.py` (nouveau) | A |
-| D | Findings du modèle mal placés ou mal classés, références manquantes, zones à risque de l'explorateur ignorées | P1 | à faire | `audit/agents/*`, `audit/prompts.py` | A |
-| E | Dépendances signalées dans le lockfile, runtimes en fin de vie, `.gitignore` | P1 | à faire | `audit/tools_ext.py`, `audit/findings.py` | A |
-| F | Contrôles des correctifs limités à JS, Express et EJS ; routes appelées mais absentes ; tests du projet jamais lancés | P1 | à faire | `audit/contracts.py`, `audit/proof.py` | A |
-| G | Top 10 tout en sécurité, références sans lien, langue, chiffres de la page de présentation | P2 | à décider (langue) | `audit/report.py`, `audit/html_report.py` | A ; G4 après H |
-| H | Relance complète avec Opus, qwen et sans IA, pour valider l'ensemble | P1 | après A, D, F | aucun, un rapport | A, D, F |
-| I | Écoconception côté client : instance axios non reconnue, événements sans throttle, scripts tiers, config de build | P1 | à faire | `audit/rules/green.py` | A |
+| P | Faux positifs sur un site propre (piscine) : valeur d'exemple, donnée de test, spécificité CSS, `maxAge` | P0, avant 15h30 | à faire | `audit/rules/*`, `audit/tools_ext.py` | rien |
+| A | Aucune mesure du rappel ni de la précision ; fins de ligne mélangées | P2, après le hackathon (sauf `.gitignore` des rapports) | à faire | `.gitattributes`, `audit/bench.py`, `bench/` | rien |
+| B | Failles Express évidentes non signalées : dossier statique, CSRF, en-têtes, fixation de session, crash asynchrone | P0 pour B1, B2, B3, B6 ; le reste P1 | à faire | `audit/rules/express.py` (nouveau) | A |
+| C | Accessibilité : liens-boutons, composants React, contrastes déclarés seulement en CSS | P3, pas de React dans les dépôts évalués | à faire | `audit/rules/a11y.py`, `audit/rules/cascade.py`, `audit/components.py` (nouveau) | A |
+| D | Findings du modèle mal placés ou mal classés, références manquantes, zones à risque de l'explorateur ignorées | P2 | à faire | `audit/agents/*`, `audit/prompts.py` | A |
+| E | Dépendances signalées dans le lockfile, runtimes en fin de vie, `.gitignore` | P1 pour E2 (dépendances sur `package.json:1` dans les deux rapports évalués) ; le reste P2 | à faire | `audit/tools_ext.py`, `audit/findings.py` | A |
+| F | Contrôles des correctifs limités à JS, Express et EJS ; routes appelées mais absentes ; tests du projet jamais lancés | P0 pour F2 ; le reste P2 | à faire | `audit/contracts.py`, `audit/proof.py` | A |
+| G | Top 10 tout en sécurité, références sans lien, langue, chiffres de la page de présentation | P0 pour G1 et « Ce qui est bien fait » ; le reste P2 | à décider (langue) | `audit/report.py`, `audit/html_report.py` | A ; G4 après H |
+| H | Relance complète avec Opus, qwen et sans IA, pour valider l'ensemble | remplacé aujourd'hui par les rapports finaux de 15h40 ; la comparaison complète après | après A, D, F | aucun, un rapport | A, D, F |
+| I | Écoconception côté client : instance axios non reconnue, événements sans throttle, scripts tiers, config de build | P3, pas de React dans les dépôts évalués | à faire | `audit/rules/green.py` | A |
 
 **Point de départ mesuré le 4 décembre, sans IA** (`--backend none`, même règle de correspondance que `Hackatlon/tests/evaluate.py` : même axe, même fichier, ligne à ±2) :
 
@@ -81,7 +126,7 @@ Sur boussole, 11 des 48 défauts de sécurité manqués sont des dépendances bi
 - `audit/report.py` (E, G) : E modifie seulement l'affichage d'une ligne de dépendance ; G s'occupe du reste.
 - `audit/rules/green.py` (I seul) et `audit/rules/a11y.py` (C seul).
 
-Ordre de fusion conseillé : A, puis B, C, I, E, F, D, G. Relancer `pytest` et le banc après chaque fusion.
+Ordre de fusion conseillé aujourd'hui : P, B, F, G avant 15h30. Après le hackathon : A, puis C, I, E, D. Relancer `pytest` et le banc après chaque fusion.
 
 ## Lot A — Socle : fins de ligne, banc de mesure
 
