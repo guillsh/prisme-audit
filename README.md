@@ -75,6 +75,17 @@ Safeguards:
 - A time budget and a call cap bound the run.
 - A tools-only report is written after step 2, so there is output even if the model fails.
 
+## On the two hackathon repos
+
+The final reports are [reports/audit-finale](reports/audit-finale/REPORT.md) and [reports/audit-05-piscine](reports/audit-05-piscine/REPORT.md), made with Claude Opus on 4 December. We listed the real defects of each repo by hand, reading the code (`bench/<repo>/expected.json`), together with "traps" that must not be reported: an `.env.example`, test data, a whitelisted `ORDER BY`. `bench/score.py` compares a report with that list (same axis, same file, line within 3).
+
+| Repo | Defects found | False positives on the traps | Model calls |
+|---|---|---|---|
+| audit-finale (48 defects) | 47: accessibility 14/14, security 23/23, green IT 10/11 | 0 | 10, plus 71 answered from the cache of an earlier audit |
+| audit-05-piscine (4 defects, an almost clean repo) | 3, plus 2 of the optional ones | 1 (a documented demo account) | 17 |
+
+Without a model (rules and tools only), the same audit-finale report found 29 of the 48; with qwen3.5:4b on a laptop, 32.
+
 ## On real vulnerable projects
 
 Prisme was tested on three deliberately vulnerable applications maintained by others (3 December, before the English translation).
